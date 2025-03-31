@@ -1,7 +1,9 @@
 package net.dmy.authservice.feign;
 
+import net.dmy.common.response.ApiResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * @author dmy
@@ -9,6 +11,8 @@ import org.springframework.web.bind.annotation.GetMapping;
  */
 @FeignClient(name = "user-server", path = "/user")
 public interface UserFeign {
-    @GetMapping("/test")
-    String test();
+
+	@GetMapping("/userName")
+	ApiResponse getUserByUserName(@RequestParam String username);
+
 }

@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 
 @SpringBootApplication
-@ComponentScan({"net.dmy.gateway","net.dmy.common"  })
+@ComponentScan({ "net.dmy.gateway", "net.dmy.common" })
 public class ApiGatewayApplication {
 
 	public static void main(String[] args) {

@@ -1,28 +1,55 @@
 package net.dmy.authservice.controller;
 
-import net.dmy.authservice.feign.UserFeign;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import net.dmy.authservice.dto.LoginRequestDTO;
+import net.dmy.authservice.dto.LoginResponseDTO;
+import net.dmy.authservice.service.AuthService;
 import net.dmy.common.entity.Result;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.*;
 
 /**
- * @author dmy
- * @date 2025−03−28
+ * 处理用户注册、登录、退出登录等认证相关请求
+ *
+ * @author dmy &#064;date 2025-03-29
  */
 @RestController
 @RequestMapping("/auth")
+@RequiredArgsConstructor
+@Tag(name = "认证服务", description = "提供用户登录、注册、注销等认证功能")
 public class AuthController {
-    @Autowired
-    private UserFeign userFeign;
 
-    @GetMapping("/login")
-    public Result login() {
-        return Result.success("login success" + " " + userFeign.test());
-    }
-    @GetMapping("/register")
-    public String register() {
-        return "register";
-    }
+	private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+	private final AuthService authService;
+
+	/**
+	 * 用户登录接口
+	 *
+	 * @param loginRequest 登录请求参数
+	 * @return 包含用户信息和令牌的登录响应
+	 */
+	@PostMapping("/login")
+	@Operation(summary = "用户登录", description = "验证用户凭据并返回JWT令牌")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "登录成功"),
+			@ApiResponse(responseCode = "401", description = "用户名或密码错误"),
+			@ApiResponse(responseCode = "400", description = "请求参数有误")
+	})
+	public Result<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest) {
+		log.info("用户登录请求: {}", loginRequest.getUsername());
+		LoginResponseDTO loginResponse = authService.login(loginRequest);
+		return Result.success(loginResponse);
+	}
+
+	@GetMapping("/register")
+	public Result register() {
+		return Result.success("register success");
+	}
+
 }

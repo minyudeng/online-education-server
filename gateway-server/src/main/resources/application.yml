@@ -7,9 +7,13 @@ spring:
         server-addr: 127.0.0.1:8848
       config:
         server-addr: 127.0.0.1:8848
+    gateway:
+      discovery:
+        locator:
+          enabled: true
   config:
     import:
-      - optional:nacos:mysql.yml
+      - optional:nacos:datasource.yml
       - optional:nacos:gateway.yml
 server:
   port: 8080
@@ -17,4 +21,24 @@ server:
 jwt:
   secret: mySecretKey  # JWT?????????????????
   expiration: 86400    # ?????????????????24??(86400?)
+
+
+knife4j:
+  gateway:
+    enabled: true
+    # 指定服务发现的模式聚合微服务文档，并且是默认`default`分组
+    strategy: discover
+    discover:
+      enabled: true
+      # 指定版本号(OpenAPI3)
+      version : openapi3
+      # 需要排除的微服务(eg:网关服务)
+      excluded-services:
+        - gateway-service
+
+logging:
+  level:
+    net.dmy.gateway.filter: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+
 

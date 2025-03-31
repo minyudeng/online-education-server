@@ -24,6 +24,9 @@ public class SysUser implements Serializable {
 	@TableId(value = "id", type = IdType.AUTO)
 	private long id;
 
+	@Schema(description = "用户名")
+	private String userName;
+
 	@Schema(description = "昵称")
 	private String nickName;
 

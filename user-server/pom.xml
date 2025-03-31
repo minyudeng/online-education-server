@@ -13,18 +13,10 @@
         <java.version>17</java.version>
     </properties>
     <dependencies>
-        <!-- 引入项目公共模块，包含公共类和工具，特别是JWT验证相关功能 -->
         <dependency>
             <groupId>com.example</groupId>
             <artifactId>common</artifactId>
             <version>${project.version}</version>
-            <exclusions>
-                <!-- 排除Web依赖，避免与Gateway的WebFlux冲突 -->
-                <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-web</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
