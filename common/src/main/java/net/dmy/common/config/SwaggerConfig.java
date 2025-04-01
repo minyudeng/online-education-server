@@ -14,17 +14,16 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class SwaggerConfig {
 
-    @Value("${spring.application.name}")
-    private String applicationName;
+	@Value("${spring.application.name}")
+	private String applicationName;
 
-    @Bean
-    public OpenAPI customOpenAPI() {
-        return new OpenAPI()
-                .info(new Info()
-                        .title(applicationName + " API文档")
-                        .description(applicationName + "服务接口文档")
-                        .version("1.0")
-                        .contact(new Contact().name("dmy").email("dmy1024@qq.com"))
-                        .license(new License().name("Apache 2.0")));
-    }
+	@Bean
+	public OpenAPI customOpenAPI() {
+		return new OpenAPI().info(new Info().title(applicationName + " API文档")
+			.description(applicationName + "服务接口文档")
+			.version("1.0")
+			.contact(new Contact().name("dmy").email("dmy1024@qq.com"))
+			.license(new License().name("Apache 2.0")));
+	}
+
 }

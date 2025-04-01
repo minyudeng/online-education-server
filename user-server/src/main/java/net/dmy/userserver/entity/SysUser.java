@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.Builder;
 import lombok.Data;
 
 import java.io.Serial;
@@ -14,6 +15,7 @@ import java.io.Serializable;
  * @author dmy
  */
 @Data
+@Builder
 @Tag(name = "user", description = "用户实体")
 public class SysUser implements Serializable {
 
@@ -55,12 +57,14 @@ public class SysUser implements Serializable {
 	@Schema(description = "创建者")
 	private String createBy;
 
+	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
 	@Schema(description = "创建时间")
 	private java.sql.Timestamp createTime;
 
 	@Schema(description = "更新者")
 	private String updateBy;
 
+	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
 	@Schema(description = "更新时间")
 	private java.sql.Timestamp updateTime;
 

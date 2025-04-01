@@ -46,33 +46,27 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http
-				// 禁用CSRF保护，因为使用JWT认证
-				.csrf(AbstractHttpConfigurer::disable)
-				// 设置异常处理器
-				.exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
-				// 禁用会话管理，使用JWT进行无状态认证
-				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				// 配置请求授权规则
-				.authorizeHttpRequests(auth -> auth
-						// 允许公开访问的接口
-						.requestMatchers("/auth/login", "/auth/register", "/auth/captcha")
-						.permitAll()
-						// Swagger/Knife4j文档接口
-						.requestMatchers(
-								"/v3/api-docs/**",
-								"/swagger-ui.html",
-								"/swagger-ui/**",
-								"/webjars/**",
-								"/swagger-resources/**",
-								"/doc.html/**",
-								"/favicon.ico")
-						.permitAll()
-						// 健康检查接口
-						.requestMatchers("/actuator/**")
-						.permitAll()
-						// 其他所有请求必须认证
-						.anyRequest()
-						.authenticated());
+			// 禁用CSRF保护，因为使用JWT认证
+			.csrf(AbstractHttpConfigurer::disable)
+			// 设置异常处理器
+			.exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
+			// 禁用会话管理，使用JWT进行无状态认证
+			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			// 配置请求授权规则
+			.authorizeHttpRequests(auth -> auth
+				// 允许公开访问的接口
+				.requestMatchers("/auth/login", "/auth/register", "/auth/captcha")
+				.permitAll()
+				// Swagger/Knife4j文档接口
+				.requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/webjars/**",
+						"/swagger-resources/**", "/doc.html/**", "/favicon.ico")
+				.permitAll()
+				// 健康检查接口
+				.requestMatchers("/actuator/**")
+				.permitAll()
+				// 其他所有请求必须认证
+				.anyRequest()
+				.authenticated());
 
 		// 添加JWT过滤器
 		http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -22,14 +22,14 @@ public class RegisterRequestDTO {
 	 */
 	@NotBlank(message = "用户名不能为空")
 	@Size(min = 4, max = 20, message = "用户名长度必须在4-20个字符之间")
-	@Schema(description = "用户名", required = true)
-	private String username;
+	@Schema(description = "用户名")
+	private String userName;
 
 	/**
 	 * 昵称
 	 */
 	@NotBlank(message = "昵称不能为空")
-	@Schema(description = "昵称", required = true)
+	@Schema(description = "昵称")
 	private String nickName;
 
 	/**
@@ -37,7 +37,9 @@ public class RegisterRequestDTO {
 	 */
 	@NotBlank(message = "密码不能为空")
 	@Size(min = 6, max = 20, message = "密码长度必须在6-20个字符之间")
-	@Schema(description = "密码", required = true)
+	@Schema(description = "密码")
+	@Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d@#$%^&+=]{6,20}$",
+			message = "密码必须包含大小写字母和数字，可包含@#$%^&+=")
 	private String password;
 
 	/**

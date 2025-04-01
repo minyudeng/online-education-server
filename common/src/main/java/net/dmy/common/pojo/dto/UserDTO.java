@@ -14,19 +14,21 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class UserDTO {
-    private long id;
 
-    private String userName;
+	private long id;
 
-    private String nickName;
+	private String userName;
 
-    private String openId;
+	private String nickName;
 
-    private String email;
+	private String openId;
 
-    private String phonenumber;
+	private String email;
 
-    private String avatar;
+	private String phonenumber;
 
-    private String password;
+	private String avatar;
+
+	private String password;
+
 }

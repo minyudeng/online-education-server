@@ -3,6 +3,8 @@ package net.dmy.userserver.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 
 /**
@@ -11,6 +13,8 @@ import lombok.Data;
  * @author dmy &#064;date 2025-03-29
  */
 @Data
+@AllArgsConstructor
+@Builder
 public class SysUserRole {
 
 	/**

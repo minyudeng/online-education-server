@@ -5,8 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 
 /**
- * 用户服务应用程序
- * 提供用户管理、认证授权、角色权限等功能
+ * 用户服务应用程序 提供用户管理、认证授权、角色权限等功能
  *
  * @author dmy
  * @date 2025-03-29

@@ -1,5 +1,6 @@
 package net.dmy.userserver.entity;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -73,6 +74,7 @@ public class SysMenu {
 	 * 创建时间
 	 */
 	@Schema(description = "创建时间")
+	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
 	private java.sql.Timestamp createTime;
 
 	/**
@@ -84,6 +86,7 @@ public class SysMenu {
 	/**
 	 * 更新时间
 	 */
+	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
 	@Schema(description = "更新时间")
 	private java.sql.Timestamp updateTime;
 

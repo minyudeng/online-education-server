@@ -5,15 +5,19 @@ import lombok.extern.slf4j.Slf4j;
 import net.dmy.authservice.dto.LoginRequestDTO;
 import net.dmy.authservice.dto.LoginResponseDTO;
 import net.dmy.authservice.dto.RegisterRequestDTO;
+import net.dmy.authservice.feign.UserFeign;
 import net.dmy.authservice.security.JwtUserDetails;
 import net.dmy.authservice.service.AuthService;
 import net.dmy.common.exception.BusinessException;
+import net.dmy.common.pojo.dto.UserDTO;
+import net.dmy.common.response.ApiResponse;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.common.utils.RedisTokenManager;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.stream.Collectors;
@@ -35,6 +39,8 @@ public class AuthServiceImpl implements AuthService {
 
 	private final RedisTokenManager redisTokenManager;
 
+	private final UserFeign userFeign;
+
 	/**
 	 * 用户登录 认证用户凭据，生成JWT令牌并保存到Redis
 	 * @param loginRequest 登录请求
@@ -43,19 +49,14 @@ public class AuthServiceImpl implements AuthService {
 	@Override
 	public LoginResponseDTO login(LoginRequestDTO loginRequest) {
 		try {
-			log.info("开始创建认证令牌");
 			Authentication authentication = authenticationManager.authenticate(
 					new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
-			log.info("开始设置认证信息到上下文");
 			// 设置认证信息到上下文
 			SecurityContextHolder.getContext().setAuthentication(authentication);
-			log.info("开始获取用户详情");
 			// 获取用户详情
 			JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
-			log.info("开始生成JWT令牌");
 			// 生成JWT令牌
 			String token = jwtUtil.generateToken(userDetails.getUid(), userDetails.getUsername());
-			log.info("存储令牌到Redis");
 			// 存储令牌到Redis
 			redisTokenManager.storeToken(userDetails.getUid(), token, jwtUtil.getExpiration());
 
@@ -85,16 +86,30 @@ public class AuthServiceImpl implements AuthService {
 	 */
 	@Override
 	public void register(RegisterRequestDTO registerRequest) {
-		// 验证密码一致性
 		if (!registerRequest.getPassword().equals(registerRequest.getConfirmPassword())) {
 			throw new BusinessException("两次输入的密码不一致");
 		}
-		// TODO: 调用用户服务创建用户
 		// 1. 检查用户名是否已存在
+		if (registerRequest.getUserName() == null || registerRequest.getUserName().isEmpty()) {
+			throw new BusinessException("用户名不能为空");
+		}
+		ApiResponse<UserDTO> apiResponse = userFeign.getUserByUserName(registerRequest.getUserName());
+		if (apiResponse.getData() != null) {
+			throw new BusinessException("用户名已存在");
+		}
 		// 2. 加密密码
+		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+		String encodePassword = encoder.encode(registerRequest.getPassword());
 		// 3. 创建用户记录
-
-		log.info("用户[{}]注册成功", registerRequest.getUsername());
+		UserDTO userDTO = UserDTO.builder()
+			.nickName(registerRequest.getNickName())
+			.userName(registerRequest.getUserName())
+			.password(encodePassword)
+			.email(registerRequest.getEmail())
+			.phonenumber(registerRequest.getPhoneNumber())
+			.avatar(null)
+			.build();
+		userFeign.saveUser(userDTO);
 	}
 
 	/**

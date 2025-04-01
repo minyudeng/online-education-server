@@ -8,8 +8,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.dmy.authservice.dto.LoginRequestDTO;
 import net.dmy.authservice.dto.LoginResponseDTO;
+import net.dmy.authservice.dto.RegisterRequestDTO;
 import net.dmy.authservice.service.AuthService;
 import net.dmy.common.entity.Result;
+import net.dmy.common.exception.BusinessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
@@ -26,29 +28,28 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
 	private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
 	private final AuthService authService;
 
 	/**
 	 * 用户登录接口
-	 *
 	 * @param loginRequest 登录请求参数
 	 * @return 包含用户信息和令牌的登录响应
 	 */
 	@PostMapping("/login")
 	@Operation(summary = "用户登录", description = "验证用户凭据并返回JWT令牌")
-	@ApiResponses(value = {
-			@ApiResponse(responseCode = "200", description = "登录成功"),
+	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "登录成功"),
 			@ApiResponse(responseCode = "401", description = "用户名或密码错误"),
-			@ApiResponse(responseCode = "400", description = "请求参数有误")
-	})
+			@ApiResponse(responseCode = "400", description = "请求参数有误") })
 	public Result<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest) {
 		log.info("用户登录请求: {}", loginRequest.getUsername());
 		LoginResponseDTO loginResponse = authService.login(loginRequest);
 		return Result.success(loginResponse);
 	}
 
-	@GetMapping("/register")
-	public Result register() {
+	@PostMapping("/register")
+	public Result<String> register(@Valid @RequestBody RegisterRequestDTO registerRequest) {
+		authService.register(registerRequest);
 		return Result.success("register success");
 	}
 

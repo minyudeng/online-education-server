@@ -29,16 +29,10 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 	/**
 	 * 白名单路径列表 这些路径不需要认证就可以访问
 	 */
-	private static final List<String> WHITE_LIST = Arrays.asList("/auth/login",
-			"/auth/register",
-			"/auth/captcha",
+	private static final List<String> WHITE_LIST = Arrays.asList("/auth/login", "/auth/register", "/auth/captcha",
 			"/actuator",
 			// Swagger/Knife4j 相关路径
-			"/*/v3/api-docs",
-			"/*/v3/api-docs/**",
-			"/user/v3/api-docs",
-			"/auth/v3/api-docs",
-			"/doc.html",
+			"/*/v3/api-docs", "/*/v3/api-docs/**", "/user/v3/api-docs", "/auth/v3/api-docs", "/doc.html",
 			"/swagger-ui/**");
 
 	/**
@@ -86,14 +80,14 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 		return 0;
 	}
 
-//	/**
-//	 * 判断路径是否在白名单中
-//	 * @param path 请求路径
-//	 * @return 如果在白名单中返回true，否则返回false
-//	 */
-//	private boolean isWhiteListPath(String path) {
-//		return WHITE_LIST.stream().anyMatch(path::startsWith);
-//	}
+	// /**
+	// * 判断路径是否在白名单中
+	// * @param path 请求路径
+	// * @return 如果在白名单中返回true，否则返回false
+	// */
+	// private boolean isWhiteListPath(String path) {
+	// return WHITE_LIST.stream().anyMatch(path::startsWith);
+	// }
 
 	/**
 	 * 判断路径是否在白名单中

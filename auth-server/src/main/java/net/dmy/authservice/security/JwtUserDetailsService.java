@@ -35,8 +35,6 @@ public class JwtUserDetailsService implements UserDetailsService {
 	@Override
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 		try {
-			// TODO: 实现UserFeign接口调用
-			// 调用用户服务获取用户信息
 			ApiResponse<UserDTO> apiResponse = userFeign.getUserByUserName(username);
 
 			// 处理从Feign获取的数据，手动转换为UserDTO
@@ -75,8 +73,7 @@ public class JwtUserDetailsService implements UserDetailsService {
 	}
 
 	/**
-	 * TODO 改善完成创建角色方法
-	 * 根据用户DTO创建用户详情
+	 * TODO 改善完成创建角色方法 根据用户DTO创建用户详情
 	 * @param userDTO 用户DTO
 	 * @return 用户详情
 	 */
@@ -92,7 +89,8 @@ public class JwtUserDetailsService implements UserDetailsService {
 			permissions = List.of("sys:user:view", "sys:user:add", "sys:user:edit", "sys:user:delete");
 		}
 		log.info("开始构建JwtUserDetails");
-		return JwtUserDetails.builder().username(userDTO.getUserName())
+		return JwtUserDetails.builder()
+			.username(userDTO.getUserName())
 			.uid(String.valueOf(userDTO.getId()))
 			.password(userDTO.getPassword())
 			.nickName(userDTO.getNickName())
