@@ -1,0 +1,18 @@
+server:
+  port: 8807
+spring:
+  application:
+    name: analytics-server
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+      config:
+        server-addr: 127.0.0.1:8848
+  config:
+    import:
+      - optional:nacos:datasource.yml
+# 11
+logging:
+  level:
+    net.dmy.analyticsserver: DEBUG

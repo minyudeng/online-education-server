@@ -20,6 +20,12 @@
         <module>user-server</module>          <!-- 用户模块-->
         <module>gateway-server</module>       <!-- api网关-->
         <module>common</module>               <!-- 通用工具-->
+        <module>course-server</module>        <!-- 课程服务-->
+        <module>live-server</module>          <!-- 直播服务-->
+        <module>learning-server</module>      <!-- 学习服务-->
+        <module>payment-server</module>       <!-- 支付服务-->
+        <module>recommend-server</module>     <!-- 推荐服务-->
+        <module>analytics-server</module>     <!-- 分析服务-->
     </modules>
 
     <properties>
