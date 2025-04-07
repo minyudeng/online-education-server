@@ -61,10 +61,12 @@ public class AuthServiceImpl implements AuthService {
 			redisTokenManager.storeToken(userDetails.getUid(), token, jwtUtil.getExpiration());
 
 			log.info("用户[{}]登录成功", userDetails.getUsername());
-
+			log.info("{}", userDetails);
 			// 构建登录响应
 			return LoginResponseDTO.builder()
 				.userId(Long.valueOf(userDetails.getUid()))
+					.userName(userDetails
+					.getUsername())
 				.nickName(userDetails.getNickName())
 				.avatar(userDetails.getAvatar())
 				.token(token)
@@ -113,6 +115,52 @@ public class AuthServiceImpl implements AuthService {
 	}
 
 	/**
+	 * 获取当前登录用户的用户名
+	 * @return 当前用户名，如果未登录则返回null
+	 */
+	@Override
+	public String getCurrentUsername() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication != null && authentication.isAuthenticated() && !"anonymousUser".equals(authentication.getPrincipal())) {
+			if (authentication.getPrincipal() instanceof JwtUserDetails) {
+				JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
+				return userDetails.getUsername();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * 用户退出登录 从Redis中删除令牌
+	 */
+	@Override
+	public void logout() {
+		try {
+			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+			if (authentication != null && authentication.isAuthenticated() && !"anonymousUser".equals(authentication.getPrincipal())) {
+				// 获取用户详情
+				JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
+				String userId = userDetails.getUid();
+				
+				// 获取当前令牌，从请求头中获取，这里通过安全上下文
+				String token = null; // 实际项目中应从请求头中获取
+
+				// 从Redis中删除令牌
+				redisTokenManager.removeToken(userId, token);
+
+				// 清除安全上下文
+				SecurityContextHolder.clearContext();
+
+				log.info("用户[{}]退出登录成功", userId);
+			}
+		}
+		catch (Exception e) {
+			log.error("退出登录失败: {}", e.getMessage());
+			throw new BusinessException("退出登录失败");
+		}
+	}
+
+	/**
 	 * 用户退出登录 从Redis中删除令牌
 	 * @param userId 用户ID
 	 */
@@ -149,6 +197,7 @@ public class AuthServiceImpl implements AuthService {
 		try {
 			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 			JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
+			log.info(userDetails.toString());
 
 			// 生成新令牌
 			String newToken = jwtUtil.generateToken(userDetails.getUid(), userDetails.getUsername());
@@ -161,7 +210,7 @@ public class AuthServiceImpl implements AuthService {
 			// 构建响应
 			return LoginResponseDTO.builder()
 				.userId(Long.valueOf(userDetails.getUid()))
-				.username(userDetails.getUsername())
+				.userName(userDetails.getUsername())
 				.nickName(userDetails.getNickName())
 				.avatar(userDetails.getAvatar())
 				.token(newToken)

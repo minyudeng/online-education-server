@@ -25,6 +25,18 @@ public interface AuthService {
 	void register(RegisterRequestDTO registerRequest);
 
 	/**
+	 * 获取当前登录用户的用户名
+	 * @return 当前用户名，如果未登录则返回null
+	 */
+	String getCurrentUsername();
+	
+	/**
+	 * 用户退出登录（无参版本）
+	 * 从安全上下文中获取用户信息并执行登出
+	 */
+	void logout();
+	
+	/**
 	 * 用户退出登录
 	 * @param userId 用户ID
 	 */

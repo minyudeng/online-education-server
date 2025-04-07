@@ -48,9 +48,31 @@ public class AuthController {
 	}
 
 	@PostMapping("/register")
+	@Operation(summary = "用户注册", description = "创建新用户账号")
+	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "注册成功"),
+			@ApiResponse(responseCode = "400", description = "请求参数有误"),
+			@ApiResponse(responseCode = "409", description = "用户名已存在") })
 	public Result<String> register(@Valid @RequestBody RegisterRequestDTO registerRequest) {
 		authService.register(registerRequest);
 		return Result.success("register success");
+	}
+	
+	/**
+	 * 用户登出接口
+	 * @return 登出结果
+	 */
+	@PostMapping("/logout")
+	@Operation(summary = "用户登出", description = "使当前用户的令牌失效")
+	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "登出成功") })
+	public Result<String> logout() {
+		// 获取当前用户信息
+		String username = authService.getCurrentUsername();
+		log.info("用户登出请求: {}", username);
+		
+		// 调用登出服务
+		authService.logout();
+		
+		return Result.success("logout success");
 	}
 
 }

@@ -59,8 +59,6 @@ public class JwtUserDetailsService implements UserDetailsService {
 					userDTO.setAvatar((String) map.get("avatar"));
 				if (map.containsKey("openId"))
 					userDTO.setOpenId((String) map.get("openId"));
-				log.info("userDTO为: {}", userDTO);
-				log.info("开始创建用户详情");
 				return createUserDetails(userDTO);
 			}
 
@@ -78,17 +76,14 @@ public class JwtUserDetailsService implements UserDetailsService {
 	 * @return 用户详情
 	 */
 	private JwtUserDetails createUserDetails(UserDTO userDTO) {
-		log.info("开始根据实际情况获取用户角色和权限");
 		// 根据实际情况获取用户角色和权限
 		List<String> roles = List.of("USER");
 		List<String> permissions = List.of("sys:user:view");
-		log.info("开始如果用户名是admin，添加管理员角色和权限");
 		// 如果用户名是admin，添加管理员角色和权限
 		if ("admin".equals(userDTO.getUserName())) {
 			roles = List.of("ADMIN", "USER");
 			permissions = List.of("sys:user:view", "sys:user:add", "sys:user:edit", "sys:user:delete");
 		}
-		log.info("开始构建JwtUserDetails");
 		return JwtUserDetails.builder()
 			.username(userDTO.getUserName())
 			.uid(String.valueOf(userDTO.getId()))

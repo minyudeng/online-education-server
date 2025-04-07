@@ -31,7 +31,7 @@ public class LoginResponseDTO {
 	 * 用户名
 	 */
 	@Schema(description = "用户名")
-	private String username;
+	private String userName;
 
 	/**
 	 * 昵称
