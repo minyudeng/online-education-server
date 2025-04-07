@@ -19,7 +19,7 @@ public class LoginRequestDTO {
 	 */
 	@NotBlank(message = "用户名不能为空")
 	@Schema(description = "用户名/手机号/邮箱")
-	private String username;
+	private String userName;
 
 	/**
 	 * 密码

@@ -42,7 +42,7 @@ public class AuthController {
 			@ApiResponse(responseCode = "401", description = "用户名或密码错误"),
 			@ApiResponse(responseCode = "400", description = "请求参数有误") })
 	public Result<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest) {
-		log.info("用户登录请求: {}", loginRequest.getUsername());
+		log.info("用户登录请求: {}", loginRequest.getUserName());
 		LoginResponseDTO loginResponse = authService.login(loginRequest);
 		return Result.success(loginResponse);
 	}

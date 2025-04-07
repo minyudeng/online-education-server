@@ -50,7 +50,7 @@ public class AuthServiceImpl implements AuthService {
 	public LoginResponseDTO login(LoginRequestDTO loginRequest) {
 		try {
 			Authentication authentication = authenticationManager.authenticate(
-					new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+					new UsernamePasswordAuthenticationToken(loginRequest.getUserName(), loginRequest.getPassword()));
 			// 设置认证信息到上下文
 			SecurityContextHolder.getContext().setAuthentication(authentication);
 			// 获取用户详情
@@ -75,7 +75,7 @@ public class AuthServiceImpl implements AuthService {
 				.build();
 		}
 		catch (Exception e) {
-			log.error("用户[{}]登录失败: {}", loginRequest.getUsername(), e.getMessage());
+			log.error("用户[{}]登录失败: {}", loginRequest.getUserName(), e.getMessage());
 			throw new BusinessException("用户名或密码错误");
 		}
 	}
