@@ -29,18 +29,12 @@ public interface AuthService {
 	 * @return 当前用户名，如果未登录则返回null
 	 */
 	String getCurrentUsername();
-	
+
 	/**
-	 * 用户退出登录（无参版本）
-	 * 从安全上下文中获取用户信息并执行登出
+	 * 用户退出登录（无参版本） 从安全上下文中获取用户信息并执行登出
 	 */
 	void logout();
-	
-	/**
-	 * 用户退出登录
-	 * @param userId 用户ID
-	 */
-	void logout(String userId);
+
 
 	/**
 	 * 刷新用户令牌

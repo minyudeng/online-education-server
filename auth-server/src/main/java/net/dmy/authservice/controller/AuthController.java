@@ -6,10 +6,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import net.dmy.authservice.dto.CaptchaRequestDTO;
 import net.dmy.authservice.dto.LoginRequestDTO;
 import net.dmy.authservice.dto.LoginResponseDTO;
 import net.dmy.authservice.dto.RegisterRequestDTO;
 import net.dmy.authservice.service.AuthService;
+import net.dmy.authservice.service.CaptchaService;
 import net.dmy.common.entity.Result;
 import net.dmy.common.exception.BusinessException;
 import org.slf4j.Logger;
@@ -30,6 +32,8 @@ public class AuthController {
 	private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
 	private final AuthService authService;
+	
+	private final CaptchaService captchaService;
 
 	/**
 	 * 用户登录接口
@@ -47,16 +51,37 @@ public class AuthController {
 		return Result.success(loginResponse);
 	}
 
+	/**
+	 * 用户注册接口
+	 * @param registerRequest 注册请求参数
+	 * @return 注册结果
+	 */
 	@PostMapping("/register")
 	@Operation(summary = "用户注册", description = "创建新用户账号")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "注册成功"),
 			@ApiResponse(responseCode = "400", description = "请求参数有误"),
 			@ApiResponse(responseCode = "409", description = "用户名已存在") })
 	public Result<String> register(@Valid @RequestBody RegisterRequestDTO registerRequest) {
+		log.info("用户注册请求: {}", registerRequest.getUserName());
 		authService.register(registerRequest);
-		return Result.success("register success");
+		return Result.success("注册成功");
 	}
-	
+
+	/**
+	 * 发送验证码接口
+	 * @param captchaRequest 验证码请求参数
+	 * @return 发送结果
+	 */
+	@PostMapping("/captcha")
+	@Operation(summary = "发送验证码", description = "发送验证码到指定邮箱")
+	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "发送成功"),
+			@ApiResponse(responseCode = "400", description = "请求参数有误") })
+	public Result<String> sendCaptcha(@Valid @RequestBody CaptchaRequestDTO captchaRequest) {
+		log.info("发送验证码请求: {}, 操作类型: {}", captchaRequest.getEmail(), captchaRequest.getOperation());
+		captchaService.sendEmailCaptcha(captchaRequest.getEmail(), captchaRequest.getOperation());
+		return Result.success("验证码已发送，请注意查收");
+	}
+
 	/**
 	 * 用户登出接口
 	 * @return 登出结果
@@ -68,11 +93,11 @@ public class AuthController {
 		// 获取当前用户信息
 		String username = authService.getCurrentUsername();
 		log.info("用户登出请求: {}", username);
-		
+
 		// 调用登出服务
 		authService.logout();
-		
-		return Result.success("logout success");
+
+		return Result.success("登出成功");
 	}
 
 }

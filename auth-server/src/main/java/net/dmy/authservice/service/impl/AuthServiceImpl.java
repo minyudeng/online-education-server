@@ -8,6 +8,7 @@ import net.dmy.authservice.dto.RegisterRequestDTO;
 import net.dmy.authservice.feign.UserFeign;
 import net.dmy.authservice.security.JwtUserDetails;
 import net.dmy.authservice.service.AuthService;
+import net.dmy.authservice.service.CaptchaService;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.response.ApiResponse;
@@ -19,6 +20,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.stream.Collectors;
 
@@ -40,6 +42,8 @@ public class AuthServiceImpl implements AuthService {
 	private final RedisTokenManager redisTokenManager;
 
 	private final UserFeign userFeign;
+	
+	private final CaptchaService captchaService;
 
 	/**
 	 * 用户登录 认证用户凭据，生成JWT令牌并保存到Redis
@@ -65,8 +69,7 @@ public class AuthServiceImpl implements AuthService {
 			// 构建登录响应
 			return LoginResponseDTO.builder()
 				.userId(Long.valueOf(userDetails.getUid()))
-					.userName(userDetails
-					.getUsername())
+				.userName(userDetails.getUsername())
 				.nickName(userDetails.getNickName())
 				.avatar(userDetails.getAvatar())
 				.token(token)
@@ -88,21 +91,43 @@ public class AuthServiceImpl implements AuthService {
 	 */
 	@Override
 	public void register(RegisterRequestDTO registerRequest) {
+		// 验证密码
 		if (!registerRequest.getPassword().equals(registerRequest.getConfirmPassword())) {
 			throw new BusinessException("两次输入的密码不一致");
 		}
-		// 1. 检查用户名是否已存在
-		if (registerRequest.getUserName() == null || registerRequest.getUserName().isEmpty()) {
+		
+		// 验证用户名
+		if (!StringUtils.hasText(registerRequest.getUserName())) {
 			throw new BusinessException("用户名不能为空");
 		}
+		
+		// 验证邮箱
+		if (!StringUtils.hasText(registerRequest.getEmail())) {
+			throw new BusinessException("邮箱不能为空");
+		}
+		
+		// 验证验证码
+		if (!StringUtils.hasText(registerRequest.getCaptcha())) {
+			throw new BusinessException("验证码不能为空");
+		}
+		
+		// 校验验证码
+		boolean captchaValid = captchaService.verifyEmailCaptcha(registerRequest.getEmail(), registerRequest.getCaptcha());
+		if (!captchaValid) {
+			throw new BusinessException("验证码错误或已过期");
+		}
+		
+		// 检查用户名是否已存在
 		ApiResponse<UserDTO> apiResponse = userFeign.getUserByUserName(registerRequest.getUserName());
 		if (apiResponse.getData() != null) {
 			throw new BusinessException("用户名已存在");
 		}
-		// 2. 加密密码
+		
+		// 加密密码
 		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 		String encodePassword = encoder.encode(registerRequest.getPassword());
-		// 3. 创建用户记录
+		
+		// 创建用户记录
 		UserDTO userDTO = UserDTO.builder()
 			.nickName(registerRequest.getNickName())
 			.userName(registerRequest.getUserName())
@@ -112,6 +137,8 @@ public class AuthServiceImpl implements AuthService {
 			.avatar(null)
 			.build();
 		userFeign.saveUser(userDTO);
+		
+		log.info("用户[{}]注册成功", registerRequest.getUserName());
 	}
 
 	/**
@@ -121,7 +148,8 @@ public class AuthServiceImpl implements AuthService {
 	@Override
 	public String getCurrentUsername() {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (authentication != null && authentication.isAuthenticated() && !"anonymousUser".equals(authentication.getPrincipal())) {
+		if (authentication != null && authentication.isAuthenticated()
+				&& !"anonymousUser".equals(authentication.getPrincipal())) {
 			if (authentication.getPrincipal() instanceof JwtUserDetails) {
 				JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
 				return userDetails.getUsername();
@@ -137,13 +165,14 @@ public class AuthServiceImpl implements AuthService {
 	public void logout() {
 		try {
 			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-			if (authentication != null && authentication.isAuthenticated() && !"anonymousUser".equals(authentication.getPrincipal())) {
+			if (authentication != null && authentication.isAuthenticated()
+					&& !"anonymousUser".equals(authentication.getPrincipal())) {
 				// 获取用户详情
 				JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
 				String userId = userDetails.getUid();
-				
-				// 获取当前令牌，从请求头中获取，这里通过安全上下文
-				String token = null; // 实际项目中应从请求头中获取
+
+				// TODO 应从请求头中获取 获取当前令牌，从请求头中获取，这里通过安全上下文
+				String token = null;
 
 				// 从Redis中删除令牌
 				redisTokenManager.removeToken(userId, token);
@@ -161,33 +190,6 @@ public class AuthServiceImpl implements AuthService {
 	}
 
 	/**
-	 * 用户退出登录 从Redis中删除令牌
-	 * @param userId 用户ID
-	 */
-	@Override
-	public void logout(String userId) {
-		try {
-			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-			if (authentication != null) {
-				// 获取当前令牌
-				String token = null; // 应从请求头中获取，这里简化处理
-
-				// 从Redis中删除令牌
-				redisTokenManager.removeToken(userId, token);
-
-				// 清除安全上下文
-				SecurityContextHolder.clearContext();
-
-				log.info("用户[{}]退出登录成功", userId);
-			}
-		}
-		catch (Exception e) {
-			log.error("用户[{}]退出登录失败: {}", userId, e.getMessage());
-			throw new BusinessException("退出登录失败");
-		}
-	}
-
-	/**
 	 * 刷新用户令牌 生成新的JWT令牌并更新Redis
 	 * @param userId 用户ID
 	 * @return 更新后的登录响应
@@ -197,32 +199,32 @@ public class AuthServiceImpl implements AuthService {
 		try {
 			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 			JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
-			log.info(userDetails.toString());
+			if (userDetails != null && userId.equals(userDetails.getUid())) {
+				// 生成新令牌
+				String newToken = jwtUtil.generateToken(userDetails.getUid(), userDetails.getUsername());
+				// 更新Redis中的令牌
+				redisTokenManager.storeToken(userDetails.getUid(), newToken, jwtUtil.getExpiration());
 
-			// 生成新令牌
-			String newToken = jwtUtil.generateToken(userDetails.getUid(), userDetails.getUsername());
-
-			// 更新Redis中的令牌
-			redisTokenManager.storeToken(userDetails.getUid(), newToken, jwtUtil.getExpiration());
-
-			log.info("用户[{}]令牌刷新成功", userDetails.getUsername());
-
-			// 构建响应
-			return LoginResponseDTO.builder()
-				.userId(Long.valueOf(userDetails.getUid()))
-				.userName(userDetails.getUsername())
-				.nickName(userDetails.getNickName())
-				.avatar(userDetails.getAvatar())
-				.token(newToken)
-				.tokenType("Bearer")
-				.expiresIn(jwtUtil.getExpiration())
-				.roles(userDetails.getRoles())
-				.permissions(userDetails.getPermissions())
-				.build();
+				// 构建登录响应
+				return LoginResponseDTO.builder()
+					.userId(Long.valueOf(userDetails.getUid()))
+					.userName(userDetails.getUsername())
+					.nickName(userDetails.getNickName())
+					.avatar(userDetails.getAvatar())
+					.token(newToken)
+					.tokenType("Bearer")
+					.expiresIn(jwtUtil.getExpiration())
+					.roles(userDetails.getRoles())
+					.permissions(userDetails.getPermissions())
+					.build();
+			}
+			else {
+				throw new BusinessException("无效的用户ID");
+			}
 		}
 		catch (Exception e) {
-			log.error("用户[{}]令牌刷新失败: {}", userId, e.getMessage());
-			throw new BusinessException("令牌刷新失败");
+			log.error("刷新令牌失败: {}", e.getMessage());
+			throw new BusinessException("刷新令牌失败");
 		}
 	}
 

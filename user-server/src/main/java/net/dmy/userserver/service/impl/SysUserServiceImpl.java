@@ -62,7 +62,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 				.openId(userDTO.getOpenId())
 				.email(userDTO.getEmail())
 				.password(userDTO.getPassword())
-					.phonenumber(userDTO.getPhonenumber())
+				.phonenumber(userDTO.getPhonenumber())
 				.createTime(new Timestamp(System.currentTimeMillis()))
 				.createBy("system")
 				.build();

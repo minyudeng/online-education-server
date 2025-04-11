@@ -46,7 +46,7 @@ public class RegisterRequestDTO {
 	 * 确认密码
 	 */
 	@NotBlank(message = "确认密码不能为空")
-	@Schema(description = "确认密码", required = true)
+	@Schema(description = "确认密码")
 	private String confirmPassword;
 
 	/**

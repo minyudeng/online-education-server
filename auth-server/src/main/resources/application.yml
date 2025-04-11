@@ -13,6 +13,7 @@ spring:
     import:
       - optional:nacos:datasource.yml
       - optional:nacos:gateway.yml
+      - optional:nacos:email.yml
 
 jwt:
   secret-key: dengmingyu
