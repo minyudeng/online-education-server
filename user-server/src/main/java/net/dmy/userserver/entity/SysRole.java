@@ -52,18 +52,4 @@ public class SysRole {
 	 */
 	@Schema(description = "创建者")
 	private long createBy;
-
-	/**
-	 * 更新时间
-	 */
-	@Schema(description = "更新时间")
-	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
-	private java.sql.Timestamp updateTime;
-
-	/**
-	 * 更新者
-	 */
-	@Schema(description = "更新者")
-	private long updateBy;
-
 }

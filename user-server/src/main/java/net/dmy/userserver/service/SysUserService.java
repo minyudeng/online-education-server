@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.userserver.entity.SysUser;
 
+import java.util.List;
+
 /**
  * 系统用户服务接口 提供用户增删改查等基础功能
  *
@@ -20,5 +22,20 @@ public interface SysUserService extends IService<SysUser> {
 	UserDTO getUserByUserName(String username);
 
 	boolean insertUser(UserDTO userDTO);
+
+	/**
+	 * 获取当前登录用户信息
+	 */
+	UserDTO getCurrentUser();
+
+	/**
+	 * 获取用户角色列表
+	 */
+	List<String> getUserRoles(Long userId);
+
+	/**
+	 * 获取用户权限列表
+	 */
+	List<String> getUserPermissions(Long userId);
 
 }

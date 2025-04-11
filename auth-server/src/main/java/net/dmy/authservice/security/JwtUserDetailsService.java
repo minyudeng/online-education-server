@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
 
 /**
  * Security用户详情服务实现 负责从数据源加载用户信息，并转换为Security可用的UserDetails对象
@@ -37,12 +39,24 @@ public class JwtUserDetailsService implements UserDetailsService {
 		try {
 			ApiResponse<UserDTO> apiResponse = userFeign.getUserByUserName(username);
 
-			// 处理从Feign获取的数据，手动转换为UserDTO
-			Object dataObj = apiResponse.getData();
-			UserDTO userDTO = new UserDTO();
+			// 检查API响应
+			if (apiResponse == null || apiResponse.getCode() != 200 || apiResponse.getData() == null) {
+				throw new UsernameNotFoundException("用户不存在或API响应异常: " + username);
+			}
 
-			if (dataObj instanceof LinkedHashMap<?, ?> map) {
-				// 从Map手动构建UserDTO对象
+			// 获取数据
+			Object dataObj = apiResponse.getData();
+			UserDTO userDTO;
+
+			// 尝试不同的处理方式获取用户数据
+			if (dataObj instanceof UserDTO) {
+				// 直接使用返回的UserDTO对象
+				userDTO = (UserDTO) dataObj;
+			} else if (dataObj instanceof Map) {
+				// 从Map构建UserDTO
+				Map<String, Object> map = (Map<String, Object>) dataObj;
+				userDTO = new UserDTO();
+				
 				if (map.containsKey("id"))
 					userDTO.setId(Long.valueOf(map.get("id").toString()));
 				if (map.containsKey("userName"))
@@ -59,31 +73,45 @@ public class JwtUserDetailsService implements UserDetailsService {
 					userDTO.setAvatar((String) map.get("avatar"));
 				if (map.containsKey("openId"))
 					userDTO.setOpenId((String) map.get("openId"));
-				return createUserDetails(userDTO);
+			} else {
+				// 记录实际返回类型以便调试
+				log.error("无法处理的返回类型: {}", dataObj.getClass().getName());
+				throw new UsernameNotFoundException("无法解析用户数据: " + username);
 			}
-
-			throw new UsernameNotFoundException("用户不存在: " + username);
+			
+			// 检查必要字段
+			if (userDTO.getId() == null || userDTO.getUserName() == null) {
+				throw new UsernameNotFoundException("用户数据不完整: " + username);
+			}
+			
+			return createUserDetails(userDTO);
 		}
 		catch (Exception e) {
-			log.error("加载用户详情失败: {}", e.getMessage());
+			log.error("加载用户详情失败: {}", e.getMessage(), e);
 			throw new UsernameNotFoundException("加载用户失败", e);
 		}
 	}
 
 	/**
-	 * TODO 改善完成创建角色方法 根据用户DTO创建用户详情
+	 * 根据用户DTO创建用户详情对象，包含用户的角色和权限信息
 	 * @param userDTO 用户DTO
 	 * @return 用户详情
 	 */
 	private JwtUserDetails createUserDetails(UserDTO userDTO) {
-		// 根据实际情况获取用户角色和权限
-		List<String> roles = List.of("USER");
-		List<String> permissions = List.of("sys:user:view");
-		// 如果用户名是admin，添加管理员角色和权限
-		if ("admin".equals(userDTO.getUserName())) {
-			roles = List.of("ADMIN", "USER");
-			permissions = List.of("sys:user:view", "sys:user:add", "sys:user:edit", "sys:user:delete");
-		}
+		// 从Feign客户端获取用户角色和权限
+		ApiResponse<List<String>> rolesResponse = userFeign.getUserRoles(userDTO.getId());
+		ApiResponse<List<String>> permissionsResponse = userFeign.getUserPermissions(userDTO.getId());
+		
+		// 获取用户角色和权限
+		List<String> roles = rolesResponse != null && rolesResponse.getCode() == 200 && rolesResponse.getData() != null
+				? rolesResponse.getData() : new ArrayList<>();
+				
+		List<String> permissions = permissionsResponse != null && permissionsResponse.getCode() == 200 && permissionsResponse.getData() != null
+				? permissionsResponse.getData() : new ArrayList<>();
+		
+		log.info("用户[{}]的角色: {}", userDTO.getUserName(), roles);
+		log.info("用户[{}]的权限: {}", userDTO.getUserName(), permissions);
+		
 		return JwtUserDetails.builder()
 			.username(userDTO.getUserName())
 			.uid(String.valueOf(userDTO.getId()))

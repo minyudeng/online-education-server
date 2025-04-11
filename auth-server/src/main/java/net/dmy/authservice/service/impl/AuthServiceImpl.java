@@ -83,13 +83,25 @@ public class AuthServiceImpl implements AuthService {
 			SecurityContextHolder.getContext().setAuthentication(authentication);
 			// 获取用户详情
 			JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
-			// 生成JWT令牌
-			String token = jwtUtil.generateToken(userDetails.getUid(), userDetails.getUsername());
+			
+			// 生成JWT令牌，包含角色和权限信息
+			String token = jwtUtil.generateToken(
+				userDetails.getUid(), 
+				userDetails.getUsername(),
+				userDetails.getRoles(),
+				userDetails.getPermissions()
+			);
+			
 			// 存储令牌到Redis
 			redisTokenManager.storeToken(userDetails.getUid(), token, jwtUtil.getExpiration());
 
 			log.info("用户[{}]登录成功", userDetails.getUsername());
-			log.info("{}", userDetails);
+			if (log.isDebugEnabled()) {
+				log.debug("用户详情: {}", userDetails);
+				log.debug("用户角色: {}", String.join(", ", userDetails.getRoles()));
+				log.debug("用户权限: {}", String.join(", ", userDetails.getPermissions()));
+			}
+			
 			// 构建登录响应
 			return LoginResponseDTO.builder()
 				.userId(Long.valueOf(userDetails.getUid()))
@@ -227,8 +239,13 @@ public class AuthServiceImpl implements AuthService {
 			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 			JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
 			if (userDetails != null && userId.equals(userDetails.getUid())) {
-				// 生成新令牌
-				String newToken = jwtUtil.generateToken(userDetails.getUid(), userDetails.getUsername());
+				// 生成新令牌，包含角色和权限信息
+				String newToken = jwtUtil.generateToken(
+					userDetails.getUid(), 
+					userDetails.getUsername(),
+					userDetails.getRoles(),
+					userDetails.getPermissions()
+				);
 				// 更新Redis中的令牌
 				redisTokenManager.storeToken(userDetails.getUid(), newToken, jwtUtil.getExpiration());
 

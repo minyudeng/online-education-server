@@ -1,4 +1,4 @@
-package net.dmy.common.entity;
+package net.dmy.common.response;
 
 import lombok.Getter;
 import lombok.Setter;

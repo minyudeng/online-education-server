@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class UserDTO {
 
-	private long id;
+	private Long id;
 
 	private String userName;
 

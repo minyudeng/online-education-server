@@ -58,16 +58,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 				if (userId != null && username != null && SecurityContextHolder.getContext().getAuthentication() == null
 						&& jwtUtil.validateToken(jwt, username) && redisTokenManager.validateToken(userId, jwt)) {
 
-					// 加载用户详情
+					// 加载用户详情 - 这里包含用户的角色和权限信息
 					UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
 					// 创建认证令牌并设置到Security上下文
+					// 将用户详情和权限设置到认证对象中
 					UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
 							userDetails, null, userDetails.getAuthorities());
+					
+					// 设置请求详情
 					authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+					
+					// 设置认证信息到安全上下文
 					SecurityContextHolder.getContext().setAuthentication(authentication);
 
-					log.info("用户[{}]认证成功", username);
+					// 输出用户权限信息便于调试
+					if (log.isDebugEnabled()) {
+						log.debug("用户[{}]认证成功，权限：{}", username, 
+							userDetails.getAuthorities().stream()
+								.map(auth -> auth.getAuthority())
+								.reduce("", (a, b) -> a + ", " + b));
+					} else {
+						log.info("用户[{}]认证成功", username);
+					}
 				}
 			}
 		}

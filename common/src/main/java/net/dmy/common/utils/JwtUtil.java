@@ -7,8 +7,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -60,6 +62,36 @@ public class JwtUtil {
 	public Date extractExpiration(String token) {
 		return extractClaim(token, Claims::getExpiration);
 	}
+	
+	/**
+	 * 从令牌中提取角色列表
+	 * @param token JWT令牌
+	 * @return 角色列表
+	 */
+	@SuppressWarnings("unchecked")
+	public List<String> extractRoles(String token) {
+		try {
+			return extractClaim(token, claims -> claims.get("roles", List.class));
+		} catch (Exception e) {
+			log.error("提取角色信息失败: {}", e.getMessage());
+			return new ArrayList<>();
+		}
+	}
+	
+	/**
+	 * 从令牌中提取权限列表
+	 * @param token JWT令牌
+	 * @return 权限列表
+	 */
+	@SuppressWarnings("unchecked")
+	public List<String> extractPermissions(String token) {
+		try {
+			return extractClaim(token, claims -> claims.get("permissions", List.class));
+		} catch (Exception e) {
+			log.error("提取权限信息失败: {}", e.getMessage());
+			return new ArrayList<>();
+		}
+	}
 
 	/**
 	 * 从令牌中提取指定的声明
@@ -104,17 +136,50 @@ public class JwtUtil {
 		}
 	}
 
+//	/**
+//	 * 生成JWT令牌
+//	 *
+//	 * 使用用户名作为主题，设置签发时间和过期时间， 并使用配置的密钥和HS256算法进行签名
+//	 * @param userId 用户ID
+//	 * @param username 用户名，作为令牌的主题
+//	 * @return 生成的JWT令牌字符串
+//	 */
+//	public String generateToken(String userId, String username) {
+//		Map<String, Object> claims = new HashMap<>();
+//		claims.put("userId", userId);
+//
+//		// 当前时间
+//		Date now = new Date();
+//		// 过期时间
+//		Date expiryDate = new Date(now.getTime() + expiration * 1000);
+//
+//		return Jwts.builder()
+//			.setClaims(claims)
+//			// 设置主题（用户名）
+//			.setSubject(username)
+//			// 设置签发时间
+//			.setIssuedAt(now)
+//			// 设置过期时间
+//			.setExpiration(expiryDate)
+//			// 使用HS256算法和密钥签名
+//			.signWith(SignatureAlgorithm.HS256, secret)
+//			.compact();
+//	}
+	
 	/**
-	 * 生成JWT令牌
+	 * 生成包含用户角色和权限的JWT令牌
 	 *
-	 * 使用用户名作为主题，设置签发时间和过期时间， 并使用配置的密钥和HS256算法进行签名
 	 * @param userId 用户ID
-	 * @param username 用户名，作为令牌的主题
+	 * @param username 用户名
+	 * @param roles 用户角色列表
+	 * @param permissions 用户权限列表
 	 * @return 生成的JWT令牌字符串
 	 */
-	public String generateToken(String userId, String username) {
+	public String generateToken(String userId, String username, List<String> roles, List<String> permissions) {
 		Map<String, Object> claims = new HashMap<>();
 		claims.put("userId", userId);
+		claims.put("roles", roles);
+		claims.put("permissions", permissions);
 
 		// 当前时间
 		Date now = new Date();
