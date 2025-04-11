@@ -62,6 +62,7 @@ public class CaptchaServiceImpl implements CaptchaService {
         try {
             // 调用common模块的邮件服务发送验证码
             EmailUtil.sendVerificationCodeTemplate(email, captcha, operation, CAPTCHA_EXPIRE_MINUTES);
+            log.info("调用common模块的邮件服务发送验证码成功");
             return true;
         } catch (Exception e) {
             log.error("发送验证码邮件失败: {}", e.getMessage(), e);

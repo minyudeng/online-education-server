@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
  * @author dmy
  * @date 2025−03−28
  */
-@FeignClient(name = "user-server", path = "/user")
+@FeignClient(name = "user-server", path = "/user/internal")
 public interface UserFeign {
 
 	/**
