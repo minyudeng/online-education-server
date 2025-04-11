@@ -73,8 +73,8 @@ public class RedisTokenManager {
 		String key = TOKEN_PREFIX + userId;
 		redisTemplate.delete(key);
 
-		// 将Token添加到黑名单
-		addToBlacklist(token, 3600); // 黑名单保留1小时
+		// 将Token添加到黑名单 黑名单保留1小时
+		addToBlacklist(token, 3600);
 		log.info("用户[{}]的令牌已从Redis中删除并加入黑名单", userId);
 	}
 

@@ -21,7 +21,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.stream.Collectors;
 
 /**
@@ -44,6 +47,27 @@ public class AuthServiceImpl implements AuthService {
 	private final UserFeign userFeign;
 	
 	private final CaptchaService captchaService;
+	
+	/**
+	 * 从请求头中获取Token
+	 * 
+	 * @return 获取到的Token，如果没有则返回null
+	 */
+	private String getTokenFromRequest() {
+	    ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+	    if (attributes == null) {
+	        return null;
+	    }
+	    
+	    HttpServletRequest request = attributes.getRequest();
+	    String bearerToken = request.getHeader("Authorization");
+	    
+	    if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
+	        return bearerToken.substring(7);
+	    }
+	    
+	    return null;
+	}
 
 	/**
 	 * 用户登录 认证用户凭据，生成JWT令牌并保存到Redis
@@ -171,8 +195,11 @@ public class AuthServiceImpl implements AuthService {
 				JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
 				String userId = userDetails.getUid();
 
-				// TODO 应从请求头中获取 获取当前令牌，从请求头中获取，这里通过安全上下文
-				String token = null;
+				// 从请求头中获取当前令牌
+				String token = getTokenFromRequest();
+				if (token == null) {
+				    log.warn("未能从请求头中获取到Token，可能无法完全清除用户登录状态");
+				}
 
 				// 从Redis中删除令牌
 				redisTokenManager.removeToken(userId, token);
