@@ -1,11 +1,15 @@
 package net.dmy.userserver.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.pojo.dto.UserDTO;
+import net.dmy.common.response.PageResult;
+import net.dmy.userserver.dto.UserDetailDTO;
+import net.dmy.userserver.dto.UserListDTO;
 import net.dmy.userserver.entity.SysMenu;
 import net.dmy.userserver.entity.SysRole;
 import net.dmy.userserver.entity.SysUser;
@@ -17,10 +21,12 @@ import net.dmy.userserver.mapper.SysUserMapper;
 import net.dmy.userserver.mapper.SysUserRoleMapper;
 import net.dmy.userserver.mapper.SysRoleMenuMapper;
 import net.dmy.userserver.service.SysUserService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -186,6 +192,106 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			return new ArrayList<>();
 		}
 	}
+
+	@Override
+	public PageResult<UserListDTO> getUserList(int pageNum, int pageSize, String userName, String status) {
+		// 构建查询条件
+		LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
+
+		// 添加查询条件
+		if (StringUtils.hasText(userName)) {
+			queryWrapper.like(SysUser::getUserName, userName)
+					.or()
+					.like(SysUser::getNickName, userName);
+		}
+
+		if (StringUtils.hasText(status)) {
+			queryWrapper.eq(SysUser::getStatus, status);
+		}
+
+		// 只查询未删除的用户
+		queryWrapper.eq(SysUser::getDelFlag, "0");
+
+		// 按创建时间倒序排序
+		queryWrapper.orderByDesc(SysUser::getCreateTime);
+
+		// 分页查询
+		Page<SysUser> page = new Page<>(pageNum, pageSize);
+		Page<SysUser> userPage = sysUserMapper.selectPage(page, queryWrapper);
+
+		// 转换为DTO
+		List<UserListDTO> userListDTOs = userPage.getRecords().stream()
+				.map(user -> {
+					UserListDTO dto = new UserListDTO();
+					BeanUtils.copyProperties(user, dto);
+
+					// 获取用户角色列表
+					List<String> roles = getUserRoleKeys(user.getId());
+					dto.setRoles(roles);
+
+					return dto;
+				})
+				.collect(Collectors.toList());
+
+		return PageResult.of(userListDTOs, userPage.getTotal());
+	}
+
+	@Override
+	public UserDetailDTO getUserDetail(Long userId) {
+		// 查询用户基本信息
+		SysUser user = sysUserMapper.selectById(userId);
+		if (user == null) {
+			throw new RuntimeException("用户不存在");
+		}
+
+		// 转换为DTO
+		UserDetailDTO dto = new UserDetailDTO();
+		BeanUtils.copyProperties(user, dto);
+
+		// 获取用户角色列表
+		List<String> roles = getUserRoleKeys(userId);
+		dto.setRoles(roles);
+
+		return dto;
+	}
+
+	@Override
+	public void changeUserStatus(Long userId, String status) {
+		// 查询用户是否存在
+		SysUser user = sysUserMapper.selectById(userId);
+		if (user == null) {
+			throw new RuntimeException("用户不存在");
+		}
+
+		// 检查状态值是否合法
+		if (!("0".equals(status) || "1".equals(status))) {
+			throw new RuntimeException("状态值不合法");
+		}
+
+		// 修改状态
+		SysUser updateUser = new SysUser();
+		updateUser.setId(userId);
+		updateUser.setStatus(status);
+
+		sysUserMapper.updateById(updateUser);
+	}
+
+	/**
+	 * 获取用户角色标识列表
+	 *
+	 * @param userId 用户ID
+	 * @return 角色标识列表
+	 */
+	private List<String> getUserRoleKeys(Long userId) {
+		// 通过用户角色关联表查询用户角色列表
+		List<SysRole> roles = sysRoleMapper.selectRolesByUserId(userId);
+
+		// 提取角色标识
+		return roles.stream()
+				.map(SysRole::getRoleKey)
+				.collect(Collectors.toList());
+	}
+
 
 	/**
 	 * 将SysUser实体转换为UserDTO

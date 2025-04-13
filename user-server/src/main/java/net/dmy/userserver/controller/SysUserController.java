@@ -3,12 +3,20 @@ package net.dmy.userserver.controller;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
 import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.response.ApiResponse;
+import net.dmy.common.response.PageResult;
+import net.dmy.common.response.Result;
+import net.dmy.userserver.dto.UserDetailDTO;
+import net.dmy.userserver.dto.UserListDTO;
+import net.dmy.userserver.dto.UserStatusDTO;
 import net.dmy.userserver.service.SysUserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -112,6 +120,59 @@ public class SysUserController {
 	public ApiResponse<List<String>> getUserPermissions(@PathVariable Long userId) {
 		List<String> permissions = sysUserService.getUserPermissions(userId);
 		return ApiResponse.success(permissions);
+	}
+
+	/**
+	 * 获取用户列表
+	 *
+	 * @param pageNum  页码
+	 * @param pageSize 每页数量
+	 * @param userName 用户名关键字
+	 * @param status   状态
+	 * @return 用户列表
+	 */
+	@GetMapping
+	@PreAuthorize("hasAuthority('system:user:list')")
+	@Operation(summary = "获取用户列表", description = "分页获取用户列表，支持按用户名和状态筛选")
+	public Result<PageResult<UserListDTO>> getUserList(
+			@Parameter(description = "页码") @RequestParam(defaultValue = "1") int pageNum,
+			@Parameter(description = "每页数量") @RequestParam(defaultValue = "10") int pageSize,
+			@Parameter(description = "用户名关键字") @RequestParam(required = false) String userName,
+			@Parameter(description = "状态：0-正常，1-禁用") @RequestParam(required = false) String status) {
+		PageResult<UserListDTO> result = sysUserService.getUserList(pageNum, pageSize, userName, status);
+		return Result.success(result);
+	}
+
+	/**
+	 * 获取用户详情
+	 *
+	 * @param userId 用户ID
+	 * @return 用户详情
+	 */
+	@GetMapping("/{userId}")
+	@PreAuthorize("hasAuthority('system:user:query')")
+	@Operation(summary = "获取用户详情", description = "根据用户ID获取用户详细信息")
+	public Result<UserDetailDTO> getUserDetail(
+			@Parameter(description = "用户ID") @PathVariable Long userId) {
+		UserDetailDTO userDetail = sysUserService.getUserDetail(userId);
+		return Result.success(userDetail);
+	}
+
+	/**
+	 * 修改用户状态
+	 *
+	 * @param userId  用户ID
+	 * @param statusDTO 状态DTO
+	 * @return 结果
+	 */
+	@PutMapping("/{userId}/status")
+	@PreAuthorize("hasAuthority('system:user:edit')")
+	@Operation(summary = "修改用户状态", description = "启用或禁用用户账号")
+	public Result<String> changeUserStatus(
+			@Parameter(description = "用户ID") @PathVariable Long userId,
+			@RequestBody UserStatusDTO statusDTO) {
+		sysUserService.changeUserStatus(userId, statusDTO.getStatus());
+		return Result.success("修改成功");
 	}
 
 }

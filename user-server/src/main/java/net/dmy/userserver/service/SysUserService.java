@@ -2,6 +2,9 @@ package net.dmy.userserver.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import net.dmy.common.pojo.dto.UserDTO;
+import net.dmy.common.response.PageResult;
+import net.dmy.userserver.dto.UserDetailDTO;
+import net.dmy.userserver.dto.UserListDTO;
 import net.dmy.userserver.entity.SysUser;
 
 import java.util.List;
@@ -38,4 +41,31 @@ public interface SysUserService extends IService<SysUser> {
 	 */
 	List<String> getUserPermissions(Long userId);
 
+
+	/**
+	 * 获取用户列表
+	 *
+	 * @param pageNum  页码
+	 * @param pageSize 每页数量
+	 * @param userName 用户名关键字
+	 * @param status   状态
+	 * @return 用户列表
+	 */
+	PageResult<UserListDTO> getUserList(int pageNum, int pageSize, String userName, String status);
+
+	/**
+	 * 获取用户详情
+	 *
+	 * @param userId 用户ID
+	 * @return 用户详情
+	 */
+	UserDetailDTO getUserDetail(Long userId);
+
+	/**
+	 * 修改用户状态
+	 *
+	 * @param userId 用户ID
+	 * @param status 状态
+	 */
+	void changeUserStatus(Long userId, String status);
 }

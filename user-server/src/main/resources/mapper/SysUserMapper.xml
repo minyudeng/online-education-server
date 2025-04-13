@@ -4,4 +4,26 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="net.dmy.userserver.mapper.SysUserMapper">
 
+    <select id="selectByUsername" resultType="net.dmy.userserver.entity.SysUser">
+        select *
+        from sys_user
+        where user_name = #{username}
+    </select>
+    <select id="selectRolesByUserId" resultType="net.dmy.userserver.entity.SysRole">
+        SELECT
+            r.id,
+            r.name,
+            r.role_key AS roleKey,
+            r.status,
+            r.create_time AS createTime,
+            r.create_by AS createBy
+        FROM
+            sys_role r
+                INNER JOIN
+            sys_user_role ur
+            ON
+                r.id = ur.rid
+        WHERE
+            ur.uid = #{userId}
+    </select>
 </mapper>
