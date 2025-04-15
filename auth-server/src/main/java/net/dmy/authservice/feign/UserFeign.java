@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * 用户服务Feign客户端
+ *
  * @author dmy
  * @date 2025−03−28
  */
@@ -30,16 +31,17 @@ public interface UserFeign {
 	 */
 	@PostMapping("/save")
 	ApiResponse<Void> saveUser(@RequestBody UserDTO userDTO);
-	
+
 	/**
 	 * 获取用户角色列表
 	 */
 	@GetMapping("/{userId}/roles")
 	ApiResponse<List<String>> getUserRoles(@PathVariable Long userId);
-	
+
 	/**
 	 * 获取用户权限列表
 	 */
 	@GetMapping("/{userId}/permissions")
 	ApiResponse<List<String>> getUserPermissions(@PathVariable Long userId);
+
 }

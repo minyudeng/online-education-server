@@ -35,7 +35,6 @@ public interface AuthService {
 	 */
 	void logout();
 
-
 	/**
 	 * 刷新用户令牌
 	 * @param userId 用户ID

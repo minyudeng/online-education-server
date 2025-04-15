@@ -21,30 +21,27 @@ import java.util.List;
 @Schema(description = "分页结果")
 public class PageResult<T> {
 
-    /**
-     * 总记录数
-     */
-    @Schema(description = "总记录数")
-    private long total;
+	/**
+	 * 总记录数
+	 */
+	@Schema(description = "总记录数")
+	private long total;
 
-    /**
-     * 当前页数据
-     */
-    @Schema(description = "当前页数据")
-    private List<T> list;
+	/**
+	 * 当前页数据
+	 */
+	@Schema(description = "当前页数据")
+	private List<T> list;
 
-    /**
-     * 创建分页结果
-     *
-     * @param list  列表数据
-     * @param total 总记录数
-     * @param <T>   数据类型
-     * @return 分页结果
-     */
-    public static <T> PageResult<T> of(List<T> list, long total) {
-        return PageResult.<T>builder()
-                .list(list)
-                .total(total)
-                .build();
-    }
+	/**
+	 * 创建分页结果
+	 * @param list 列表数据
+	 * @param total 总记录数
+	 * @param <T> 数据类型
+	 * @return 分页结果
+	 */
+	public static <T> PageResult<T> of(List<T> list, long total) {
+		return PageResult.<T>builder().list(list).total(total).build();
+	}
+
 }

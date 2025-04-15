@@ -52,11 +52,12 @@ public class JwtUserDetailsService implements UserDetailsService {
 			if (dataObj instanceof UserDTO) {
 				// 直接使用返回的UserDTO对象
 				userDTO = (UserDTO) dataObj;
-			} else if (dataObj instanceof Map) {
+			}
+			else if (dataObj instanceof Map) {
 				// 从Map构建UserDTO
 				Map<String, Object> map = (Map<String, Object>) dataObj;
 				userDTO = new UserDTO();
-				
+
 				if (map.containsKey("id"))
 					userDTO.setId(Long.valueOf(map.get("id").toString()));
 				if (map.containsKey("userName"))
@@ -73,17 +74,18 @@ public class JwtUserDetailsService implements UserDetailsService {
 					userDTO.setAvatar((String) map.get("avatar"));
 				if (map.containsKey("openId"))
 					userDTO.setOpenId((String) map.get("openId"));
-			} else {
+			}
+			else {
 				// 记录实际返回类型以便调试
 				log.error("无法处理的返回类型: {}", dataObj.getClass().getName());
 				throw new UsernameNotFoundException("无法解析用户数据: " + username);
 			}
-			
+
 			// 检查必要字段
 			if (userDTO.getId() == null || userDTO.getUserName() == null) {
 				throw new UsernameNotFoundException("用户数据不完整: " + username);
 			}
-			
+
 			return createUserDetails(userDTO);
 		}
 		catch (Exception e) {
@@ -101,17 +103,17 @@ public class JwtUserDetailsService implements UserDetailsService {
 		// 从Feign客户端获取用户角色和权限
 		ApiResponse<List<String>> rolesResponse = userFeign.getUserRoles(userDTO.getId());
 		ApiResponse<List<String>> permissionsResponse = userFeign.getUserPermissions(userDTO.getId());
-		
+
 		// 获取用户角色和权限
 		List<String> roles = rolesResponse != null && rolesResponse.getCode() == 200 && rolesResponse.getData() != null
 				? rolesResponse.getData() : new ArrayList<>();
-				
-		List<String> permissions = permissionsResponse != null && permissionsResponse.getCode() == 200 && permissionsResponse.getData() != null
-				? permissionsResponse.getData() : new ArrayList<>();
-		
+
+		List<String> permissions = permissionsResponse != null && permissionsResponse.getCode() == 200
+				&& permissionsResponse.getData() != null ? permissionsResponse.getData() : new ArrayList<>();
+
 		log.info("用户[{}]的角色: {}", userDTO.getUserName(), roles);
 		log.info("用户[{}]的权限: {}", userDTO.getUserName(), permissions);
-		
+
 		return JwtUserDetails.builder()
 			.username(userDTO.getUserName())
 			.uid(String.valueOf(userDTO.getId()))

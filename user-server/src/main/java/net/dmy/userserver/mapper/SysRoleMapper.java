@@ -12,5 +12,7 @@ import java.util.List;
  */
 @Mapper
 public interface SysRoleMapper extends BaseMapper<SysRole> {
-    List<SysRole> selectRolesByUserId(Long userId);
+
+	List<SysRole> selectRolesByUserId(Long userId);
+
 }

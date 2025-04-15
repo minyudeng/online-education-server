@@ -52,4 +52,5 @@ public class SysRole {
 	 */
 	@Schema(description = "创建者")
 	private long createBy;
+
 }

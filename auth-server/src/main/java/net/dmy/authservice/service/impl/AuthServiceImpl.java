@@ -45,28 +45,27 @@ public class AuthServiceImpl implements AuthService {
 	private final RedisTokenManager redisTokenManager;
 
 	private final UserFeign userFeign;
-	
+
 	private final CaptchaService captchaService;
-	
+
 	/**
 	 * 从请求头中获取Token
-	 * 
 	 * @return 获取到的Token，如果没有则返回null
 	 */
 	private String getTokenFromRequest() {
-	    ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-	    if (attributes == null) {
-	        return null;
-	    }
-	    
-	    HttpServletRequest request = attributes.getRequest();
-	    String bearerToken = request.getHeader("Authorization");
-	    
-	    if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
-	        return bearerToken.substring(7);
-	    }
-	    
-	    return null;
+		ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+		if (attributes == null) {
+			return null;
+		}
+
+		HttpServletRequest request = attributes.getRequest();
+		String bearerToken = request.getHeader("Authorization");
+
+		if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
+			return bearerToken.substring(7);
+		}
+
+		return null;
 	}
 
 	/**
@@ -83,15 +82,11 @@ public class AuthServiceImpl implements AuthService {
 			SecurityContextHolder.getContext().setAuthentication(authentication);
 			// 获取用户详情
 			JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
-			
+
 			// 生成JWT令牌，包含角色和权限信息
-			String token = jwtUtil.generateToken(
-				userDetails.getUid(), 
-				userDetails.getUsername(),
-				userDetails.getRoles(),
-				userDetails.getPermissions()
-			);
-			
+			String token = jwtUtil.generateToken(userDetails.getUid(), userDetails.getUsername(),
+					userDetails.getRoles(), userDetails.getPermissions());
+
 			// 存储令牌到Redis
 			redisTokenManager.storeToken(userDetails.getUid(), token, jwtUtil.getExpiration());
 
@@ -101,7 +96,7 @@ public class AuthServiceImpl implements AuthService {
 				log.debug("用户角色: {}", String.join(", ", userDetails.getRoles()));
 				log.debug("用户权限: {}", String.join(", ", userDetails.getPermissions()));
 			}
-			
+
 			// 构建登录响应
 			return LoginResponseDTO.builder()
 				.userId(Long.valueOf(userDetails.getUid()))
@@ -131,38 +126,39 @@ public class AuthServiceImpl implements AuthService {
 		if (!registerRequest.getPassword().equals(registerRequest.getConfirmPassword())) {
 			throw new BusinessException("两次输入的密码不一致");
 		}
-		
+
 		// 验证用户名
 		if (!StringUtils.hasText(registerRequest.getUserName())) {
 			throw new BusinessException("用户名不能为空");
 		}
-		
+
 		// 验证邮箱
 		if (!StringUtils.hasText(registerRequest.getEmail())) {
 			throw new BusinessException("邮箱不能为空");
 		}
-		
+
 		// 验证验证码
 		if (!StringUtils.hasText(registerRequest.getCaptcha())) {
 			throw new BusinessException("验证码不能为空");
 		}
-		
+
 		// 校验验证码
-		boolean captchaValid = captchaService.verifyEmailCaptcha(registerRequest.getEmail(), registerRequest.getCaptcha());
+		boolean captchaValid = captchaService.verifyEmailCaptcha(registerRequest.getEmail(),
+				registerRequest.getCaptcha());
 		if (!captchaValid) {
 			throw new BusinessException("验证码错误或已过期");
 		}
-		
+
 		// 检查用户名是否已存在
 		ApiResponse<UserDTO> apiResponse = userFeign.getUserByUserName(registerRequest.getUserName());
 		if (apiResponse.getData() != null) {
 			throw new BusinessException("用户名已存在");
 		}
-		
+
 		// 加密密码
 		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 		String encodePassword = encoder.encode(registerRequest.getPassword());
-		
+
 		// 创建用户记录
 		UserDTO userDTO = UserDTO.builder()
 			.nickName(registerRequest.getNickName())
@@ -173,7 +169,7 @@ public class AuthServiceImpl implements AuthService {
 			.avatar(null)
 			.build();
 		userFeign.saveUser(userDTO);
-		
+
 		log.info("用户[{}]注册成功", registerRequest.getUserName());
 	}
 
@@ -210,7 +206,7 @@ public class AuthServiceImpl implements AuthService {
 				// 从请求头中获取当前令牌
 				String token = getTokenFromRequest();
 				if (token == null) {
-				    log.warn("未能从请求头中获取到Token，可能无法完全清除用户登录状态");
+					log.warn("未能从请求头中获取到Token，可能无法完全清除用户登录状态");
 				}
 
 				// 从Redis中删除令牌
@@ -240,12 +236,8 @@ public class AuthServiceImpl implements AuthService {
 			JwtUserDetails userDetails = (JwtUserDetails) authentication.getPrincipal();
 			if (userDetails != null && userId.equals(userDetails.getUid())) {
 				// 生成新令牌，包含角色和权限信息
-				String newToken = jwtUtil.generateToken(
-					userDetails.getUid(), 
-					userDetails.getUsername(),
-					userDetails.getRoles(),
-					userDetails.getPermissions()
-				);
+				String newToken = jwtUtil.generateToken(userDetails.getUid(), userDetails.getUsername(),
+						userDetails.getRoles(), userDetails.getPermissions());
 				// 更新Redis中的令牌
 				redisTokenManager.storeToken(userDetails.getUid(), newToken, jwtUtil.getExpiration());
 

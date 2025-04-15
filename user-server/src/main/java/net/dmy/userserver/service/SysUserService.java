@@ -41,21 +41,18 @@ public interface SysUserService extends IService<SysUser> {
 	 */
 	List<String> getUserPermissions(Long userId);
 
-
 	/**
 	 * 获取用户列表
-	 *
-	 * @param pageNum  页码
+	 * @param pageNum 页码
 	 * @param pageSize 每页数量
 	 * @param userName 用户名关键字
-	 * @param status   状态
+	 * @param status 状态
 	 * @return 用户列表
 	 */
 	PageResult<UserListDTO> getUserList(int pageNum, int pageSize, String userName, String status);
 
 	/**
 	 * 获取用户详情
-	 *
 	 * @param userId 用户ID
 	 * @return 用户详情
 	 */
@@ -63,9 +60,9 @@ public interface SysUserService extends IService<SysUser> {
 
 	/**
 	 * 修改用户状态
-	 *
 	 * @param userId 用户ID
 	 * @param status 状态
 	 */
 	void changeUserStatus(Long userId, String status);
+
 }

@@ -46,9 +46,13 @@ import java.util.stream.Collectors;
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> implements SysUserService {
 
 	private final SysUserMapper sysUserMapper;
+
 	private final SysRoleMapper sysRoleMapper;
+
 	private final SysMenuMapper sysMenuMapper;
+
 	private final SysUserRoleMapper sysUserRoleMapper;
+
 	private final SysRoleMenuMapper sysRoleMenuMapper;
 
 	/**
@@ -76,10 +80,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 				.email(userDTO.getEmail())
 				.password(userDTO.getPassword())
 				.phonenumber(userDTO.getPhonenumber())
-					.status("1")
-					.delFlag("1")
+				.status("0")
+				.delFlag("0")
 				.createTime(new Timestamp(System.currentTimeMillis()))
-				.createBy("1L")
+				.createBy("system")
 				.build();
 			sysUserMapper.insert(user);
 			SysUser newUser = sysUserMapper
@@ -106,10 +110,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	public List<String> getUserRoles(Long userId) {
 		try {
 			// 查询用户角色信息
-			List<SysUserRole> userRoles = sysUserRoleMapper.selectList(
-					new LambdaQueryWrapper<SysUserRole>()
-							.eq(SysUserRole::getUid, userId)
-			);
+			List<SysUserRole> userRoles = sysUserRoleMapper
+				.selectList(new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUid, userId));
 
 			if (userRoles.isEmpty()) {
 				log.warn("用户[{}]没有分配角色，返回默认游客角色", userId);
@@ -117,20 +119,16 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			}
 
 			// 提取角色ID列表
-			List<Long> roleIds = userRoles.stream()
-					.map(SysUserRole::getRid)
-					.collect(Collectors.toList());
+			List<Long> roleIds = userRoles.stream().map(SysUserRole::getRid).collect(Collectors.toList());
 
-			// 查询角色信息 - 修复已弃用的方法
-			List<SysRole> roles = roleIds.isEmpty() ? new ArrayList<>() :
-				sysRoleMapper.selectList(new LambdaQueryWrapper<SysRole>()
-					.in(SysRole::getId, roleIds));
+			// 查询角色信息
+			List<SysRole> roles = roleIds.isEmpty() ? new ArrayList<>()
+					: sysRoleMapper.selectList(new LambdaQueryWrapper<SysRole>().in(SysRole::getId, roleIds));
 
 			// 提取角色编码
-			return roles.stream()
-					.map(SysRole::getRoleKey)
-					.collect(Collectors.toList());
-		} catch (Exception e) {
+			return roles.stream().map(SysRole::getRoleKey).collect(Collectors.toList());
+		}
+		catch (Exception e) {
 			log.error("获取用户角色失败: {}", e.getMessage(), e);
 			// 发生错误时返回默认游客角色
 			return List.of("GUEST");
@@ -141,10 +139,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	public List<String> getUserPermissions(Long userId) {
 		try {
 			// 获取用户角色
-			List<SysUserRole> userRoles = sysUserRoleMapper.selectList(
-					new LambdaQueryWrapper<SysUserRole>()
-							.eq(SysUserRole::getUid, userId)
-			);
+			List<SysUserRole> userRoles = sysUserRoleMapper
+				.selectList(new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUid, userId));
 
 			if (userRoles.isEmpty()) {
 				log.warn("用户[{}]没有分配角色，无法获取权限", userId);
@@ -152,43 +148,33 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			}
 
 			// 提取角色ID
-			List<Long> roleIds = userRoles.stream()
-					.map(SysUserRole::getRid)
-					.toList();
+			List<Long> roleIds = userRoles.stream().map(SysUserRole::getRid).toList();
 
 			// 从数据库查询角色对应的权限信息
 			// 1. 查询角色-菜单关联
-			List<SysRoleMenu> roleMenus = sysRoleMenuMapper.selectList(
-				new LambdaQueryWrapper<SysRoleMenu>()
-					.in(SysRoleMenu::getRid, roleIds)
-			);
-			
+			List<SysRoleMenu> roleMenus = sysRoleMenuMapper
+				.selectList(new LambdaQueryWrapper<SysRoleMenu>().in(SysRoleMenu::getRid, roleIds));
+
 			if (roleMenus.isEmpty()) {
 				log.warn("角色[{}]没有分配权限，使用默认权限配置", roleIds);
 				return List.of("");
 			}
-			
+
 			// 2. 提取菜单ID列表
-			List<Long> menuIds = roleMenus.stream()
-				.map(SysRoleMenu::getMid)
-				.distinct()
-				.toList();
-				
+			List<Long> menuIds = roleMenus.stream().map(SysRoleMenu::getMid).distinct().toList();
+
 			// 3. 查询菜单包含的权限
-			List<SysMenu> menus = menuIds.isEmpty() ? new ArrayList<>() :
-				sysMenuMapper.selectList(new LambdaQueryWrapper<SysMenu>()
-					.in(SysMenu::getId, menuIds)
-					.isNotNull(SysMenu::getPerms)
-					.ne(SysMenu::getPerms, ""));
-					
+			List<SysMenu> menus = menuIds.isEmpty() ? new ArrayList<>()
+					: sysMenuMapper.selectList(new LambdaQueryWrapper<SysMenu>().in(SysMenu::getId, menuIds)
+						.isNotNull(SysMenu::getPerms)
+						.ne(SysMenu::getPerms, ""));
+
 			// 4. 提取权限标识
-			return menus.stream()
-				.map(SysMenu::getPerms)
-				.distinct()
-				.collect(Collectors.toList());
-				
-		} catch (Exception e) {
-			log.error("获取用户权限失败: {}",e.getMessage(),e);
+			return menus.stream().map(SysMenu::getPerms).distinct().collect(Collectors.toList());
+
+		}
+		catch (Exception e) {
+			log.error("获取用户权限失败: {}", e.getMessage(), e);
 			return new ArrayList<>();
 		}
 	}
@@ -200,9 +186,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 		// 添加查询条件
 		if (StringUtils.hasText(userName)) {
-			queryWrapper.like(SysUser::getUserName, userName)
-					.or()
-					.like(SysUser::getNickName, userName);
+			queryWrapper.like(SysUser::getUserName, userName).or().like(SysUser::getNickName, userName);
 		}
 
 		if (StringUtils.hasText(status)) {
@@ -213,25 +197,23 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		queryWrapper.eq(SysUser::getDelFlag, "0");
 
 		// 按创建时间倒序排序
-		queryWrapper.orderByDesc(SysUser::getCreateTime);
+		queryWrapper.orderByAsc(SysUser::getCreateTime);
 
 		// 分页查询
 		Page<SysUser> page = new Page<>(pageNum, pageSize);
 		Page<SysUser> userPage = sysUserMapper.selectPage(page, queryWrapper);
 
 		// 转换为DTO
-		List<UserListDTO> userListDTOs = userPage.getRecords().stream()
-				.map(user -> {
-					UserListDTO dto = new UserListDTO();
-					BeanUtils.copyProperties(user, dto);
+		List<UserListDTO> userListDTOs = userPage.getRecords().stream().map(user -> {
+			UserListDTO dto = new UserListDTO();
+			BeanUtils.copyProperties(user, dto);
 
-					// 获取用户角色列表
-					List<String> roles = getUserRoleKeys(user.getId());
-					dto.setRoles(roles);
+			// 获取用户角色列表
+			List<String> roles = getUserRoleKeys(user.getId());
+			dto.setRoles(roles);
 
-					return dto;
-				})
-				.collect(Collectors.toList());
+			return dto;
+		}).collect(Collectors.toList());
 
 		return PageResult.of(userListDTOs, userPage.getTotal());
 	}
@@ -278,7 +260,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 	/**
 	 * 获取用户角色标识列表
-	 *
 	 * @param userId 用户ID
 	 * @return 角色标识列表
 	 */
@@ -287,11 +268,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		List<SysRole> roles = sysRoleMapper.selectRolesByUserId(userId);
 
 		// 提取角色标识
-		return roles.stream()
-				.map(SysRole::getRoleKey)
-				.collect(Collectors.toList());
+		return roles.stream().map(SysRole::getRoleKey).collect(Collectors.toList());
 	}
-
 
 	/**
 	 * 将SysUser实体转换为UserDTO
@@ -302,15 +280,15 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		}
 
 		return UserDTO.builder()
-				.id(sysUser.getId())
-				.userName(sysUser.getUserName())
-				.nickName(sysUser.getNickName())
-				.openId(sysUser.getOpenId())
-				.email(sysUser.getEmail())
-				.phonenumber(sysUser.getPhonenumber())
-				.avatar(sysUser.getAvatar())
-				.password(sysUser.getPassword())
-				.build();
+			.id(sysUser.getId())
+			.userName(sysUser.getUserName())
+			.nickName(sysUser.getNickName())
+			.openId(sysUser.getOpenId())
+			.email(sysUser.getEmail())
+			.phonenumber(sysUser.getPhonenumber())
+			.avatar(sysUser.getAvatar())
+			.password(sysUser.getPassword())
+			.build();
 	}
 
 	/**
@@ -322,15 +300,15 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		}
 
 		return SysUser.builder()
-				.id(userDTO.getId())
-				.userName(userDTO.getUserName())
-				.nickName(userDTO.getNickName())
-				.openId(userDTO.getOpenId())
-				.email(userDTO.getEmail())
-				.phonenumber(userDTO.getPhonenumber())
-				.avatar(userDTO.getAvatar())
-				.password(userDTO.getPassword())
-				.build();
+			.id(userDTO.getId())
+			.userName(userDTO.getUserName())
+			.nickName(userDTO.getNickName())
+			.openId(userDTO.getOpenId())
+			.email(userDTO.getEmail())
+			.phonenumber(userDTO.getPhonenumber())
+			.avatar(userDTO.getAvatar())
+			.password(userDTO.getPassword())
+			.build();
 	}
 
 }

@@ -65,20 +65,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 					// 将用户详情和权限设置到认证对象中
 					UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
 							userDetails, null, userDetails.getAuthorities());
-					
+
 					// 设置请求详情
 					authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-					
+
 					// 设置认证信息到安全上下文
 					SecurityContextHolder.getContext().setAuthentication(authentication);
 
 					// 输出用户权限信息便于调试
 					if (log.isDebugEnabled()) {
-						log.debug("用户[{}]认证成功，权限：{}", username, 
-							userDetails.getAuthorities().stream()
-								.map(auth -> auth.getAuthority())
-								.reduce("", (a, b) -> a + ", " + b));
-					} else {
+						log.debug("用户[{}]认证成功，权限：{}", username,
+								userDetails.getAuthorities()
+									.stream()
+									.map(auth -> auth.getAuthority())
+									.reduce("", (a, b) -> a + ", " + b));
+					}
+					else {
 						log.info("用户[{}]认证成功", username);
 					}
 				}

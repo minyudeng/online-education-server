@@ -16,5 +16,6 @@ import java.util.List;
 @Mapper
 public interface SysUserMapper extends BaseMapper<SysUser> {
 
-    SysUser selectByUsername(String username);
+	SysUser selectByUsername(String username);
+
 }

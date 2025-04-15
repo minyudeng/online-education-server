@@ -19,7 +19,6 @@ import net.dmy.userserver.service.SysUserService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-
 import java.util.List;
 
 /**
@@ -103,7 +102,6 @@ public class SysUserController {
 		return ApiResponse.success(sysUserService.getCurrentUser());
 	}
 
-
 	/**
 	 * 获取用户角色列表
 	 */
@@ -124,11 +122,10 @@ public class SysUserController {
 
 	/**
 	 * 获取用户列表
-	 *
-	 * @param pageNum  页码
+	 * @param pageNum 页码
 	 * @param pageSize 每页数量
 	 * @param userName 用户名关键字
-	 * @param status   状态
+	 * @param status 状态
 	 * @return 用户列表
 	 */
 	@GetMapping
@@ -145,31 +142,27 @@ public class SysUserController {
 
 	/**
 	 * 获取用户详情
-	 *
 	 * @param userId 用户ID
 	 * @return 用户详情
 	 */
 	@GetMapping("/{userId}")
 	@PreAuthorize("hasAuthority('system:user:query')")
 	@Operation(summary = "获取用户详情", description = "根据用户ID获取用户详细信息")
-	public Result<UserDetailDTO> getUserDetail(
-			@Parameter(description = "用户ID") @PathVariable Long userId) {
+	public Result<UserDetailDTO> getUserDetail(@Parameter(description = "用户ID") @PathVariable Long userId) {
 		UserDetailDTO userDetail = sysUserService.getUserDetail(userId);
 		return Result.success(userDetail);
 	}
 
 	/**
 	 * 修改用户状态
-	 *
-	 * @param userId  用户ID
+	 * @param userId 用户ID
 	 * @param statusDTO 状态DTO
 	 * @return 结果
 	 */
 	@PutMapping("/{userId}/status")
 	@PreAuthorize("hasAuthority('system:user:edit')")
 	@Operation(summary = "修改用户状态", description = "启用或禁用用户账号")
-	public Result<String> changeUserStatus(
-			@Parameter(description = "用户ID") @PathVariable Long userId,
+	public Result<String> changeUserStatus(@Parameter(description = "用户ID") @PathVariable Long userId,
 			@RequestBody UserStatusDTO statusDTO) {
 		sysUserService.changeUserStatus(userId, statusDTO.getStatus());
 		return Result.success("修改成功");
