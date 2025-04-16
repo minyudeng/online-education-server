@@ -48,6 +48,9 @@ public class SysUser implements Serializable {
 	@Schema(description = "头像")
 	private String avatar;
 
+	@Schema(description = "介绍")
+	private String introduction;
+
 	@JSONField(serialize = false)
 	@Schema(description = "密码")
 	private String password;

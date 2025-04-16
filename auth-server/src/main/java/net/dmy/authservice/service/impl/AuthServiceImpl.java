@@ -9,6 +9,7 @@ import net.dmy.authservice.feign.UserFeign;
 import net.dmy.authservice.security.JwtUserDetails;
 import net.dmy.authservice.service.AuthService;
 import net.dmy.authservice.service.CaptchaService;
+import net.dmy.authservice.service.LoginLogService;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.response.ApiResponse;
@@ -47,6 +48,8 @@ public class AuthServiceImpl implements AuthService {
 	private final UserFeign userFeign;
 
 	private final CaptchaService captchaService;
+
+	private final LoginLogService loginLogService;
 
 	/**
 	 * 从请求头中获取Token
@@ -89,6 +92,9 @@ public class AuthServiceImpl implements AuthService {
 
 			// 存储令牌到Redis
 			redisTokenManager.storeToken(userDetails.getUid(), token, jwtUtil.getExpiration());
+
+			// 保存登录日志
+			loginLogService.saveLoginLog(Long.valueOf(userDetails.getUid()));
 
 			log.info("用户[{}]登录成功", userDetails.getUsername());
 			if (log.isDebugEnabled()) {
