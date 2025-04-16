@@ -3,6 +3,7 @@ package net.dmy.userserver.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.exception.BusinessException;
 import net.dmy.userserver.dto.MenuDTO;
 import net.dmy.userserver.entity.SysMenu;
 import net.dmy.userserver.entity.SysRoleMenu;
@@ -89,7 +90,7 @@ public class SysMenuServiceImpl implements SysMenuService {
 		queryWrapper.eq(SysMenu::getParentId, menuId);
 		long count = sysMenuMapper.selectCount(queryWrapper);
 		if (count > 0) {
-			throw new RuntimeException("存在子菜单，不能删除");
+			throw new BusinessException("存在子菜单，不能删除");
 		}
 
 		// 查询菜单是否已分配角色
@@ -97,7 +98,7 @@ public class SysMenuServiceImpl implements SysMenuService {
 		roleMenuQueryWrapper.eq(SysRoleMenu::getMid, menuId);
 		long roleMenuCount = sysRoleMenuMapper.selectCount(roleMenuQueryWrapper);
 		if (roleMenuCount > 0) {
-			throw new RuntimeException("菜单已分配角色，不能删除");
+			throw new BusinessException("菜单已分配角色，不能删除");
 		}
 
 		// 删除菜单
@@ -110,7 +111,7 @@ public class SysMenuServiceImpl implements SysMenuService {
 		// 检查菜单是否存在
 		SysMenu existMenu = sysMenuMapper.selectById(menuId);
 		if (existMenu == null) {
-			throw new RuntimeException("菜单不存在");
+			throw new BusinessException("菜单不存在");
 		}
 
 		// 修改状态
