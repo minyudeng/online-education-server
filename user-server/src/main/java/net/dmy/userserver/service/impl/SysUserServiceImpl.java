@@ -10,11 +10,7 @@ import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.response.PageResult;
 import net.dmy.userserver.dto.UserDetailDTO;
 import net.dmy.userserver.dto.UserListDTO;
-import net.dmy.userserver.entity.SysMenu;
-import net.dmy.userserver.entity.SysRole;
-import net.dmy.userserver.entity.SysUser;
-import net.dmy.userserver.entity.SysUserRole;
-import net.dmy.userserver.entity.SysRoleMenu;
+import net.dmy.userserver.entity.*;
 import net.dmy.userserver.mapper.SysMenuMapper;
 import net.dmy.userserver.mapper.SysRoleMapper;
 import net.dmy.userserver.mapper.SysUserMapper;
@@ -234,6 +230,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		List<String> roles = getUserRoleKeys(userId);
 		dto.setRoles(roles);
 
+		// 获取用户最后登录ip
+		LoginLog loginLog = sysUserMapper.selectLastLoginLog(userId);
+		if (loginLog != null) {
+			dto.setLoginIp(loginLog.getLocation());
+			dto.setLoginTime(loginLog.getLoginTime());
+		}
+
 		return dto;
 	}
 
@@ -309,6 +312,38 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			.avatar(userDTO.getAvatar())
 			.password(userDTO.getPassword())
 			.build();
+	}
+
+	/**
+	 * 分配用户角色
+	 * @param userId 用户ID
+	 * @param roleIds 角色ID列表
+	 */
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void assignUserRoles(Long userId, List<Long> roleIds) {
+		// 检查用户是否存在
+		SysUser user = sysUserMapper.selectById(userId);
+		if (user == null) {
+			throw new RuntimeException("用户不存在");
+		}
+		
+		// 先删除用户现有角色
+		sysUserRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUid, userId));
+		
+		// 如果角色ID列表为空，则不分配角色，默认为游客
+		if (roleIds == null || roleIds.isEmpty()) {
+			// 分配默认游客角色（假设游客角色ID为4）
+			sysUserRoleMapper.insert(SysUserRole.builder().uid(userId).rid(4L).build());
+			return;
+		}
+		
+		// 批量插入新角色
+		for (Long roleId : roleIds) {
+			sysUserRoleMapper.insert(SysUserRole.builder().uid(userId).rid(roleId).build());
+		}
+		
+		log.info("用户[{}]角色分配成功，角色ID: {}", userId, roleIds);
 	}
 
 }

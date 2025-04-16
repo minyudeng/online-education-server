@@ -5,6 +5,7 @@ import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.response.PageResult;
 import net.dmy.userserver.dto.UserDetailDTO;
 import net.dmy.userserver.dto.UserListDTO;
+import net.dmy.userserver.entity.SysRole;
 import net.dmy.userserver.entity.SysUser;
 
 import java.util.List;
@@ -64,5 +65,11 @@ public interface SysUserService extends IService<SysUser> {
 	 * @param status 状态
 	 */
 	void changeUserStatus(Long userId, String status);
-
+	
+	/**
+	 * 分配用户角色
+	 * @param userId 用户ID
+	 * @param roleIds 角色ID列表
+	 */
+	void assignUserRoles(Long userId, List<Long> roleIds);
 }

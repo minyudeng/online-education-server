@@ -1,6 +1,7 @@
 package net.dmy.userserver.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import net.dmy.userserver.entity.LoginLog;
 import net.dmy.userserver.entity.SysRole;
 import net.dmy.userserver.entity.SysUser;
 import org.apache.ibatis.annotations.Mapper;
@@ -17,5 +18,7 @@ import java.util.List;
 public interface SysUserMapper extends BaseMapper<SysUser> {
 
 	SysUser selectByUsername(String username);
+
+	LoginLog selectLastLoginLog(Long userId);
 
 }

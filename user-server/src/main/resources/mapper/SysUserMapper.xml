@@ -26,4 +26,20 @@
         WHERE
             ur.uid = #{userId}
     </select>
+    <select id="selectLastLoginLog" resultType="net.dmy.userserver.entity.LoginLog">
+        SELECT
+            id,
+            user_id AS userId,
+            login_time AS loginTime,
+            ip_address AS ipAddress,
+            location,
+            user_agent AS userAgent
+        FROM
+            login_log
+        WHERE
+            user_id = #{userId}
+        ORDER BY
+            login_time DESC
+        LIMIT 1
+    </select>
 </mapper>

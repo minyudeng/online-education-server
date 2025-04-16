@@ -15,7 +15,10 @@ import net.dmy.common.response.Result;
 import net.dmy.userserver.dto.UserDetailDTO;
 import net.dmy.userserver.dto.UserListDTO;
 import net.dmy.userserver.dto.UserStatusDTO;
+import net.dmy.userserver.dto.UserRoleDTO;
+import net.dmy.userserver.entity.SysRole;
 import net.dmy.userserver.service.SysUserService;
+import net.dmy.userserver.service.SysRoleService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,6 +37,7 @@ import java.util.List;
 public class SysUserController {
 
 	private final SysUserService sysUserService;
+	private final SysRoleService sysRoleService;
 
 	/**
 	 * 根据用户名查询用户信息
@@ -167,5 +171,46 @@ public class SysUserController {
 		sysUserService.changeUserStatus(userId, statusDTO.getStatus());
 		return Result.success("修改成功");
 	}
-
+	
+	/**
+	 * 获取所有角色列表
+	 * @return 角色列表
+	 */
+	@GetMapping("/roles")
+	@PreAuthorize("hasAuthority('system:user:edit')")
+	@Operation(summary = "获取所有角色列表", description = "获取所有可用角色")
+	public Result<List<SysRole>> getAllRoles() {
+		List<SysRole> roles = sysRoleService.getAllRoles();
+		return Result.success(roles);
+	}
+	
+	/**
+	 * 获取用户角色列表
+	 * @param userId 用户ID
+	 * @return 用户角色列表
+	 */
+	@GetMapping("/{userId}/roles")
+	@PreAuthorize("hasAuthority('system:user:edit')")
+	@Operation(summary = "获取用户角色列表", description = "根据用户ID获取已分配的角色")
+	public Result<List<SysRole>> getUserRoleList(@Parameter(description = "用户ID") @PathVariable Long userId) {
+		List<SysRole> roles = sysRoleService.getRolesByUserId(userId);
+		return Result.success(roles);
+	}
+	
+	/**
+	 * 分配用户角色
+	 * @param userId 用户ID
+	 * @param userRoleDTO 用户角色DTO
+	 * @return 结果
+	 */
+	@PutMapping("/{userId}/roles")
+	@PreAuthorize("hasAuthority('system:user:edit')")
+	@Operation(summary = "分配用户角色", description = "为指定用户分配角色")
+	public Result<String> assignUserRoles(
+			@Parameter(description = "用户ID") @PathVariable Long userId,
+			@RequestBody UserRoleDTO userRoleDTO) {
+		
+		sysUserService.assignUserRoles(userId, userRoleDTO.getRoleIds());
+		return Result.success("角色分配成功");
+	}
 }
