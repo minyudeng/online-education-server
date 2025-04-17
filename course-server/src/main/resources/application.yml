@@ -1,8 +1,10 @@
 server:
   port: 8802
 spring:
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
   application:
-    name:
+    name: course-server
   cloud:
     nacos:
       discovery:
