@@ -16,3 +16,5 @@ spring:
 logging:
   level:
     net.dmy.learningserver: DEBUG
+seata:
+  enabled: false

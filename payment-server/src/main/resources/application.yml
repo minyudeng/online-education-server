@@ -16,3 +16,6 @@ spring:
 logging:
   level:
     net.dmy.paymentserver: DEBUG
+
+seata:
+  enabled: false

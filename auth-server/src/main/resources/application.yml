@@ -14,9 +14,9 @@ spring:
       - optional:nacos:datasource.yml
       - optional:nacos:gateway.yml
       - optional:nacos:email.yml
+      - optional:nacos:seata.yml
 
 jwt:
   secret-key: dengmingyu
   ttl: 604800
   token-name: Authorization
-

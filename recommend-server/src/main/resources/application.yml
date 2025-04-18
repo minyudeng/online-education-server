@@ -16,3 +16,6 @@ spring:
 logging:
   level:
     net.dmy.recommendserver: DEBUG
+
+seata:
+  enabled: false

@@ -40,5 +40,6 @@ logging:
   level:
     net.dmy.gateway.filter: DEBUG
     org.springframework.cloud.gateway: DEBUG
-
+seata:
+  enabled: false
 

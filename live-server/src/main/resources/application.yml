@@ -16,3 +16,6 @@ spring:
 logging:
   level:
     net.dmy.liveserver: DEBUG
+
+seata:
+  enabled: false

@@ -1,5 +1,6 @@
 package net.dmy.authservice.controller;
 
+import io.seata.spring.annotation.GlobalTransactional;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -60,6 +61,7 @@ public class AuthController {
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "注册成功"),
 			@ApiResponse(responseCode = "400", description = "请求参数有误"),
 			@ApiResponse(responseCode = "409", description = "用户名已存在") })
+	@GlobalTransactional
 	public Result<String> register(@Valid @RequestBody RegisterRequestDTO registerRequest) {
 		log.info("用户注册请求: {}", registerRequest.getUserName());
 		authService.register(registerRequest);

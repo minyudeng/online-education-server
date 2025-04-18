@@ -18,3 +18,6 @@ spring:
 logging:
   level:
     net.dmy.userserver: DEBUG
+
+seata:
+  enabled: false
