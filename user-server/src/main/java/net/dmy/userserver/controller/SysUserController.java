@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiParam;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.pojo.dto.UserDTO;
@@ -21,19 +22,21 @@ import net.dmy.userserver.service.SysUserService;
 import net.dmy.userserver.service.SysRoleService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;
 
 /**
- * 系统用户控制器 提供用户信息查询、用户管理等功能
+ * 用户控制器
  *
  * @author dmy
  * @date 2025-03-29
  */
-@Api(tags = "用户管理接口")
+@Slf4j
 @RestController
 @RequestMapping("/user")
 @RequiredArgsConstructor
+@Tag(name = "用户管理", description = "用户管理接口")
 public class SysUserController {
 
 	private final SysUserService sysUserService;
@@ -83,9 +86,7 @@ public class SysUserController {
 	}
 
 	/**
-	 * 通过UserDTO新增用户
-	 * @param userDTO userDTO
-	 * @return 注册结果
+	 * 注册用户
 	 */
 	@PostMapping("/internal/save")
 	public ApiResponse<String> internalSaveUser(@RequestBody UserDTO userDTO) {
@@ -104,6 +105,35 @@ public class SysUserController {
 	@GetMapping("/info")
 	public ApiResponse<UserDTO> getUserInfo() {
 		return ApiResponse.success(sysUserService.getCurrentUser());
+	}
+
+	/**
+	 * 更新当前用户信息
+	 */
+	@PutMapping("/info")
+	@Operation(summary = "更新当前用户信息", description = "更新当前登录用户的基本信息和个人资料")
+	public Result<Void> updateCurrentUser(@RequestBody UserDTO userDTO) {
+		try {
+			// 获取当前用户
+			UserDTO currentUser = sysUserService.getCurrentUser();
+			if (currentUser == null || currentUser.getId() == null) {
+				return Result.fail(401, "未登录或session已过期");
+			}
+			
+			// 设置用户ID，防止篡改
+			userDTO.setId(currentUser.getId());
+			
+			// 密码字段置空，不允许通过此接口修改密码
+			userDTO.setPassword(null);
+			
+			// 更新用户信息
+			sysUserService.updateUser(userDTO);
+			
+			return Result.success();
+		} catch (Exception e) {
+			log.error("更新用户信息失败: {}", e.getMessage(), e);
+			return Result.fail(500, "更新用户信息失败: " + e.getMessage());
+		}
 	}
 
 	/**

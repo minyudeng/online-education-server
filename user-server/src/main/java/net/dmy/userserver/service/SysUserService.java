@@ -25,7 +25,19 @@ public interface SysUserService extends IService<SysUser> {
 	 */
 	UserDTO getUserByUserName(String username);
 
+	/**
+	 * 新增用户
+	 * @param userDTO 用户信息
+	 * @return 是否成功
+	 */
 	boolean insertUser(UserDTO userDTO);
+
+	/**
+	 * 更新用户信息
+	 * @param userDTO 用户信息
+	 * @return 是否成功
+	 */
+	boolean updateUser(UserDTO userDTO);
 
 	/**
 	 * 获取当前登录用户信息

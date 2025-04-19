@@ -14,6 +14,9 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
+ * 系统用户实体类
+ * 主要存储用户认证和系统相关信息
+ * 
  * @author dmy
  */
 @Data
@@ -33,23 +36,8 @@ public class SysUser implements Serializable {
 	@Schema(description = "用户名")
 	private String userName;
 
-	@Schema(description = "昵称")
-	private String nickName;
-
-	@Schema(description = "openId")
+	@Schema(description = "第三方openId")
 	private String openId;
-
-	@Schema(description = "邮箱")
-	private String email;
-
-	@Schema(description = "电话")
-	private String phonenumber;
-
-	@Schema(description = "头像")
-	private String avatar;
-
-	@Schema(description = "介绍")
-	private String introduction;
 
 	@JSONField(serialize = false)
 	@Schema(description = "密码")
@@ -74,5 +62,4 @@ public class SysUser implements Serializable {
 	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
 	@Schema(description = "更新时间")
 	private java.sql.Timestamp updateTime;
-
 }

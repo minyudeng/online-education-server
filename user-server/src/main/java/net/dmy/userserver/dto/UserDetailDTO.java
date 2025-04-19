@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -58,6 +59,24 @@ public class UserDetailDTO {
 	@Schema(description = "手机号")
 	private String phonenumber;
 
+	@Schema(description = "真实姓名")
+	private String realName;
+
+	@Schema(description = "性别")
+	private String gender;
+
+	@Schema(description = "生日")
+	private Date birthday;
+
+	@Schema(description = "地址")
+	private String address;
+
+	@Schema(description = "教育背景")
+	private String education;
+
+	@Schema(description = "个人介绍")
+	private String introduction;
+
 	/**
 	 * 状态：0-正常，1-禁用
 	 */
@@ -89,11 +108,4 @@ public class UserDetailDTO {
 	 */
 	@Schema(description = "最后登录IP")
 	private String loginIp;
-
-	/**
-	 * 个人简介
-	 */
-	@Schema(description = "个人简介")
-	private String introduction;
-
 }

@@ -16,6 +16,7 @@ import net.dmy.userserver.mapper.SysRoleMapper;
 import net.dmy.userserver.mapper.SysUserMapper;
 import net.dmy.userserver.mapper.SysUserRoleMapper;
 import net.dmy.userserver.mapper.SysRoleMenuMapper;
+import net.dmy.userserver.mapper.UserProfileMapper;
 import net.dmy.userserver.service.SysUserService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.core.Authentication;
@@ -51,6 +52,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 	private final SysRoleMenuMapper sysRoleMenuMapper;
 
+	private final UserProfileMapper userProfileMapper;
+
 	/**
 	 * 根据用户名查询用户信息
 	 * @param username 用户名
@@ -69,25 +72,46 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	@Override
 	public boolean insertUser(UserDTO userDTO) {
 		try {
+			// 1. 构建并插入系统用户记录
 			SysUser user = SysUser.builder()
 				.userName(userDTO.getUserName())
-				.nickName(userDTO.getNickName())
 				.openId(userDTO.getOpenId())
-				.email(userDTO.getEmail())
 				.password(userDTO.getPassword())
-				.phonenumber(userDTO.getPhonenumber())
 				.status("0")
 				.delFlag("0")
 				.createTime(new Timestamp(System.currentTimeMillis()))
 				.createBy("system")
 				.build();
 			sysUserMapper.insert(user);
+			
+			// 2. 查询新插入用户的ID
 			SysUser newUser = sysUserMapper
 				.selectOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, user.getUserName()));
+			
+			// 3. 插入默认角色
 			sysUserRoleMapper.insert(SysUserRole.builder().uid(newUser.getId()).rid(4L).build());
+			
+			// 4. 创建用户个人资料
+			UserProfile profile = UserProfile.builder()
+				.userId(newUser.getId())
+				.nickName(userDTO.getNickName())
+				.email(userDTO.getEmail())
+				.phonenumber(userDTO.getPhonenumber())
+				.avatar(userDTO.getAvatar())
+				.introduction(userDTO.getIntroduction())
+				.realName(userDTO.getRealName())
+				.gender(userDTO.getGender())
+				.birthday(userDTO.getBirthday() != null ? new java.sql.Date(userDTO.getBirthday().getTime()) : null)
+				.address(userDTO.getAddress())
+				.education(userDTO.getEducation())
+				.createTime(new Timestamp(System.currentTimeMillis()))
+				.build();
+			userProfileMapper.insert(profile);
+			
 			return true;
 		}
 		catch (Exception e) {
+			log.error("创建用户失败: {}", e.getMessage(), e);
 			throw new BusinessException(e.getMessage());
 		}
 	}
@@ -182,7 +206,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 		// 添加查询条件
 		if (StringUtils.hasText(userName)) {
-			queryWrapper.like(SysUser::getUserName, userName).or().like(SysUser::getNickName, userName);
+			queryWrapper.like(SysUser::getUserName, userName);
 		}
 
 		if (StringUtils.hasText(status)) {
@@ -202,7 +226,20 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		// 转换为DTO
 		List<UserListDTO> userListDTOs = userPage.getRecords().stream().map(user -> {
 			UserListDTO dto = new UserListDTO();
-			BeanUtils.copyProperties(user, dto);
+			// 只复制基础属性
+			dto.setId(user.getId());
+			dto.setUserName(user.getUserName());
+			dto.setStatus(user.getStatus());
+			dto.setCreateTime(user.getCreateTime());
+			
+			// 获取用户个人资料
+			UserProfile profile = userProfileMapper.selectByUserId(user.getId());
+			if (profile != null) {
+				dto.setNickName(profile.getNickName());
+				dto.setEmail(profile.getEmail());
+				dto.setPhonenumber(profile.getPhonenumber());
+				dto.setAvatar(profile.getAvatar());
+			}
 
 			// 获取用户角色列表
 			List<String> roles = getUserRoleKeys(user.getId());
@@ -222,15 +259,33 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			throw new RuntimeException("用户不存在");
 		}
 
-		// 转换为DTO
+		// 创建DTO并设置基本属性
 		UserDetailDTO dto = new UserDetailDTO();
-		BeanUtils.copyProperties(user, dto);
+		dto.setId(user.getId());
+		dto.setUserName(user.getUserName());
+		dto.setStatus(user.getStatus());
+		dto.setCreateTime(user.getCreateTime());
+		
+		// 获取用户个人资料
+		UserProfile profile = userProfileMapper.selectByUserId(userId);
+		if (profile != null) {
+			dto.setNickName(profile.getNickName());
+			dto.setEmail(profile.getEmail());
+			dto.setPhonenumber(profile.getPhonenumber());
+			dto.setRealName(profile.getRealName());
+			dto.setGender(profile.getGender());
+			dto.setAvatar(profile.getAvatar());
+			dto.setIntroduction(profile.getIntroduction());
+			dto.setBirthday(profile.getBirthday());
+			dto.setAddress(profile.getAddress());
+			dto.setEducation(profile.getEducation());
+		}
 
 		// 获取用户角色列表
 		List<String> roles = getUserRoleKeys(userId);
 		dto.setRoles(roles);
 
-		// 获取用户最后登录ip
+		// 获取用户最后登录ip和时间
 		LoginLog loginLog = sysUserMapper.selectLastLoginLog(userId);
 		if (loginLog != null) {
 			dto.setLoginIp(loginLog.getLocation());
@@ -282,16 +337,31 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			return null;
 		}
 
-		return UserDTO.builder()
+		// 1. 先构建基本用户DTO
+		UserDTO userDTO = UserDTO.builder()
 			.id(sysUser.getId())
 			.userName(sysUser.getUserName())
-			.nickName(sysUser.getNickName())
 			.openId(sysUser.getOpenId())
-			.email(sysUser.getEmail())
-			.phonenumber(sysUser.getPhonenumber())
-			.avatar(sysUser.getAvatar())
 			.password(sysUser.getPassword())
+			.status(sysUser.getStatus())
 			.build();
+		
+		// 2. 查询并添加用户个人资料
+		UserProfile profile = userProfileMapper.selectByUserId(sysUser.getId());
+		if (profile != null) {
+			userDTO.setNickName(profile.getNickName());
+			userDTO.setEmail(profile.getEmail());
+			userDTO.setPhonenumber(profile.getPhonenumber());
+			userDTO.setAvatar(profile.getAvatar());
+			userDTO.setIntroduction(profile.getIntroduction());
+			userDTO.setRealName(profile.getRealName());
+			userDTO.setGender(profile.getGender());
+			userDTO.setBirthday(profile.getBirthday());
+			userDTO.setAddress(profile.getAddress());
+			userDTO.setEducation(profile.getEducation());
+		}
+		
+		return userDTO;
 	}
 
 	/**
@@ -305,12 +375,32 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		return SysUser.builder()
 			.id(userDTO.getId())
 			.userName(userDTO.getUserName())
-			.nickName(userDTO.getNickName())
 			.openId(userDTO.getOpenId())
+			.password(userDTO.getPassword())
+			.status(userDTO.getStatus())
+			.build();
+	}
+
+	/**
+	 * 将UserDTO转换为UserProfile实体
+	 */
+	private UserProfile convertToUserProfile(UserDTO userDTO) {
+		if (userDTO == null) {
+			return null;
+		}
+
+		return UserProfile.builder()
+			.userId(userDTO.getId())
+			.nickName(userDTO.getNickName())
 			.email(userDTO.getEmail())
 			.phonenumber(userDTO.getPhonenumber())
 			.avatar(userDTO.getAvatar())
-			.password(userDTO.getPassword())
+			.introduction(userDTO.getIntroduction())
+			.realName(userDTO.getRealName())
+			.gender(userDTO.getGender())
+			.birthday(userDTO.getBirthday() != null ? new java.sql.Date(userDTO.getBirthday().getTime()) : null)
+			.address(userDTO.getAddress())
+			.education(userDTO.getEducation())
 			.build();
 	}
 
@@ -344,6 +434,46 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		}
 		
 		log.info("用户[{}]角色分配成功，角色ID: {}", userId, roleIds);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public boolean updateUser(UserDTO userDTO) {
+		try {
+			// 1. 检查用户是否存在
+			SysUser existingUser = sysUserMapper.selectById(userDTO.getId());
+			if (existingUser == null) {
+				throw new BusinessException("用户不存在");
+			}
+			
+			// 2. 更新SysUser基础信息
+			SysUser sysUser = convertToSysUser(userDTO);
+			sysUser.setUpdateTime(new Timestamp(System.currentTimeMillis()));
+			sysUserMapper.updateById(sysUser);
+			
+			// 3. 查询是否有个人资料记录
+			UserProfile existingProfile = userProfileMapper.selectByUserId(userDTO.getId());
+			
+			// 4. 转换个人资料
+			UserProfile profile = convertToUserProfile(userDTO);
+			profile.setUpdateTime(new Timestamp(System.currentTimeMillis()));
+			
+			// 5. 插入或更新个人资料
+			if (existingProfile == null) {
+				// 如果不存在个人资料记录，则创建新记录
+				profile.setCreateTime(new Timestamp(System.currentTimeMillis()));
+				userProfileMapper.insert(profile);
+			} else {
+				// 如果存在个人资料记录，则更新
+				profile.setId(existingProfile.getId());
+				userProfileMapper.updateById(profile);
+			}
+			
+			return true;
+		} catch (Exception e) {
+			log.error("更新用户信息失败: {}", e.getMessage(), e);
+			throw new BusinessException("更新用户信息失败: " + e.getMessage());
+		}
 	}
 
 }
