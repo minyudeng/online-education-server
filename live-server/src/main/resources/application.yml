@@ -19,3 +19,9 @@ logging:
 
 seata:
   enabled: false
+
+webrtc:
+  server:
+    url: http://124.71.70.84:3000
+  socket:
+    url: http://124.71.70.84:3000

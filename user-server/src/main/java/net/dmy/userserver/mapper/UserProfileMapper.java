@@ -21,6 +21,5 @@ public interface UserProfileMapper extends BaseMapper<UserProfile> {
      * @param userId 用户ID
      * @return 用户资料
      */
-    @Select("SELECT * FROM user_profile WHERE user_id = #{userId}")
     UserProfile selectByUserId(@Param("userId") Long userId);
 }
