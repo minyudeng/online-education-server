@@ -18,7 +18,6 @@ import net.dmy.userserver.mapper.SysUserRoleMapper;
 import net.dmy.userserver.mapper.SysRoleMenuMapper;
 import net.dmy.userserver.mapper.UserProfileMapper;
 import net.dmy.userserver.service.SysUserService;
-import org.springframework.beans.BeanUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -27,7 +26,6 @@ import org.springframework.util.StringUtils;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -101,7 +99,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 				.introduction(userDTO.getIntroduction())
 				.realName(userDTO.getRealName())
 				.gender(userDTO.getGender())
-				.birthday(userDTO.getBirthday() != null ? new java.sql.Date(userDTO.getBirthday().getTime()) : null)
+				.birthday(userDTO.getBirthday())
 				.address(userDTO.getAddress())
 				.education(userDTO.getEducation())
 				.createTime(new Timestamp(System.currentTimeMillis()))
@@ -434,6 +432,11 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		}
 		
 		log.info("用户[{}]角色分配成功，角色ID: {}", userId, roleIds);
+	}
+
+	@Override
+	public SysUser getByUserName(String username) {
+		return sysUserMapper.selectOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, username));
 	}
 
 	@Override

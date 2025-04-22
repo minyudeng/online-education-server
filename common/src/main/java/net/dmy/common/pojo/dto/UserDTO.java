@@ -1,5 +1,6 @@
 package net.dmy.common.pojo.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,6 +32,7 @@ public class UserDTO {
     private String nickName;
     private String realName;
     private String gender;
+    @JsonFormat(pattern="yyyy-MM-dd")
     private Date birthday;
     private String email;
     private String phonenumber;

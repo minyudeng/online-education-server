@@ -2,8 +2,6 @@ package net.dmy.authservice.controller;
 
 import io.seata.spring.annotation.GlobalTransactional;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -42,9 +40,6 @@ public class AuthController {
 	 */
 	@PostMapping("/login")
 	@Operation(summary = "用户登录", description = "验证用户凭据并返回JWT令牌")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "登录成功"),
-			@ApiResponse(responseCode = "401", description = "用户名或密码错误"),
-			@ApiResponse(responseCode = "400", description = "请求参数有误") })
 	public Result<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest) {
 		log.info("用户登录请求: {}", loginRequest.getUserName());
 		LoginResponseDTO loginResponse = authService.login(loginRequest);
@@ -58,9 +53,6 @@ public class AuthController {
 	 */
 	@PostMapping("/register")
 	@Operation(summary = "用户注册", description = "创建新用户账号")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "注册成功"),
-			@ApiResponse(responseCode = "400", description = "请求参数有误"),
-			@ApiResponse(responseCode = "409", description = "用户名已存在") })
 	@GlobalTransactional
 	public Result<String> register(@Valid @RequestBody RegisterRequestDTO registerRequest) {
 		log.info("用户注册请求: {}", registerRequest.getUserName());
@@ -75,8 +67,6 @@ public class AuthController {
 	 */
 	@PostMapping("/captcha")
 	@Operation(summary = "发送验证码", description = "发送验证码到指定邮箱")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "发送成功"),
-			@ApiResponse(responseCode = "400", description = "请求参数有误") })
 	public Result<String> sendCaptcha(@Valid @RequestBody CaptchaRequestDTO captchaRequest) {
 		log.info("发送验证码请求: {}, 操作类型: {}", captchaRequest.getEmail(), captchaRequest.getOperation());
 		captchaService.sendEmailCaptcha(captchaRequest.getEmail(), captchaRequest.getOperation());
@@ -89,7 +79,6 @@ public class AuthController {
 	 */
 	@PostMapping("/logout")
 	@Operation(summary = "用户登出", description = "使当前用户的令牌失效")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "登出成功") })
 	public Result<String> logout() {
 		// 获取当前用户信息
 		String username = authService.getCurrentUsername();

@@ -72,9 +72,8 @@ public class UserProfileServiceImpl extends ServiceImpl<UserProfileMapper, UserP
                 throw new BusinessException("该用户资料不存在");
             }
             
-            // 设置更新时间和ID
+            // 设置更新ID
             userProfile.setId(existingProfile.getId());
-            userProfile.setUpdateTime(new Timestamp(System.currentTimeMillis()));
             
             // 执行更新操作
             return userProfileMapper.updateById(userProfile) > 0;

@@ -3,6 +3,7 @@ package net.dmy.userserver.entity;
 import com.alibaba.fastjson2.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
@@ -12,7 +13,7 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.sql.Date;
+import java.util.Date;
 
 /**
  * 用户个人资料实体类
@@ -46,6 +47,7 @@ public class UserProfile implements Serializable {
     @Schema(description = "性别(M-男,F-女)")
     private String gender;
 
+    @JsonFormat(pattern="yyyy-MM-dd")
     @Schema(description = "出生日期")
     private Date birthday;
 

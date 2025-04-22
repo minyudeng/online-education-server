@@ -46,7 +46,7 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http
-			// 禁用CSRF保护，因为使用JWT认证
+			// 禁用CSRF保护
 			.csrf(AbstractHttpConfigurer::disable)
 			// 设置异常处理器
 			.exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
@@ -55,7 +55,7 @@ public class SecurityConfig {
 			// 配置请求授权规则
 			.authorizeHttpRequests(auth -> auth
 				// 允许公开访问的接口
-				.requestMatchers("/auth/login", "/auth/register", "/auth/captcha")
+				.requestMatchers("/auth/login", "/auth/register", "/auth/captcha","/auth/user/current")
 				.permitAll()
 				// Swagger/Knife4j文档接口
 				.requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/webjars/**",

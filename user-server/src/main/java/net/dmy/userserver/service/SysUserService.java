@@ -84,4 +84,12 @@ public interface SysUserService extends IService<SysUser> {
 	 * @param roleIds 角色ID列表
 	 */
 	void assignUserRoles(Long userId, List<Long> roleIds);
+
+	/**
+	 * 根据用户名获取用户信息
+	 *
+	 * @param username 用户名
+	 * @return 用户信息
+	 */
+	SysUser getByUserName(String username);
 }
