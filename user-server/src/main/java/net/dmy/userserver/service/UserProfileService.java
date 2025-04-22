@@ -1,7 +1,9 @@
 package net.dmy.userserver.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import net.dmy.userserver.dto.AvatarUpdateDTO;
 import net.dmy.userserver.entity.UserProfile;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 用户个人资料服务接口
@@ -35,4 +37,12 @@ public interface UserProfileService extends IService<UserProfile> {
      * @return 是否更新成功
      */
     boolean updateProfile(UserProfile userProfile);
+
+    /**
+     * 上传头像
+     * @param avatarFile
+     * @return
+     */
+
+    AvatarUpdateDTO updateUserAvatar(MultipartFile avatarFile);
 }

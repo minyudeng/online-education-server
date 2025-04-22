@@ -22,4 +22,6 @@ public interface UserProfileMapper extends BaseMapper<UserProfile> {
      * @return 用户资料
      */
     UserProfile selectByUserId(@Param("userId") Long userId);
+
+    void updateAvatar(Long userId, String url);
 }

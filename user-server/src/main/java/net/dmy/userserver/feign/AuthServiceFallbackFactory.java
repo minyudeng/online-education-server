@@ -16,11 +16,11 @@ import java.util.Map;
  */
 @Slf4j
 @Component
-public class AuthServiceFallbackFactory implements FallbackFactory<AuthServiceClient> {
+public class AuthServiceFallbackFactory implements FallbackFactory<AuthFeign> {
 
     @Override
-    public AuthServiceClient create(Throwable cause) {
-        return new AuthServiceClient() {
+    public AuthFeign create(Throwable cause) {
+        return new AuthFeign() {
             @Override
             public Result<Map<String, Object>> getCurrentUser() {
                 log.error("获取当前用户信息失败: {}", cause.getMessage());

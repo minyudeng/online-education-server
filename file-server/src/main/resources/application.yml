@@ -1,0 +1,43 @@
+server:
+  port: 8008
+
+spring:
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+
+  application:
+    name: file-server
+    
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+      config:
+        server-addr: 127.0.0.1:8848
+
+  config:
+    import:
+      - optional:nacos:datasource.yml
+        
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+
+# AWS S3配置
+aws:
+  s3:
+    access-key: zL1cRPzLkEjJRx8o
+    secret-key: yUNuEHlqGkD4oqsHFnyesOstuWNWh9
+    region: cn-sy1
+    bucket-name: education
+    endpoint-url: https://education.cn-sy1.rains3.com  # 可选，如果使用第三方兼容S3的存储
+
+logging:
+  level:
+    com.amazonaws: DEBUG
+
+seata:
+  enabled: false

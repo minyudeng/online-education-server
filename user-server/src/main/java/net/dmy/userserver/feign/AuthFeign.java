@@ -14,7 +14,7 @@ import java.util.Map;
  * @date 2025-04-24
  */
 @FeignClient(name = "auth-server", fallbackFactory = AuthServiceFallbackFactory.class)
-public interface AuthServiceClient {
+public interface AuthFeign {
 
     /**
      * 获取当前认证用户信息

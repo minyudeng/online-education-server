@@ -3,6 +3,11 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="net.dmy.userserver.mapper.UserProfileMapper">
+    <update id="updateAvatar">
+        UPDATE user_profile
+        SET avatar = #{url}
+        WHERE user_id = #{userId}
+    </update>
 
     <select id="selectByUserId" resultType="net.dmy.userserver.entity.UserProfile">
         SELECT *

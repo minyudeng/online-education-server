@@ -8,9 +8,11 @@ import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.response.PageResult;
+import net.dmy.common.response.Result;
 import net.dmy.userserver.dto.UserDetailDTO;
 import net.dmy.userserver.dto.UserListDTO;
 import net.dmy.userserver.entity.*;
+import net.dmy.userserver.feign.AuthFeign;
 import net.dmy.userserver.mapper.SysMenuMapper;
 import net.dmy.userserver.mapper.SysRoleMapper;
 import net.dmy.userserver.mapper.SysUserMapper;
@@ -18,8 +20,6 @@ import net.dmy.userserver.mapper.SysUserRoleMapper;
 import net.dmy.userserver.mapper.SysRoleMenuMapper;
 import net.dmy.userserver.mapper.UserProfileMapper;
 import net.dmy.userserver.service.SysUserService;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -27,6 +27,7 @@ import org.springframework.util.StringUtils;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -51,6 +52,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	private final SysRoleMenuMapper sysRoleMenuMapper;
 
 	private final UserProfileMapper userProfileMapper;
+
+	private final AuthFeign authFeign;
 
 	/**
 	 * 根据用户名查询用户信息
@@ -116,13 +119,28 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 	@Override
 	public UserDTO getCurrentUser() {
-		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		if (auth != null && auth.isAuthenticated()) {
-			String username = auth.getName();
-			return getUserByUserName(username);
+		// 通过Feign客户端获取当前认证用户信息
+		Result<Map<String, Object>> userInfoResult = authFeign.getCurrentUser();
+
+		if (userInfoResult.getCode() != 200) {
+			log.error("Feign调用失败: code={}, message={}", userInfoResult.getCode(), userInfoResult.getMessage());
+			throw new BusinessException("Feign调用失败");
 		}
-		return null;
-	}
+
+		Map<String, Object> userInfo = userInfoResult.getData();
+		String username = (String) userInfo.get("username");
+
+		if (username != null) {
+			// 查询用户ID
+			SysUser user = getByUserName(username);
+			if (user == null) {
+				log.error("用户名对应的用户不存在: {}", username);
+				throw new BusinessException("用户名对应的用户不存在");
+			}
+		}
+
+        return getUserByUserName(username);
+    }
 
 	@Override
 	public List<String> getUserRoles(Long userId) {

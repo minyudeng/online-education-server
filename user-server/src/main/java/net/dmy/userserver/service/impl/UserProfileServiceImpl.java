@@ -5,11 +5,18 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
+import net.dmy.common.pojo.dto.UserDTO;
+import net.dmy.common.response.Result;
+import net.dmy.userserver.dto.AvatarUpdateDTO;
 import net.dmy.userserver.entity.UserProfile;
+import net.dmy.userserver.feign.FileFeign;
+import net.dmy.userserver.feign.dto.FileResponseDTO;
 import net.dmy.userserver.mapper.UserProfileMapper;
+import net.dmy.userserver.service.SysUserService;
 import net.dmy.userserver.service.UserProfileService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.sql.Timestamp;
 
@@ -25,6 +32,10 @@ import java.sql.Timestamp;
 public class UserProfileServiceImpl extends ServiceImpl<UserProfileMapper, UserProfile> implements UserProfileService {
 
     private final UserProfileMapper userProfileMapper;
+
+    private final FileFeign fileFeign;
+
+    private final SysUserService sysUserService;
 
     @Override
     public UserProfile getProfileByUserId(Long userId) {
@@ -80,6 +91,36 @@ public class UserProfileServiceImpl extends ServiceImpl<UserProfileMapper, UserP
         } catch (Exception e) {
             log.error("更新用户资料失败: {}", e.getMessage(), e);
             throw new BusinessException("更新用户资料失败: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public AvatarUpdateDTO updateUserAvatar(MultipartFile avatarFile) {
+        // 获取当前用户ID
+        UserDTO userDTO = sysUserService.getCurrentUser();
+        Long userId = userDTO.getId();
+        if (userId == null) {
+            throw new RuntimeException("用户未登录");
+        }
+
+        try {
+            // 调用文件服务上传头像
+            Result<FileResponseDTO> response = fileFeign.uploadAvatar(avatarFile);
+
+            if (response.getCode() != 200 || response.getData() == null) {
+                throw new RuntimeException("头像上传失败");
+            }
+
+            FileResponseDTO fileInfo = response.getData();
+
+            // 更新用户头像信息
+            userProfileMapper.updateAvatar(userId, fileInfo.getUrl());
+
+            // 返回头像信息
+            return new AvatarUpdateDTO(fileInfo.getUrl(), fileInfo.getId());
+        } catch (Exception e) {
+            log.error("头像更新失败", e);
+            throw new RuntimeException("头像更新失败: " + e.getMessage());
         }
     }
 }

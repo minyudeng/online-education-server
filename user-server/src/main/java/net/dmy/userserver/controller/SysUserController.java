@@ -103,37 +103,8 @@ public class SysUserController {
 	 * 获取用户信息
 	 */
 	@GetMapping("/info")
-	public ApiResponse<UserDTO> getUserInfo() {
-		return ApiResponse.success(sysUserService.getCurrentUser());
-	}
-
-	/**
-	 * 更新当前用户信息
-	 */
-	@PutMapping("/info")
-	@Operation(summary = "更新当前用户信息", description = "更新当前登录用户的基本信息和个人资料")
-	public Result<Void> updateCurrentUser(@RequestBody UserDTO userDTO) {
-		try {
-			// 获取当前用户
-			UserDTO currentUser = sysUserService.getCurrentUser();
-			if (currentUser == null || currentUser.getId() == null) {
-				return Result.fail(401, "未登录或session已过期");
-			}
-			
-			// 设置用户ID，防止篡改
-			userDTO.setId(currentUser.getId());
-			
-			// 密码字段置空，不允许通过此接口修改密码
-			userDTO.setPassword(null);
-			
-			// 更新用户信息
-			sysUserService.updateUser(userDTO);
-			
-			return Result.success();
-		} catch (Exception e) {
-			log.error("更新用户信息失败: {}", e.getMessage(), e);
-			return Result.fail(500, "更新用户信息失败: " + e.getMessage());
-		}
+	public Result<UserDTO> getUserInfo() {
+		return Result.success(sysUserService.getCurrentUser());
 	}
 
 	/**

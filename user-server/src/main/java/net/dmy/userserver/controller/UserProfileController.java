@@ -7,15 +7,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.response.Result;
+import net.dmy.userserver.dto.AvatarUpdateDTO;
 import net.dmy.userserver.entity.SysUser;
 import net.dmy.userserver.entity.UserProfile;
-import net.dmy.userserver.feign.AuthServiceClient;
+import net.dmy.userserver.feign.AuthFeign;
 import net.dmy.userserver.service.SysUserService;
 import net.dmy.userserver.service.UserProfileService;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
@@ -34,7 +33,7 @@ import java.util.Map;
 public class UserProfileController {
 
     private final UserProfileService userProfileService;
-    private final AuthServiceClient authServiceClient;
+    private final AuthFeign authFeign;
     private final SysUserService sysUserService;
 
     /**
@@ -93,9 +92,7 @@ public class UserProfileController {
     public Result<UserProfile> getCurrentProfile() {
         try {
             // 通过Feign客户端获取当前认证用户信息
-            log.info("开始通过Feign调用auth-server获取用户信息");
-            Result<Map<String, Object>> userInfoResult = authServiceClient.getCurrentUser();
-            log.info("Feign调用auth-server返回结果: {}", userInfoResult);
+            Result<Map<String, Object>> userInfoResult = authFeign.getCurrentUser();
             
             if (userInfoResult.getCode() != 200) {
                 log.error("Feign调用失败: code={}, message={}", userInfoResult.getCode(), userInfoResult.getMessage());
@@ -105,8 +102,6 @@ public class UserProfileController {
             Map<String, Object> userInfo = userInfoResult.getData();
             String username = (String) userInfo.get("username");
             
-            log.info("通过Feign获取到当前用户名: {}", username);
-            
             if (username != null) {
                 // 查询用户ID
                 SysUser user = sysUserService.getByUserName(username);
@@ -115,16 +110,13 @@ public class UserProfileController {
                     return Result.fail(404, "用户不存在");
                 }
                 
-                log.info("找到用户: id={}, username={}", user.getId(), user.getUserName());
-                
                 // 根据用户ID获取用户资料
                 UserProfile profile = userProfileService.getProfileByUserId(user.getId());
                 if (profile == null) {
                     log.error("用户资料不存在: userId={}", user.getId());
                     return Result.fail(404, "用户资料不存在");
                 }
-                
-                log.info("成功获取用户资料: userId={}", user.getId());
+
                 return Result.success(profile);
             } else {
                 log.error("Feign调用返回的用户名为null");
@@ -134,5 +126,12 @@ public class UserProfileController {
             log.error("获取当前用户资料失败: {}", e.getMessage(), e);
             return Result.fail(500, "获取当前用户资料失败: " + e.getMessage());
         }
+    }
+
+    @PostMapping("/avatar")
+    @Operation(summary = "更新用户头像", description = "上传并更新用户头像")
+    public Result<AvatarUpdateDTO> updateAvatar(@RequestPart("avatar") MultipartFile avatar) {
+        AvatarUpdateDTO result = userProfileService.updateUserAvatar(avatar);
+        return Result.success(result);
     }
 }
