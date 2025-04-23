@@ -213,19 +213,33 @@ public class AuthServiceImpl implements AuthService {
 				String token = getTokenFromRequest();
 				if (token == null) {
 					log.warn("未能从请求头中获取到Token，可能无法完全清除用户登录状态");
+					// 清除安全上下文并返回成功，让用户端认为登出成功
+					SecurityContextHolder.clearContext();
+					return;
 				}
 
-				// 从Redis中删除令牌
-				redisTokenManager.removeToken(userId, token);
+				try {
+					// 尝试从Redis中删除令牌
+					redisTokenManager.removeToken(userId, token);
+				} catch (Exception e) {
+					// 如果Redis操作失败，记录日志但不影响登出流程
+					log.warn("从Redis删除令牌失败: {}, 但仍会清除本地安全上下文", e.getMessage());
+				}
 
 				// 清除安全上下文
 				SecurityContextHolder.clearContext();
 
 				log.info("用户[{}]退出登录成功", userId);
+			} else {
+				// 即使用户未认证，也清除安全上下文
+				SecurityContextHolder.clearContext();
+				log.info("用户未认证或匿名用户，清除安全上下文");
 			}
 		}
 		catch (Exception e) {
 			log.error("退出登录失败: {}", e.getMessage());
+			// 清除安全上下文
+			SecurityContextHolder.clearContext();
 			throw new BusinessException("退出登录失败");
 		}
 	}

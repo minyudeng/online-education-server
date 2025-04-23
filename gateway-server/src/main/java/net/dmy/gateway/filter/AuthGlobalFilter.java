@@ -59,7 +59,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 		}
 
 		// 获取Token
-		String token = getToken(request);
+		String token = jwtUtil.getToken(request);
 		if (!StringUtils.hasText(token)) {
 			log.warn("未提供认证令牌，拒绝访问: {}", path);
 			exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
@@ -77,7 +77,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 			// 从令牌中提取用户ID和用户名
 			String userId = jwtUtil.extractUserId(token);
 			String username = jwtUtil.extractUsername(token);
-			
+
 			// 检查令牌是否过期
 			if (jwtUtil.isTokenExpired(token)) {
 				log.warn("令牌已过期，拒绝访问: {}", path);
@@ -158,20 +158,6 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 		// 不在白名单中
 		log.debug("路径不在白名单中: {}", path);
 		return false;
-	}
-
-	/**
-	 * 从请求中获取Token
-	 * @param request 请求对象
-	 * @return Token字符串，如果没有则返回null
-	 */
-	private String getToken(ServerHttpRequest request) {
-		String token = request.getHeaders().getFirst("Authorization");
-		if (StringUtils.hasText(token) && token.startsWith("Bearer ")) {
-			return token.substring(7);
-		}
-
-		return null;
 	}
 
 }

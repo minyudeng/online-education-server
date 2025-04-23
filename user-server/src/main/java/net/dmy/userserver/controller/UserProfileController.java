@@ -3,20 +3,19 @@ package net.dmy.userserver.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.response.Result;
+import net.dmy.common.utils.JwtUtil;
 import net.dmy.userserver.dto.AvatarUpdateDTO;
 import net.dmy.userserver.entity.SysUser;
 import net.dmy.userserver.entity.UserProfile;
-import net.dmy.userserver.feign.AuthFeign;
 import net.dmy.userserver.service.SysUserService;
 import net.dmy.userserver.service.UserProfileService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.Map;
 
 /**
  * 用户个人资料控制器
@@ -33,8 +32,8 @@ import java.util.Map;
 public class UserProfileController {
 
     private final UserProfileService userProfileService;
-    private final AuthFeign authFeign;
     private final SysUserService sysUserService;
+    private final JwtUtil jwtUtil;
 
     /**
      * 获取用户个人资料
@@ -89,18 +88,21 @@ public class UserProfileController {
      */
     @GetMapping("/current")
     @Operation(summary = "获取当前用户个人资料", description = "获取当前登录用户的个人资料")
-    public Result<UserProfile> getCurrentProfile() {
+    public Result<UserProfile> getCurrentProfile(HttpServletRequest request) {
         try {
-            // 通过Feign客户端获取当前认证用户信息
-            Result<Map<String, Object>> userInfoResult = authFeign.getCurrentUser();
+            // 获取Authorization头
+            String authHeader = request.getHeader("Authorization");
             
-            if (userInfoResult.getCode() != 200) {
-                log.error("Feign调用失败: code={}, message={}", userInfoResult.getCode(), userInfoResult.getMessage());
-                return Result.fail(userInfoResult.getCode(), userInfoResult.getMessage());
+            // 从Authorization头获取Token
+            String token = jwtUtil.getToken(authHeader);
+            
+            if (token == null) {
+                log.error("未提供有效的认证令牌");
+                return Result.fail(401, "用户未认证");
             }
             
-            Map<String, Object> userInfo = userInfoResult.getData();
-            String username = (String) userInfo.get("username");
+            // 从token中获取用户名
+            String username = jwtUtil.extractUsername(token);
             
             if (username != null) {
                 // 查询用户ID
@@ -119,8 +121,8 @@ public class UserProfileController {
 
                 return Result.success(profile);
             } else {
-                log.error("Feign调用返回的用户名为null");
-                return Result.fail(401, "用户未认证");
+                log.error("从令牌中无法提取用户名");
+                return Result.fail(401, "无效的认证令牌");
             }
         } catch (Exception e) {
             log.error("获取当前用户资料失败: {}", e.getMessage(), e);
@@ -130,8 +132,8 @@ public class UserProfileController {
 
     @PostMapping("/avatar")
     @Operation(summary = "更新用户头像", description = "上传并更新用户头像")
-    public Result<AvatarUpdateDTO> updateAvatar(@RequestPart("avatar") MultipartFile avatar) {
-        AvatarUpdateDTO result = userProfileService.updateUserAvatar(avatar);
+    public Result<AvatarUpdateDTO> updateAvatar(@RequestPart("avatar") MultipartFile avatar, HttpServletRequest request) {
+        AvatarUpdateDTO result = userProfileService.updateUserAvatar(avatar, request);
         return Result.success(result);
     }
 }

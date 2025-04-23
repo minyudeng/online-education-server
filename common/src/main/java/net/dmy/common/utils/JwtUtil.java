@@ -5,7 +5,9 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -138,36 +140,6 @@ public class JwtUtil {
 		}
 	}
 
-	// /**
-	// * 生成JWT令牌
-	// *
-	// * 使用用户名作为主题，设置签发时间和过期时间， 并使用配置的密钥和HS256算法进行签名
-	// * @param userId 用户ID
-	// * @param username 用户名，作为令牌的主题
-	// * @return 生成的JWT令牌字符串
-	// */
-	// public String generateToken(String userId, String username) {
-	// Map<String, Object> claims = new HashMap<>();
-	// claims.put("userId", userId);
-	//
-	// // 当前时间
-	// Date now = new Date();
-	// // 过期时间
-	// Date expiryDate = new Date(now.getTime() + expiration * 1000);
-	//
-	// return Jwts.builder()
-	// .setClaims(claims)
-	// // 设置主题（用户名）
-	// .setSubject(username)
-	// // 设置签发时间
-	// .setIssuedAt(now)
-	// // 设置过期时间
-	// .setExpiration(expiryDate)
-	// // 使用HS256算法和密钥签名
-	// .signWith(SignatureAlgorithm.HS256, secret)
-	// .compact();
-	// }
-
 	/**
 	 * 生成包含用户角色和权限的JWT令牌
 	 * @param userId 用户ID
@@ -225,4 +197,29 @@ public class JwtUtil {
 		}
 	}
 
+	/**
+	 * 从ServerHttpRequest请求中获取Token
+	 * @param request 请求对象
+	 * @return Token字符串，如果没有则返回null
+	 */
+	public String getToken(ServerHttpRequest request) {
+		String token = request.getHeaders().getFirst("Authorization");
+		if (StringUtils.hasText(token) && token.startsWith("Bearer ")) {
+			return token.substring(7);
+		}
+
+		return null;
+	}
+
+	/**
+	 * 从请求头字符串中获取Token
+	 * @param authorizationHeader 认证头字符串
+	 * @return Token字符串，如果没有则返回null
+	 */
+	public String getToken(String authorizationHeader) {
+		if (StringUtils.hasText(authorizationHeader) && authorizationHeader.startsWith("Bearer ")) {
+			return authorizationHeader.substring(7);
+		}
+		return null;
+	}
 }

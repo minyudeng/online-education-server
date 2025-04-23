@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.response.Result;
 import net.dmy.fileserver.model.dto.FileResponseDTO;
@@ -52,8 +53,9 @@ public class FileController {
     @Operation(summary = "上传单个文件", description = "上传单个文件到指定业务类型目录")
     public Result<FileResponseDTO> uploadFile(
             @RequestPart("file") MultipartFile file,
-            @RequestParam(value = "bizType", defaultValue = "common") String bizType) {
-        
+            @RequestParam(value = "bizType", defaultValue = "common") String bizType,
+            HttpServletRequest request) {
+
         // 参数校验
         if (file.isEmpty()) {
             return  Result.fail("上传文件不能为空");
@@ -67,7 +69,7 @@ public class FileController {
         }
         
         // 调用文件服务上传
-        FileInfo fileInfo = fileService.uploadFile(file, bizType);
+        FileInfo fileInfo = fileService.uploadFile(file, bizType, request);
         return  Result.success(convertToResponseDTO(fileInfo));
     }
     
@@ -78,13 +80,14 @@ public class FileController {
     @Operation(summary = "批量上传文件", description = "批量上传多个文件到指定业务类型目录")
     public  Result<List<FileResponseDTO>> batchUploadFiles(
             @RequestPart("files") List<MultipartFile> files,
-            @RequestParam(value = "bizType", defaultValue = "common") String bizType) {
+            @RequestParam(value = "bizType", defaultValue = "common") String bizType,
+            HttpServletRequest request) {
         
         if (files == null || files.isEmpty()) {
             return  Result.fail("上传文件不能为空");
         }
         
-        List<FileInfo> fileInfos = fileService.batchUploadFiles(files, bizType);
+        List<FileInfo> fileInfos = fileService.batchUploadFiles(files, bizType, request);
         List<FileResponseDTO> result = fileInfos.stream()
                 .map(this::convertToResponseDTO)
                 .collect(Collectors.toList());
@@ -203,12 +206,12 @@ public class FileController {
 
     @PostMapping("/avatar/upload")
     @Operation(summary = "上传用户头像", description = "上传用户头像并返回访问URL")
-    public Result<FileResponseDTO> uploadAvatar(@RequestPart("avatar") MultipartFile file) {
+    public Result<FileResponseDTO> uploadAvatar(@RequestPart("avatar") MultipartFile file, HttpServletRequest request) {
         if (file.isEmpty()) {
             return Result.fail("上传文件不能为空");
         }
 
-        FileInfo fileInfo = fileService.uploadFile(file, "user_avatar");
+        FileInfo fileInfo = fileService.uploadFile(file, "user_avatar", request);
         return Result.success(convertToResponseDTO(fileInfo));
     }
 } 

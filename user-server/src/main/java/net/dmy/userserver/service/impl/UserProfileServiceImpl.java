@@ -2,6 +2,7 @@ package net.dmy.userserver.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
@@ -95,9 +96,9 @@ public class UserProfileServiceImpl extends ServiceImpl<UserProfileMapper, UserP
     }
 
     @Override
-    public AvatarUpdateDTO updateUserAvatar(MultipartFile avatarFile) {
+    public AvatarUpdateDTO updateUserAvatar(MultipartFile avatarFile, HttpServletRequest request) {
         // 获取当前用户ID
-        UserDTO userDTO = sysUserService.getCurrentUser();
+        UserDTO userDTO = sysUserService.getCurrentUser(request);
         Long userId = userDTO.getId();
         if (userId == null) {
             throw new RuntimeException("用户未登录");

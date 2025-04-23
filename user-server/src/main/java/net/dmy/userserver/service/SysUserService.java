@@ -1,6 +1,7 @@
 package net.dmy.userserver.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletRequest;
 import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.response.PageResult;
 import net.dmy.userserver.dto.UserDetailDTO;
@@ -41,8 +42,10 @@ public interface SysUserService extends IService<SysUser> {
 
 	/**
 	 * 获取当前登录用户信息
+	 * @param request HTTP请求
+	 * @return 当前用户信息
 	 */
-	UserDTO getCurrentUser();
+	UserDTO getCurrentUser(HttpServletRequest request);
 
 	/**
 	 * 获取用户角色列表

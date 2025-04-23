@@ -8,11 +8,9 @@ import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.response.PageResult;
-import net.dmy.common.response.Result;
 import net.dmy.userserver.dto.UserDetailDTO;
 import net.dmy.userserver.dto.UserListDTO;
 import net.dmy.userserver.entity.*;
-import net.dmy.userserver.feign.AuthFeign;
 import net.dmy.userserver.mapper.SysMenuMapper;
 import net.dmy.userserver.mapper.SysRoleMapper;
 import net.dmy.userserver.mapper.SysUserMapper;
@@ -23,6 +21,8 @@ import net.dmy.userserver.service.SysUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import jakarta.servlet.http.HttpServletRequest;
+import net.dmy.common.utils.JwtUtil;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -53,7 +53,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 	private final UserProfileMapper userProfileMapper;
 
-	private final AuthFeign authFeign;
+	private final JwtUtil jwtUtil;
 
 	/**
 	 * 根据用户名查询用户信息
@@ -118,29 +118,33 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	}
 
 	@Override
-	public UserDTO getCurrentUser() {
-		// 通过Feign客户端获取当前认证用户信息
-		Result<Map<String, Object>> userInfoResult = authFeign.getCurrentUser();
-
-		if (userInfoResult.getCode() != 200) {
-			log.error("Feign调用失败: code={}, message={}", userInfoResult.getCode(), userInfoResult.getMessage());
-			throw new BusinessException("Feign调用失败");
-		}
-
-		Map<String, Object> userInfo = userInfoResult.getData();
-		String username = (String) userInfo.get("username");
-
-		if (username != null) {
-			// 查询用户ID
-			SysUser user = getByUserName(username);
-			if (user == null) {
-				log.error("用户名对应的用户不存在: {}", username);
-				throw new BusinessException("用户名对应的用户不存在");
+	public UserDTO getCurrentUser(HttpServletRequest request) {
+		try {
+			// 获取Authorization头
+			String authHeader = request.getHeader("Authorization");
+			
+			// 从Authorization头获取Token
+			String token = jwtUtil.getToken(authHeader);
+			if (token == null) {
+				log.error("未提供有效的认证令牌");
+				throw new BusinessException("用户未认证");
 			}
+			
+			// 从token中获取用户名
+			String username = jwtUtil.extractUsername(token);
+			if (username == null) {
+				log.error("从令牌中无法提取用户名");
+				throw new BusinessException("无效的认证令牌");
+			}
+				
+			// 查询用户信息
+			return getUserByUserName(username);
+		} catch (Exception e) {
+			log.error("获取当前用户信息失败: {}", e.getMessage(), e);
+			throw new BusinessException("获取当前用户信息失败: " + e.getMessage());
 		}
-
-        return getUserByUserName(username);
-    }
+	}
+	
 
 	@Override
 	public List<String> getUserRoles(Long userId) {

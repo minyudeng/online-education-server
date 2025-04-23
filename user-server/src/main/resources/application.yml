@@ -18,6 +18,7 @@ spring:
   config:
     import:
       - optional:nacos:datasource.yml
+      - optional:nacos:jwt.yml
 # 11
 logging:
   level:

@@ -2,6 +2,7 @@ package net.dmy.fileserver.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import jakarta.servlet.http.HttpServletRequest;
 import net.dmy.fileserver.model.entity.FileInfo;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -20,7 +21,7 @@ public interface FileService {
      * @param bizType 业务类型
      * @return 文件信息
      */
-    FileInfo uploadFile(MultipartFile file, String bizType);
+    FileInfo uploadFile( MultipartFile file, String bizType, HttpServletRequest request);
     
     /**
      * 批量上传文件
@@ -29,7 +30,7 @@ public interface FileService {
      * @param bizType 业务类型
      * @return 文件信息列表
      */
-    List<FileInfo> batchUploadFiles(List<MultipartFile> files, String bizType);
+    List<FileInfo> batchUploadFiles(List<MultipartFile> files, String bizType, HttpServletRequest request);
     
     /**
      * 删除文件

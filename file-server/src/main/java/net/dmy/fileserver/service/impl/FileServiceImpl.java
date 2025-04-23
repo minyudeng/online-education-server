@@ -12,15 +12,15 @@ import com.amazonaws.util.IOUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.pojo.dto.UserDTO;
-import net.dmy.common.response.Result;
+import net.dmy.common.utils.JwtUtil;
 import net.dmy.fileserver.config.S3Config;
-import net.dmy.fileserver.feign.UserFeign;
 import net.dmy.fileserver.mapper.FileInfoMapper;
 import net.dmy.fileserver.model.entity.FileInfo;
 import net.dmy.fileserver.service.FileService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
@@ -45,22 +45,19 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
-    
-    @Autowired
-    private AmazonS3 s3Client;
-    
-    @Autowired
-    private FileInfoMapper fileInfoMapper;
-    
-    @Autowired
-    private S3Config s3Config;
 
-    @Autowired
-    private UserFeign userFeign;
-    
+    private final AmazonS3 s3Client;
+
+    private final FileInfoMapper fileInfoMapper;
+
+    private final S3Config s3Config;
+
+    private final JwtUtil jwtUtil;
+
     @Override
-    public FileInfo uploadFile(MultipartFile file, String bizType) {
+    public FileInfo uploadFile(MultipartFile file, String bizType, HttpServletRequest request) {
         try {
             String originalFilename = file.getOriginalFilename();
             String contentType = file.getContentType();
@@ -111,9 +108,15 @@ public class FileServiceImpl implements FileService {
             fileInfo.setCreateTime(LocalDateTime.now());
 
             // 获取当前登录用户
-            UserDTO userDTO = userFeign.getUserInfo().getData();
-            fileInfo.setCreatorId(userDTO.getId());
-            fileInfo.setCreatorName(userDTO.getUserName());
+            // 获取Authorization头
+            String authHeader = request.getHeader("Authorization");
+
+            // 从Authorization头获取Token
+            String token = jwtUtil.getToken(authHeader);
+            String userId = jwtUtil.extractUserId(token);
+            String userName = jwtUtil.extractUsername(token);
+            fileInfo.setCreatorId(Long.valueOf(userId));
+            fileInfo.setCreatorName(userName);
             
             fileInfoMapper.insert(fileInfo);
             return fileInfo;
@@ -124,9 +127,9 @@ public class FileServiceImpl implements FileService {
     }
     
     @Override
-    public List<FileInfo> batchUploadFiles(List<MultipartFile> files, String bizType) {
+    public List<FileInfo> batchUploadFiles(List<MultipartFile> files, String bizType, HttpServletRequest request) {
         return files.stream()
-                .map(file -> uploadFile(file, bizType))
+                .map(file -> uploadFile(file, bizType, request))
                 .collect(Collectors.toList());
     }
     

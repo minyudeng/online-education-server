@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.annotation.RequiresPermissions;
@@ -103,8 +104,8 @@ public class SysUserController {
 	 * 获取用户信息
 	 */
 	@GetMapping("/info")
-	public Result<UserDTO> getUserInfo() {
-		return Result.success(sysUserService.getCurrentUser());
+	public Result<UserDTO> getUserInfo(HttpServletRequest request) {
+		return Result.success(sysUserService.getCurrentUser(request));
 	}
 
 	/**
