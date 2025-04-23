@@ -14,5 +14,7 @@ spring:
   config:
     import:
       - optional:nacos:datasource.yml
+  main:
+    allow-bean-definition-overriding: true
 seata:
   enabled: false

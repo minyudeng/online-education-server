@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.dmy.courseserver.mapper.CourseMapper">
+
+    <!-- 分页查询课程列表 -->
+    <select id="selectCoursePageList" resultType="net.dmy.courseserver.model.vo.CoursePageVO">
+        SELECT
+            c.id,
+            c.title,
+            c.description,
+            c.cover_url as coverUrl,
+            c.price,
+            c.status,
+            CASE
+                WHEN c.status = 0 THEN '草稿'
+                WHEN c.status = 1 THEN '已发布'
+                WHEN c.status = 2 THEN '已下架'
+                ELSE '未知'
+            END as statusDesc,
+            c.teacher_id as teacherId,
+            c.teacher_name as teacherName,
+            c.category_id as categoryId,
+            c.learning_count as learningCount,
+            c.duration,
+            c.level,
+            CASE
+                WHEN c.level = 1 THEN '入门'
+                WHEN c.level = 2 THEN '初级'
+                WHEN c.level = 3 THEN '中级'
+                WHEN c.level = 4 THEN '高级'
+                ELSE '未知'
+            END as levelDesc,
+            COALESCE(r.avg_rating, 0) as avgRating,
+            COALESCE(r.review_count, 0) as reviewCount,
+            c.create_time as createTime,
+            c.update_time as updateTime
+        FROM
+            t_course c
+        LEFT JOIN (
+            SELECT
+                course_id,
+                AVG(rating) as avg_rating,
+                COUNT(1) as review_count
+            FROM
+                t_course_review
+            WHERE
+                status = 1 AND is_deleted = 0
+            GROUP BY
+                course_id
+        ) r ON c.id = r.course_id
+        WHERE
+            c.is_deleted = 0
+            <if test="categoryId != null">
+                AND c.category_id = #{categoryId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    c.title LIKE CONCAT('%', #{keyword}, '%')
+                    OR c.description LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="teacherId != null">
+                AND c.teacher_id = #{teacherId}
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        ORDER BY
+            c.update_time DESC
+    </select>
+
+</mapper> 

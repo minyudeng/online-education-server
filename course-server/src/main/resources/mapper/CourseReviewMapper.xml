@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.dmy.courseserver.mapper.CourseReviewMapper">
+
+    <!-- 根据课程ID查询评价列表 -->
+    <select id="selectReviewsByCourseId" resultType="net.dmy.courseserver.model.entity.CourseReview">
+        SELECT
+            id,
+            course_id,
+            user_id,
+            user_name,
+            user_avatar,
+            content,
+            rating,
+            status,
+            create_time,
+            update_time
+        FROM
+            t_course_review
+        WHERE
+            course_id = #{courseId}
+            AND is_deleted = 0
+            AND status = 1
+        ORDER BY
+            create_time DESC
+    </select>
+    
+    <!-- 计算课程平均评分 -->
+    <select id="calculateAvgRating" resultType="java.lang.Double">
+        SELECT
+            COALESCE(AVG(rating), 0)
+        FROM
+            t_course_review
+        WHERE
+            course_id = #{courseId}
+            AND is_deleted = 0
+            AND status = 1
+    </select>
+
+</mapper> 

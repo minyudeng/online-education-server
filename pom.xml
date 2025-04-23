@@ -26,6 +26,7 @@
         <module>payment-server</module>       <!-- 支付服务-->
         <module>recommend-server</module>     <!-- 推荐服务-->
         <module>analytics-server</module>     <!-- 分析服务-->
+        <module>file-server</module>          <!-- 文件服务-->
     </modules>
 
     <properties>

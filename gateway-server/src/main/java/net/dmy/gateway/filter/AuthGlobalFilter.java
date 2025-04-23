@@ -2,6 +2,8 @@ package net.dmy.gateway.filter;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.utils.JwtUtil;
+import net.dmy.common.utils.RedisTokenManager;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -35,6 +37,10 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 			// Swagger/Knife4j 相关路径
 			"/*/v3/api-docs", "/*/v3/api-docs/**", "/user/v3/api-docs", "/auth/v3/api-docs", "/doc.html",
 			"/swagger-ui/**");
+			
+	private final JwtUtil jwtUtil;
+	
+	private final RedisTokenManager redisTokenManager;
 
 	/**
 	 * 过滤器主要处理逻辑
@@ -66,6 +72,30 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 			exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
 			return exchange.getResponse().setComplete();
 		}
+		
+		try {
+			// 从令牌中提取用户ID和用户名
+			String userId = jwtUtil.extractUserId(token);
+			String username = jwtUtil.extractUsername(token);
+			
+			// 检查令牌是否过期
+			if (jwtUtil.isTokenExpired(token)) {
+				log.warn("令牌已过期，拒绝访问: {}", path);
+				exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+				return exchange.getResponse().setComplete();
+			}
+			
+			// 验证Redis中的令牌
+			if (!redisTokenManager.validateToken(userId, token)) {
+				log.warn("Redis中未找到有效令牌或令牌不匹配，拒绝访问: {}", path);
+				exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+				return exchange.getResponse().setComplete();
+			}
+		} catch (Exception e) {
+			log.error("令牌验证失败: {}", e.getMessage());
+			exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+			return exchange.getResponse().setComplete();
+		}
 
 		// 路由到目标服务
 		ServerHttpRequest newRequest = request.mutate().header("Authorization", "Bearer " + token).build();
@@ -80,15 +110,6 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 	public int getOrder() {
 		return 0;
 	}
-
-	// /**
-	// * 判断路径是否在白名单中
-	// * @param path 请求路径
-	// * @return 如果在白名单中返回true，否则返回false
-	// */
-	// private boolean isWhiteListPath(String path) {
-	// return WHITE_LIST.stream().anyMatch(path::startsWith);
-	// }
 
 	/**
 	 * 判断路径是否在白名单中
