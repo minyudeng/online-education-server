@@ -12,6 +12,6 @@
     <select id="selectByUserId" resultType="net.dmy.userserver.entity.UserProfile">
         SELECT *
         FROM user_profile
-        WHERE id = #{userId}
+        WHERE user_id = #{userId}
     </select>
 </mapper>

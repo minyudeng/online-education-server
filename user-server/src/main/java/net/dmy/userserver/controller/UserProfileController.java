@@ -14,8 +14,11 @@ import net.dmy.userserver.entity.SysUser;
 import net.dmy.userserver.entity.UserProfile;
 import net.dmy.userserver.service.SysUserService;
 import net.dmy.userserver.service.UserProfileService;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.sql.Timestamp;
 
 /**
  * 用户个人资料控制器
@@ -88,6 +91,7 @@ public class UserProfileController {
      */
     @GetMapping("/current")
     @Operation(summary = "获取当前用户个人资料", description = "获取当前登录用户的个人资料")
+    @Transactional
     public Result<UserProfile> getCurrentProfile(HttpServletRequest request) {
         try {
             // 获取Authorization头
@@ -114,9 +118,17 @@ public class UserProfileController {
                 
                 // 根据用户ID获取用户资料
                 UserProfile profile = userProfileService.getProfileByUserId(user.getId());
+                // 不存在则创建用户资料
                 if (profile == null) {
-                    log.error("用户资料不存在: userId={}", user.getId());
-                    return Result.fail(404, "用户资料不存在");
+                    UserProfile newProfile = UserProfile
+                            .builder()
+                            .userId(user.getId())
+                            .nickName(username)
+                            .createTime(new Timestamp(System.currentTimeMillis()))
+                            .build();
+                    userProfileService.createProfile(newProfile);
+                    // 获取用户资料
+                    profile = userProfileService.getProfileByUserId(user.getId());
                 }
 
                 return Result.success(profile);
