@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  * @author dmy
  */
 @Data
-@TableName("t_course_favorite")
+@TableName("course_favorite")
 public class CourseFavorite {
     
     /**

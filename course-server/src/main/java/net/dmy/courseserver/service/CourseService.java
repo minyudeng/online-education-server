@@ -3,6 +3,7 @@ package net.dmy.courseserver.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletRequest;
 import net.dmy.courseserver.model.dto.CourseDTO;
 import net.dmy.courseserver.model.entity.Course;
 import net.dmy.courseserver.model.vo.CourseDetailVO;
@@ -21,7 +22,7 @@ public interface CourseService extends IService<Course> {
      * @param courseDTO 课程DTO
      * @return 课程ID
      */
-    Long createCourse(CourseDTO courseDTO);
+    Long createCourse(CourseDTO courseDTO, HttpServletRequest request);
     
     /**
      * 更新课程

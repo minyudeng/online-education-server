@@ -4,9 +4,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
+import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.mapper.*;
 import net.dmy.courseserver.model.dto.CourseChapterDTO;
 import net.dmy.courseserver.model.dto.CourseDTO;
@@ -36,7 +39,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> implements CourseService {
 
     private final CourseChapterService courseChapterService;
@@ -52,10 +55,14 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
     private final CourseReviewMapper courseReviewMapper;
 
     private final CourseFavoriteMapper courseFavoriteMapper;
+
+    private final TeacherMapper teacherMapper;
+
+    private final JwtUtil jwtUtil;
     
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long createCourse(CourseDTO courseDTO) {
+    public Long createCourse(CourseDTO courseDTO, HttpServletRequest request) {
         Course course = new Course();
         BeanUtils.copyProperties(courseDTO, course);
         
@@ -66,7 +73,15 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
         course.setLearningCount(0);
         course.setDuration(0);
         course.setIsDeleted(0);
-        
+
+        String authHeader = request.getHeader("Authorization");
+
+        // 从Authorization头获取Token
+        String token = jwtUtil.getToken(authHeader);
+        String userId = jwtUtil.extractUserId(token);
+        // 设置teacherId
+        course.setTeacherId(teacherMapper.getByUserId(Long.valueOf(userId)).getId());
+
         // 保存课程
         save(course);
         

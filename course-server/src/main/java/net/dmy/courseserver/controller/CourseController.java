@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.response.ApiResponse;
 import net.dmy.common.response.Result;
@@ -43,8 +44,8 @@ public class CourseController {
      */
     @PostMapping
     @Operation(summary = "创建课程", description = "创建一个新课程，初始状态为草稿")
-    public Result<Long> createCourse(@RequestBody CourseDTO courseDTO) {
-        Long courseId = courseService.createCourse(courseDTO);
+    public Result<Long> createCourse(@RequestBody CourseDTO courseDTO, HttpServletRequest request) {
+        Long courseId = courseService.createCourse(courseDTO, request);
         return Result.success(courseId);
     }
     

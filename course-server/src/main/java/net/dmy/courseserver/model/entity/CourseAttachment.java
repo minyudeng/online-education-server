@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  * @author dmy
  */
 @Data
-@TableName("t_course_attachment")
+@TableName("course_attachment")
 public class CourseAttachment {
     
     /**

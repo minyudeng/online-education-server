@@ -16,7 +16,7 @@
             create_time,
             update_time
         FROM
-            t_course_review
+            course_review
         WHERE
             course_id = #{courseId}
             AND is_deleted = 0
@@ -30,7 +30,7 @@
         SELECT
             COALESCE(AVG(rating), 0)
         FROM
-            t_course_review
+            course_review
         WHERE
             course_id = #{courseId}
             AND is_deleted = 0

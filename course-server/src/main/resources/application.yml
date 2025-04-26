@@ -14,5 +14,6 @@ spring:
   config:
     import:
       - optional:nacos:datasource.yml
+      - optional:nacos:jwt.yml
 seata:
   enabled: false

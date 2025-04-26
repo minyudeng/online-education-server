@@ -35,14 +35,14 @@
             c.create_time as createTime,
             c.update_time as updateTime
         FROM
-            t_course c
+            course c
         LEFT JOIN (
             SELECT
                 course_id,
                 AVG(rating) as avg_rating,
                 COUNT(1) as review_count
             FROM
-                t_course_review
+                course_review
             WHERE
                 status = 1 AND is_deleted = 0
             GROUP BY
