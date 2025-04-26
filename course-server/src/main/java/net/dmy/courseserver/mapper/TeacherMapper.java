@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 教师Mapper接口
- * 
+ *
  * @author dmy
  */
 @Mapper

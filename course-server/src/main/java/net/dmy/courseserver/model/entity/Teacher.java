@@ -34,11 +34,6 @@ public class Teacher {
     private String name;
     
     /**
-     * 头像URL
-     */
-    private String avatarUrl;
-    
-    /**
      * 职称：1-助教，2-讲师，3-副教授，4-教授
      */
     private Integer title;
@@ -78,4 +73,4 @@ public class Teacher {
      */
     @TableLogic
     private Integer isDeleted;
-} 
+}
