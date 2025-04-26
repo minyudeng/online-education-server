@@ -1,5 +1,6 @@
 package net.dmy.userserver.controller;
 
+import io.seata.spring.annotation.GlobalTransactional;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -142,6 +143,7 @@ public class UserProfileController {
         }
     }
 
+    @GlobalTransactional
     @PostMapping("/avatar")
     @Operation(summary = "更新用户头像", description = "上传并更新用户头像")
     public Result<AvatarUpdateDTO> updateAvatar(@RequestPart("avatar") MultipartFile avatar, HttpServletRequest request) {
