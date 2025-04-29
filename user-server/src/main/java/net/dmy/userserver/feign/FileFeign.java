@@ -9,13 +9,12 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * @author dmy
- * &#064;date  2025−04−22
+ * @author dmy &#064;date 2025−04−22
  */
 @FeignClient(name = "file-server")
 public interface FileFeign {
 
-    @PostMapping(value = "/file/avatar/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    Result<FileResponseDTO> uploadAvatar(@RequestPart("avatar") MultipartFile file);
+	@PostMapping(value = "/file/avatar/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	Result<FileResponseDTO> uploadAvatar(@RequestPart("avatar") MultipartFile file);
 
 }

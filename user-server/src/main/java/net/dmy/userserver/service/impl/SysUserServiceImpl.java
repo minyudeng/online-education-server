@@ -84,14 +84,14 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 				.createBy("system")
 				.build();
 			sysUserMapper.insert(user);
-			
+
 			// 2. 查询新插入用户的ID
 			SysUser newUser = sysUserMapper
 				.selectOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, user.getUserName()));
-			
+
 			// 3. 插入默认角色
 			sysUserRoleMapper.insert(SysUserRole.builder().uid(newUser.getId()).rid(4L).build());
-			
+
 			// 4. 创建用户个人资料
 			UserProfile profile = UserProfile.builder()
 				.userId(newUser.getId())
@@ -108,7 +108,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 				.createTime(new Timestamp(System.currentTimeMillis()))
 				.build();
 			userProfileMapper.insert(profile);
-			
+
 			return true;
 		}
 		catch (Exception e) {
@@ -122,29 +122,29 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		try {
 			// 获取Authorization头
 			String authHeader = request.getHeader("Authorization");
-			
+
 			// 从Authorization头获取Token
 			String token = jwtUtil.getToken(authHeader);
 			if (token == null) {
 				log.error("未提供有效的认证令牌");
 				throw new BusinessException("用户未认证");
 			}
-			
+
 			// 从token中获取用户名
 			String username = jwtUtil.extractUsername(token);
 			if (username == null) {
 				log.error("从令牌中无法提取用户名");
 				throw new BusinessException("无效的认证令牌");
 			}
-				
+
 			// 查询用户信息
 			return getUserByUserName(username);
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			log.error("获取当前用户信息失败: {}", e.getMessage(), e);
 			throw new BusinessException("获取当前用户信息失败: " + e.getMessage());
 		}
 	}
-	
 
 	@Override
 	public List<String> getUserRoles(Long userId) {
@@ -251,7 +251,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			dto.setUserName(user.getUserName());
 			dto.setStatus(user.getStatus());
 			dto.setCreateTime(user.getCreateTime());
-			
+
 			// 获取用户个人资料
 			UserProfile profile = userProfileMapper.selectByUserId(user.getId());
 			if (profile != null) {
@@ -285,7 +285,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		dto.setUserName(user.getUserName());
 		dto.setStatus(user.getStatus());
 		dto.setCreateTime(user.getCreateTime());
-		
+
 		// 获取用户个人资料
 		UserProfile profile = userProfileMapper.selectByUserId(userId);
 		if (profile != null) {
@@ -365,7 +365,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			.password(sysUser.getPassword())
 			.status(sysUser.getStatus())
 			.build();
-		
+
 		// 2. 查询并添加用户个人资料
 		UserProfile profile = userProfileMapper.selectByUserId(sysUser.getId());
 		if (profile != null) {
@@ -380,7 +380,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			userDTO.setAddress(profile.getAddress());
 			userDTO.setEducation(profile.getEducation());
 		}
-		
+
 		return userDTO;
 	}
 
@@ -437,22 +437,22 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		if (user == null) {
 			throw new RuntimeException("用户不存在");
 		}
-		
+
 		// 先删除用户现有角色
 		sysUserRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUid, userId));
-		
+
 		// 如果角色ID列表为空，则不分配角色，默认为游客
 		if (roleIds == null || roleIds.isEmpty()) {
 			// 分配默认游客角色（假设游客角色ID为4）
 			sysUserRoleMapper.insert(SysUserRole.builder().uid(userId).rid(4L).build());
 			return;
 		}
-		
+
 		// 批量插入新角色
 		for (Long roleId : roleIds) {
 			sysUserRoleMapper.insert(SysUserRole.builder().uid(userId).rid(roleId).build());
 		}
-		
+
 		log.info("用户[{}]角色分配成功，角色ID: {}", userId, roleIds);
 	}
 
@@ -470,32 +470,34 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			if (existingUser == null) {
 				throw new BusinessException("用户不存在");
 			}
-			
+
 			// 2. 更新SysUser基础信息
 			SysUser sysUser = convertToSysUser(userDTO);
 			sysUser.setUpdateTime(new Timestamp(System.currentTimeMillis()));
 			sysUserMapper.updateById(sysUser);
-			
+
 			// 3. 查询是否有个人资料记录
 			UserProfile existingProfile = userProfileMapper.selectByUserId(userDTO.getId());
-			
+
 			// 4. 转换个人资料
 			UserProfile profile = convertToUserProfile(userDTO);
 			profile.setUpdateTime(new Timestamp(System.currentTimeMillis()));
-			
+
 			// 5. 插入或更新个人资料
 			if (existingProfile == null) {
 				// 如果不存在个人资料记录，则创建新记录
 				profile.setCreateTime(new Timestamp(System.currentTimeMillis()));
 				userProfileMapper.insert(profile);
-			} else {
+			}
+			else {
 				// 如果存在个人资料记录，则更新
 				profile.setId(existingProfile.getId());
 				userProfileMapper.updateById(profile);
 			}
-			
+
 			return true;
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			log.error("更新用户信息失败: {}", e.getMessage(), e);
 			throw new BusinessException("更新用户信息失败: " + e.getMessage());
 		}

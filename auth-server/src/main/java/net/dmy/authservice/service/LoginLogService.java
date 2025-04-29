@@ -8,9 +8,10 @@ package net.dmy.authservice.service;
  */
 public interface LoginLogService {
 
-    /**
-     * 保存用户登录日志
-     * @param userId 用户ID
-     */
-    void saveLoginLog(Long userId);
+	/**
+	 * 保存用户登录日志
+	 * @param userId 用户ID
+	 */
+	void saveLoginLog(Long userId);
+
 }

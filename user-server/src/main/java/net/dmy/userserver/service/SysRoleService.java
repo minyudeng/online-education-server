@@ -13,16 +13,17 @@ import java.util.List;
  */
 public interface SysRoleService extends IService<SysRole> {
 
-    /**
-     * 获取所有角色
-     * @return 角色列表
-     */
-    List<SysRole> getAllRoles();
+	/**
+	 * 获取所有角色
+	 * @return 角色列表
+	 */
+	List<SysRole> getAllRoles();
 
-    /**
-     * 根据用户ID获取角色列表
-     * @param userId 用户ID
-     * @return 角色列表
-     */
-    List<SysRole> getRolesByUserId(Long userId);
-} 
+	/**
+	 * 根据用户ID获取角色列表
+	 * @param userId 用户ID
+	 * @return 角色列表
+	 */
+	List<SysRole> getRolesByUserId(Long userId);
+
+}

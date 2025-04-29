@@ -14,10 +14,11 @@ import java.util.List;
 @Data
 @Schema(description = "角色菜单数据传输对象")
 public class RoleMenuDTO {
-    
-    /**
-     * 菜单ID列表
-     */
-    @Schema(description = "菜单ID列表")
-    private List<Long> menuIds;
+
+	/**
+	 * 菜单ID列表
+	 */
+	@Schema(description = "菜单ID列表")
+	private List<Long> menuIds;
+
 }

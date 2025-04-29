@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @FeignClient(name = "user-server", path = "/user")
 public interface UserFeign {
 
-    @GetMapping("/info")
-    Result<UserDTO> getUserInfo();
+	@GetMapping("/info")
+	Result<UserDTO> getUserInfo();
+
 }

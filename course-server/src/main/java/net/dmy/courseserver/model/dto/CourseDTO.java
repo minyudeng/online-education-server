@@ -7,46 +7,47 @@ import java.math.BigDecimal;
 
 /**
  * 课程DTO
- * 
+ *
  * @author dmy
  */
 @Data
 @Schema(description = "课程DTO")
 public class CourseDTO {
-    
-    @Schema(description = "课程ID")
-    private Long id;
-    
-    @Schema(description = "课程标题", required = true)
-    private String title;
-    
-    @Schema(description = "课程描述")
-    private String description;
-    
-    @Schema(description = "课程封面URL")
-    private String coverUrl;
-    
-    @Schema(description = "课程价格")
-    private BigDecimal price;
-    
-    @Schema(description = "课程状态：0-草稿，1-已发布，2-已下架")
-    private Integer status;
-    
-    @Schema(description = "教师ID")
-    private Long teacherId;
-    
-    @Schema(description = "教师姓名")
-    private String teacherName;
-    
-    @Schema(description = "课程分类ID")
-    private Long categoryId;
-    
-    @Schema(description = "学习人数")
-    private Integer learningCount;
-    
-    @Schema(description = "课程总时长(分钟)")
-    private Integer duration;
-    
-    @Schema(description = "难度级别：1-入门，2-初级，3-中级，4-高级")
-    private Integer level;
-} 
+
+	@Schema(description = "课程ID")
+	private Long id;
+
+	@Schema(description = "课程标题", required = true)
+	private String title;
+
+	@Schema(description = "课程描述")
+	private String description;
+
+	@Schema(description = "课程封面URL")
+	private String coverUrl;
+
+	@Schema(description = "课程价格")
+	private BigDecimal price;
+
+	@Schema(description = "课程状态：0-草稿，1-已发布，2-已下架")
+	private Integer status;
+
+	@Schema(description = "教师ID")
+	private Long teacherId;
+
+	@Schema(description = "教师姓名")
+	private String teacherName;
+
+	@Schema(description = "课程分类ID")
+	private Long categoryId;
+
+	@Schema(description = "学习人数")
+	private Integer learningCount;
+
+	@Schema(description = "课程总时长(分钟)")
+	private Integer duration;
+
+	@Schema(description = "难度级别：1-入门，2-初级，3-中级，4-高级")
+	private Integer level;
+
+}

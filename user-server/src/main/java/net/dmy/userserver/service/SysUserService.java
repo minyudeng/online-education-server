@@ -80,7 +80,7 @@ public interface SysUserService extends IService<SysUser> {
 	 * @param status 状态
 	 */
 	void changeUserStatus(Long userId, String status);
-	
+
 	/**
 	 * 分配用户角色
 	 * @param userId 用户ID
@@ -90,9 +90,9 @@ public interface SysUserService extends IService<SysUser> {
 
 	/**
 	 * 根据用户名获取用户信息
-	 *
 	 * @param username 用户名
 	 * @return 用户信息
 	 */
 	SysUser getByUserName(String username);
+
 }

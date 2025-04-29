@@ -11,6 +11,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AvatarUpdateDTO {
-    private String url;
-    private Long fileId;
+
+	private String url;
+
+	private Long fileId;
+
 }

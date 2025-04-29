@@ -32,16 +32,14 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 	/**
 	 * 白名单路径列表 这些路径不需要认证就可以访问
 	 */
-	private static final List<String> WHITE_LIST = Arrays.asList("/auth/login",
-			"/auth/register",
-			"/auth/captcha",
+	private static final List<String> WHITE_LIST = Arrays.asList("/auth/login", "/auth/register", "/auth/captcha",
 			"/auth/logout",
 			// Swagger/Knife4j 相关路径
 			"/*/v3/api-docs", "/*/v3/api-docs/**", "/user/v3/api-docs", "/auth/v3/api-docs", "/doc.html",
 			"/swagger-ui/**");
-			
+
 	private final JwtUtil jwtUtil;
-	
+
 	private final RedisTokenManager redisTokenManager;
 
 	/**
@@ -72,7 +70,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 			log.warn("无效的令牌格式，拒绝访问: {}", path);
 			throw new UnauthorizedException("当前账号已过期");
 		}
-		
+
 		try {
 			// 从令牌中提取用户ID和用户名
 			String userId = jwtUtil.extractUserId(token);
@@ -83,13 +81,14 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 				log.warn("令牌已过期，拒绝访问: {}", path);
 				throw new UnauthorizedException("当前账号已过期");
 			}
-			
+
 			// 验证Redis中的令牌
 			if (!redisTokenManager.validateToken(userId, token)) {
 				log.warn("Redis中未找到有效令牌或令牌不匹配，拒绝访问: {}", path);
 				throw new UnauthorizedException("当前账号已过期");
 			}
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			log.error("令牌验证失败: {}", e.getMessage());
 			throw new UnauthorizedException("当前账号已过期");
 		}

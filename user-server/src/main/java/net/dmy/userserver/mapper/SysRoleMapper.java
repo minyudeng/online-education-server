@@ -15,5 +15,6 @@ public interface SysRoleMapper extends BaseMapper<SysRole> {
 
 	List<SysRole> selectRolesByUserId(Long userId);
 
-    List<SysRole> selectAllRoles();
+	List<SysRole> selectAllRoles();
+
 }

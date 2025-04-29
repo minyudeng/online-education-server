@@ -25,51 +25,56 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class LoginLogServiceImpl implements LoginLogService {
 
-    private final LoginLogMapper loginLogMapper;
-    private final Searcher ip2regionSearcher;
+	private final LoginLogMapper loginLogMapper;
 
-    @Override
-    public void saveLoginLog(Long userId) {
-        try {
-            // 获取请求上下文
-            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attributes == null) {
-                log.warn("无法获取请求上下文，跳过保存登录日志");
-                return;
-            }
+	private final Searcher ip2regionSearcher;
 
-            HttpServletRequest request = attributes.getRequest();
-            
-            // 获取IP地址
-            String ipAddress = IpUtil.getIpAddress(request);
-            
-            // 获取User-Agent
-            String userAgent = request.getHeader("User-Agent");
-            
-            // 获取IP归属地
-            String location = "未知";
-            try {
-                String region = ip2regionSearcher.search(ipAddress);
-                if (region != null && !region.isEmpty()) {
-                    location = region;
-                }
-            } catch (Exception e) {
-                log.error("获取IP归属地失败: {}", e.getMessage());
-            }
+	@Override
+	public void saveLoginLog(Long userId) {
+		try {
+			// 获取请求上下文
+			ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder
+				.getRequestAttributes();
+			if (attributes == null) {
+				log.warn("无法获取请求上下文，跳过保存登录日志");
+				return;
+			}
 
-            // 构建登录日志对象
-            LoginLog loginLog = new LoginLog();
-            loginLog.setUserId(userId);
-            loginLog.setLoginTime(LocalDateTime.now());
-            loginLog.setIpAddress(ipAddress);
-            loginLog.setLocation(location);
-            loginLog.setUserAgent(userAgent);
+			HttpServletRequest request = attributes.getRequest();
 
-            // 保存登录日志
-            loginLogMapper.insert(loginLog);
-            log.info("用户[{}]登录日志保存成功", userId);
-        } catch (Exception e) {
-            log.error("保存登录日志失败: {}", e.getMessage());
-        }
-    }
+			// 获取IP地址
+			String ipAddress = IpUtil.getIpAddress(request);
+
+			// 获取User-Agent
+			String userAgent = request.getHeader("User-Agent");
+
+			// 获取IP归属地
+			String location = "未知";
+			try {
+				String region = ip2regionSearcher.search(ipAddress);
+				if (region != null && !region.isEmpty()) {
+					location = region;
+				}
+			}
+			catch (Exception e) {
+				log.error("获取IP归属地失败: {}", e.getMessage());
+			}
+
+			// 构建登录日志对象
+			LoginLog loginLog = new LoginLog();
+			loginLog.setUserId(userId);
+			loginLog.setLoginTime(LocalDateTime.now());
+			loginLog.setIpAddress(ipAddress);
+			loginLog.setLocation(location);
+			loginLog.setUserAgent(userAgent);
+
+			// 保存登录日志
+			loginLogMapper.insert(loginLog);
+			log.info("用户[{}]登录日志保存成功", userId);
+		}
+		catch (Exception e) {
+			log.error("保存登录日志失败: {}", e.getMessage());
+		}
+	}
+
 }

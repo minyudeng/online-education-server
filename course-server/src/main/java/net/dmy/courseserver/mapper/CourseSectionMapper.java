@@ -6,10 +6,10 @@ import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 课程小节Mapper接口
- * 
+ *
  * @author dmy
  */
 @Mapper
 public interface CourseSectionMapper extends BaseMapper<CourseSection> {
 
-} 
+}

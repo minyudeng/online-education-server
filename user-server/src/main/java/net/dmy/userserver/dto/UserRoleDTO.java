@@ -14,10 +14,11 @@ import java.util.List;
 @Data
 @Schema(description = "用户角色数据传输对象")
 public class UserRoleDTO {
-    
-    /**
-     * 角色ID列表
-     */
-    @Schema(description = "角色ID列表")
-    private List<Long> roleIds;
-} 
+
+	/**
+	 * 角色ID列表
+	 */
+	@Schema(description = "角色ID列表")
+	private List<Long> roleIds;
+
+}

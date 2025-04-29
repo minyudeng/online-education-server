@@ -22,54 +22,53 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SysRoleMenuServiceImpl implements SysRoleMenuService {
 
-    private final SysRoleMenuMapper sysRoleMenuMapper;
+	private final SysRoleMenuMapper sysRoleMenuMapper;
 
-    /**
-     * 根据角色ID获取菜单ID列表
-     * @param roleId 角色ID
-     * @return 菜单ID列表
-     */
-    @Override
-    public List<Long> getMenuIdsByRoleId(Long roleId) {
-        LambdaQueryWrapper<SysRoleMenu> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(SysRoleMenu::getRid, roleId);
-        List<SysRoleMenu> roleMenus = sysRoleMenuMapper.selectList(queryWrapper);
-        
-        return roleMenus.stream()
-                .map(SysRoleMenu::getMid)
-                .collect(Collectors.toList());
-    }
+	/**
+	 * 根据角色ID获取菜单ID列表
+	 * @param roleId 角色ID
+	 * @return 菜单ID列表
+	 */
+	@Override
+	public List<Long> getMenuIdsByRoleId(Long roleId) {
+		LambdaQueryWrapper<SysRoleMenu> queryWrapper = new LambdaQueryWrapper<>();
+		queryWrapper.eq(SysRoleMenu::getRid, roleId);
+		List<SysRoleMenu> roleMenus = sysRoleMenuMapper.selectList(queryWrapper);
 
-    /**
-     * 更新角色菜单关联
-     * @param roleId 角色ID
-     * @param menuIds 菜单ID列表
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void updateRoleMenus(Long roleId, List<Long> menuIds) {
-        // 先删除原有的关联
-        LambdaQueryWrapper<SysRoleMenu> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(SysRoleMenu::getRid, roleId);
-        sysRoleMenuMapper.delete(queryWrapper);
-        
-        // 如果菜单ID列表为空，则只删除不新增
-        if (menuIds == null || menuIds.isEmpty()) {
-            return;
-        }
-        
-        // 批量新增角色菜单关联
-        List<SysRoleMenu> roleMenus = new ArrayList<>();
-        for (Long menuId : menuIds) {
-            SysRoleMenu roleMenu = new SysRoleMenu();
-            roleMenu.setRid(roleId);
-            roleMenu.setMid(menuId);
-            roleMenus.add(roleMenu);
-        }
-        
-        // 批量插入
-        for (SysRoleMenu roleMenu : roleMenus) {
-            sysRoleMenuMapper.insert(roleMenu);
-        }
-    }
+		return roleMenus.stream().map(SysRoleMenu::getMid).collect(Collectors.toList());
+	}
+
+	/**
+	 * 更新角色菜单关联
+	 * @param roleId 角色ID
+	 * @param menuIds 菜单ID列表
+	 */
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void updateRoleMenus(Long roleId, List<Long> menuIds) {
+		// 先删除原有的关联
+		LambdaQueryWrapper<SysRoleMenu> queryWrapper = new LambdaQueryWrapper<>();
+		queryWrapper.eq(SysRoleMenu::getRid, roleId);
+		sysRoleMenuMapper.delete(queryWrapper);
+
+		// 如果菜单ID列表为空，则只删除不新增
+		if (menuIds == null || menuIds.isEmpty()) {
+			return;
+		}
+
+		// 批量新增角色菜单关联
+		List<SysRoleMenu> roleMenus = new ArrayList<>();
+		for (Long menuId : menuIds) {
+			SysRoleMenu roleMenu = new SysRoleMenu();
+			roleMenu.setRid(roleId);
+			roleMenu.setMid(menuId);
+			roleMenus.add(roleMenu);
+		}
+
+		// 批量插入
+		for (SysRoleMenu roleMenu : roleMenus) {
+			sysRoleMenuMapper.insert(roleMenu);
+		}
+	}
+
 }

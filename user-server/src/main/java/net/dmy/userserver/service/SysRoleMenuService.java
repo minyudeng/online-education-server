@@ -10,17 +10,18 @@ import java.util.List;
  */
 public interface SysRoleMenuService {
 
-    /**
-     * 根据角色ID获取菜单ID列表
-     * @param roleId 角色ID
-     * @return 菜单ID列表
-     */
-    List<Long> getMenuIdsByRoleId(Long roleId);
+	/**
+	 * 根据角色ID获取菜单ID列表
+	 * @param roleId 角色ID
+	 * @return 菜单ID列表
+	 */
+	List<Long> getMenuIdsByRoleId(Long roleId);
 
-    /**
-     * 更新角色菜单关联
-     * @param roleId 角色ID
-     * @param menuIds 菜单ID列表
-     */
-    void updateRoleMenus(Long roleId, List<Long> menuIds);
+	/**
+	 * 更新角色菜单关联
+	 * @param roleId 角色ID
+	 * @param menuIds 菜单ID列表
+	 */
+	void updateRoleMenus(Long roleId, List<Long> menuIds);
+
 }

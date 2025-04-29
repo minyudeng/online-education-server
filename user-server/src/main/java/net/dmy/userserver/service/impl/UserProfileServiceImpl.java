@@ -32,96 +32,100 @@ import java.sql.Timestamp;
 @RequiredArgsConstructor
 public class UserProfileServiceImpl extends ServiceImpl<UserProfileMapper, UserProfile> implements UserProfileService {
 
-    private final UserProfileMapper userProfileMapper;
+	private final UserProfileMapper userProfileMapper;
 
-    private final FileFeign fileFeign;
+	private final FileFeign fileFeign;
 
-    private final SysUserService sysUserService;
+	private final SysUserService sysUserService;
 
-    @Override
-    public UserProfile getProfileByUserId(Long userId) {
-        return userProfileMapper.selectByUserId(userId);
-    }
+	@Override
+	public UserProfile getProfileByUserId(Long userId) {
+		return userProfileMapper.selectByUserId(userId);
+	}
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public boolean createProfile(UserProfile userProfile) {
-        try {
-            // 检查用户ID是否为空
-            if (userProfile.getUserId() == null) {
-                throw new BusinessException("用户ID不能为空");
-            }
-            
-            // 检查是否已存在该用户的资料
-            UserProfile existingProfile = getProfileByUserId(userProfile.getUserId());
-            if (existingProfile != null) {
-                throw new BusinessException("该用户已有个人资料");
-            }
-            
-            // 设置创建时间
-            userProfile.setCreateTime(new Timestamp(System.currentTimeMillis()));
-            
-            // 插入数据
-            return userProfileMapper.insert(userProfile) > 0;
-        } catch (Exception e) {
-            log.error("创建用户资料失败: {}", e.getMessage(), e);
-            throw new BusinessException("创建用户资料失败: " + e.getMessage());
-        }
-    }
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public boolean createProfile(UserProfile userProfile) {
+		try {
+			// 检查用户ID是否为空
+			if (userProfile.getUserId() == null) {
+				throw new BusinessException("用户ID不能为空");
+			}
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public boolean updateProfile(UserProfile userProfile) {
-        try {
-            // 检查用户ID是否为空
-            if (userProfile.getUserId() == null) {
-                throw new BusinessException("用户ID不能为空");
-            }
-            
-            // 查询是否存在该用户的资料
-            UserProfile existingProfile = getProfileByUserId(userProfile.getUserId());
-            if (existingProfile == null) {
-                throw new BusinessException("该用户资料不存在");
-            }
-            
-            // 设置更新ID
-            userProfile.setId(existingProfile.getId());
-            
-            // 执行更新操作
-            return userProfileMapper.updateById(userProfile) > 0;
-        } catch (Exception e) {
-            log.error("更新用户资料失败: {}", e.getMessage(), e);
-            throw new BusinessException("更新用户资料失败: " + e.getMessage());
-        }
-    }
+			// 检查是否已存在该用户的资料
+			UserProfile existingProfile = getProfileByUserId(userProfile.getUserId());
+			if (existingProfile != null) {
+				throw new BusinessException("该用户已有个人资料");
+			}
 
-    @Override
-    public AvatarUpdateDTO updateUserAvatar(MultipartFile avatarFile, HttpServletRequest request) {
-        // 获取当前用户ID
-        UserDTO userDTO = sysUserService.getCurrentUser(request);
-        Long userId = userDTO.getId();
-        if (userId == null) {
-            throw new RuntimeException("用户未登录");
-        }
+			// 设置创建时间
+			userProfile.setCreateTime(new Timestamp(System.currentTimeMillis()));
 
-        try {
-            // 调用文件服务上传头像
-            Result<FileResponseDTO> response = fileFeign.uploadAvatar(avatarFile);
+			// 插入数据
+			return userProfileMapper.insert(userProfile) > 0;
+		}
+		catch (Exception e) {
+			log.error("创建用户资料失败: {}", e.getMessage(), e);
+			throw new BusinessException("创建用户资料失败: " + e.getMessage());
+		}
+	}
 
-            if (response.getCode() != 200 || response.getData() == null) {
-                throw new RuntimeException("头像上传失败");
-            }
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public boolean updateProfile(UserProfile userProfile) {
+		try {
+			// 检查用户ID是否为空
+			if (userProfile.getUserId() == null) {
+				throw new BusinessException("用户ID不能为空");
+			}
 
-            FileResponseDTO fileInfo = response.getData();
+			// 查询是否存在该用户的资料
+			UserProfile existingProfile = getProfileByUserId(userProfile.getUserId());
+			if (existingProfile == null) {
+				throw new BusinessException("该用户资料不存在");
+			}
 
-            // 更新用户头像信息
-            userProfileMapper.updateAvatar(userId, fileInfo.getUrl());
+			// 设置更新ID
+			userProfile.setId(existingProfile.getId());
 
-            // 返回头像信息
-            return new AvatarUpdateDTO(fileInfo.getUrl(), fileInfo.getId());
-        } catch (Exception e) {
-            log.error("头像更新失败", e);
-            throw new RuntimeException("头像更新失败: " + e.getMessage());
-        }
-    }
+			// 执行更新操作
+			return userProfileMapper.updateById(userProfile) > 0;
+		}
+		catch (Exception e) {
+			log.error("更新用户资料失败: {}", e.getMessage(), e);
+			throw new BusinessException("更新用户资料失败: " + e.getMessage());
+		}
+	}
+
+	@Override
+	public AvatarUpdateDTO updateUserAvatar(MultipartFile avatarFile, HttpServletRequest request) {
+		// 获取当前用户ID
+		UserDTO userDTO = sysUserService.getCurrentUser(request);
+		Long userId = userDTO.getId();
+		if (userId == null) {
+			throw new RuntimeException("用户未登录");
+		}
+
+		try {
+			// 调用文件服务上传头像
+			Result<FileResponseDTO> response = fileFeign.uploadAvatar(avatarFile);
+
+			if (response.getCode() != 200 || response.getData() == null) {
+				throw new RuntimeException("头像上传失败");
+			}
+
+			FileResponseDTO fileInfo = response.getData();
+
+			// 更新用户头像信息
+			userProfileMapper.updateAvatar(userId, fileInfo.getUrl());
+
+			// 返回头像信息
+			return new AvatarUpdateDTO(fileInfo.getUrl(), fileInfo.getId());
+		}
+		catch (Exception e) {
+			log.error("头像更新失败", e);
+			throw new RuntimeException("头像更新失败: " + e.getMessage());
+		}
+	}
+
 }

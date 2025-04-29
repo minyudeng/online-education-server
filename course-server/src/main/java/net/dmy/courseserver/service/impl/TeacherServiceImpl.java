@@ -20,58 +20,59 @@ import java.time.LocalDateTime;
 @Service
 public class TeacherServiceImpl extends ServiceImpl<TeacherMapper, Teacher> implements TeacherService {
 
-    @Override
-    public Page<Teacher> pageTeachers(Page<Teacher> page, String name, Integer title) {
-        LambdaQueryWrapper<Teacher> queryWrapper = new LambdaQueryWrapper<>();
-        
-        // 添加查询条件
-        if (StringUtils.hasText(name)) {
-            queryWrapper.like(Teacher::getName, name);
-        }
-        
-        if (title != null) {
-            queryWrapper.eq(Teacher::getTitle, title);
-        }
-        
-        // 按创建时间降序排序
-        queryWrapper.orderByDesc(Teacher::getCreateTime);
-        
-        return this.page(page, queryWrapper);
-    }
+	@Override
+	public Page<Teacher> pageTeachers(Page<Teacher> page, String name, Integer title) {
+		LambdaQueryWrapper<Teacher> queryWrapper = new LambdaQueryWrapper<>();
 
-    @Override
-    public Teacher getTeacherById(Long id) {
-        return this.getById(id);
-    }
+		// 添加查询条件
+		if (StringUtils.hasText(name)) {
+			queryWrapper.like(Teacher::getName, name);
+		}
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Long createTeacher(Teacher teacher) {
-        // 设置创建和更新时间
-        LocalDateTime now = LocalDateTime.now();
-        teacher.setCreateTime(now);
-        teacher.setUpdateTime(now);
-        
-        // 设置初始评分
-        if (teacher.getRating() == null) {
-            teacher.setRating(5.0f);
-        }
-        
-        this.save(teacher);
-        return teacher.getId();
-    }
+		if (title != null) {
+			queryWrapper.eq(Teacher::getTitle, title);
+		}
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public boolean updateTeacher(Teacher teacher) {
-        // 设置更新时间
-        teacher.setUpdateTime(LocalDateTime.now());
-        return this.updateById(teacher);
-    }
+		// 按创建时间降序排序
+		queryWrapper.orderByDesc(Teacher::getCreateTime);
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public boolean deleteTeacher(Long id) {
-        return this.removeById(id);
-    }
-} 
+		return this.page(page, queryWrapper);
+	}
+
+	@Override
+	public Teacher getTeacherById(Long id) {
+		return this.getById(id);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public Long createTeacher(Teacher teacher) {
+		// 设置创建和更新时间
+		LocalDateTime now = LocalDateTime.now();
+		teacher.setCreateTime(now);
+		teacher.setUpdateTime(now);
+
+		// 设置初始评分
+		if (teacher.getRating() == null) {
+			teacher.setRating(5.0f);
+		}
+
+		this.save(teacher);
+		return teacher.getId();
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public boolean updateTeacher(Teacher teacher) {
+		// 设置更新时间
+		teacher.setUpdateTime(LocalDateTime.now());
+		return this.updateById(teacher);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public boolean deleteTeacher(Long id) {
+		return this.removeById(id);
+	}
+
+}

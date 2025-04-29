@@ -18,20 +18,22 @@ import java.io.IOException;
 @Configuration
 public class Ip2RegionConfig {
 
-    @Bean
-    public Searcher ip2regionSearcher() {
-        try {
-            // 从classpath加载ip2region.xdb文件
-            ClassPathResource resource = new ClassPathResource("ip2region.xdb");
-            byte[] cBuff = resource.getInputStream().readAllBytes();
-            
-            // 创建完全基于内存的查询对象
-            Searcher searcher = Searcher.newWithBuffer(cBuff);
-            log.info("ip2region初始化成功");
-            return searcher;
-        } catch (IOException e) {
-            log.error("初始化ip2region失败: {}", e.getMessage());
-            throw new RuntimeException("初始化ip2region失败", e);
-        }
-    }
-} 
+	@Bean
+	public Searcher ip2regionSearcher() {
+		try {
+			// 从classpath加载ip2region.xdb文件
+			ClassPathResource resource = new ClassPathResource("ip2region.xdb");
+			byte[] cBuff = resource.getInputStream().readAllBytes();
+
+			// 创建完全基于内存的查询对象
+			Searcher searcher = Searcher.newWithBuffer(cBuff);
+			log.info("ip2region初始化成功");
+			return searcher;
+		}
+		catch (IOException e) {
+			log.error("初始化ip2region失败: {}", e.getMessage());
+			throw new RuntimeException("初始化ip2region失败", e);
+		}
+	}
+
+}

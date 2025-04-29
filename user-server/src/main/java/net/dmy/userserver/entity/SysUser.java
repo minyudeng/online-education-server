@@ -14,9 +14,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 系统用户实体类
- * 主要存储用户认证和系统相关信息
- * 
+ * 系统用户实体类 主要存储用户认证和系统相关信息
+ *
  * @author dmy
  */
 @Data
@@ -62,4 +61,5 @@ public class SysUser implements Serializable {
 	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
 	@Schema(description = "更新时间")
 	private java.sql.Timestamp updateTime;
+
 }

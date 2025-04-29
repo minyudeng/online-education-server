@@ -8,20 +8,20 @@ import org.apache.ibatis.annotations.Select;
 
 /**
  * 用户个人资料Mapper接口
- * 
+ *
  * @author dmy
  * @date 2025-04-19
  */
 @Mapper
 public interface UserProfileMapper extends BaseMapper<UserProfile> {
-    
-    /**
-     * 根据用户ID获取用户资料
-     * 
-     * @param userId 用户ID
-     * @return 用户资料
-     */
-    UserProfile selectByUserId(@Param("userId") Long userId);
 
-    void updateAvatar(Long userId, String url);
+	/**
+	 * 根据用户ID获取用户资料
+	 * @param userId 用户ID
+	 * @return 用户资料
+	 */
+	UserProfile selectByUserId(@Param("userId") Long userId);
+
+	void updateAvatar(Long userId, String url);
+
 }

@@ -41,6 +41,7 @@ import java.util.List;
 public class SysUserController {
 
 	private final SysUserService sysUserService;
+
 	private final SysRoleService sysRoleService;
 
 	/**
@@ -173,7 +174,7 @@ public class SysUserController {
 		sysUserService.changeUserStatus(userId, statusDTO.getStatus());
 		return Result.success("修改成功");
 	}
-	
+
 	/**
 	 * 获取所有角色列表
 	 * @return 角色列表
@@ -185,7 +186,7 @@ public class SysUserController {
 		List<SysRole> roles = sysRoleService.getAllRoles();
 		return Result.success(roles);
 	}
-	
+
 	/**
 	 * 获取用户角色列表
 	 * @param userId 用户ID
@@ -198,7 +199,7 @@ public class SysUserController {
 		List<SysRole> roles = sysRoleService.getRolesByUserId(userId);
 		return Result.success(roles);
 	}
-	
+
 	/**
 	 * 分配用户角色
 	 * @param userId 用户ID
@@ -208,11 +209,11 @@ public class SysUserController {
 	@PutMapping("/{userId}/roles")
 	@PreAuthorize("hasAuthority('system:user:edit')")
 	@Operation(summary = "分配用户角色", description = "为指定用户分配角色")
-	public Result<String> assignUserRoles(
-			@Parameter(description = "用户ID") @PathVariable Long userId,
+	public Result<String> assignUserRoles(@Parameter(description = "用户ID") @PathVariable Long userId,
 			@RequestBody UserRoleDTO userRoleDTO) {
-		
+
 		sysUserService.assignUserRoles(userId, userRoleDTO.getRoleIds());
 		return Result.success("角色分配成功");
 	}
+
 }

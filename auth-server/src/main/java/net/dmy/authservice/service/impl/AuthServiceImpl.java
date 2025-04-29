@@ -221,7 +221,8 @@ public class AuthServiceImpl implements AuthService {
 				try {
 					// 尝试从Redis中删除令牌
 					redisTokenManager.removeToken(userId, token);
-				} catch (Exception e) {
+				}
+				catch (Exception e) {
 					// 如果Redis操作失败，记录日志但不影响登出流程
 					log.warn("从Redis删除令牌失败: {}, 但仍会清除本地安全上下文", e.getMessage());
 				}
@@ -230,7 +231,8 @@ public class AuthServiceImpl implements AuthService {
 				SecurityContextHolder.clearContext();
 
 				log.info("用户[{}]退出登录成功", userId);
-			} else {
+			}
+			else {
 				// 即使用户未认证，也清除安全上下文
 				SecurityContextHolder.clearContext();
 				log.info("用户未认证或匿名用户，清除安全上下文");

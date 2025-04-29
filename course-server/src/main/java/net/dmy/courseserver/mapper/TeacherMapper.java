@@ -12,5 +12,6 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface TeacherMapper extends BaseMapper<Teacher> {
 
-    Teacher getByUserId(Long userId);
-} 
+	Teacher getByUserId(Long userId);
+
+}

@@ -22,29 +22,27 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> implements SysRoleService {
 
-    private final SysRoleMapper sysRoleMapper;
+	private final SysRoleMapper sysRoleMapper;
 
-    /**
-     * 获取所有角色
-     * @return 角色列表
-     */
-    @Override
-    public List<SysRole> getAllRoles() {
-        // 查询启用状态的角色
-        return sysRoleMapper.selectList(
-                new LambdaQueryWrapper<SysRole>()
-                .eq(SysRole::getStatus, 0)
-                .orderByAsc(SysRole::getId)
-        );
-    }
+	/**
+	 * 获取所有角色
+	 * @return 角色列表
+	 */
+	@Override
+	public List<SysRole> getAllRoles() {
+		// 查询启用状态的角色
+		return sysRoleMapper
+			.selectList(new LambdaQueryWrapper<SysRole>().eq(SysRole::getStatus, 0).orderByAsc(SysRole::getId));
+	}
 
-    /**
-     * 根据用户ID获取角色列表
-     * @param userId 用户ID
-     * @return 角色列表
-     */
-    @Override
-    public List<SysRole> getRolesByUserId(Long userId) {
-        return sysRoleMapper.selectRolesByUserId(userId);
-    }
-} 
+	/**
+	 * 根据用户ID获取角色列表
+	 * @param userId 用户ID
+	 * @return 角色列表
+	 */
+	@Override
+	public List<SysRole> getRolesByUserId(Long userId) {
+		return sysRoleMapper.selectRolesByUserId(userId);
+	}
+
+}
