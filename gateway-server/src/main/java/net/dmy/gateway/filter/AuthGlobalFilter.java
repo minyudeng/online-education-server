@@ -2,6 +2,7 @@ package net.dmy.gateway.filter;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.exception.UnauthorizedException;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.common.utils.RedisTokenManager;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -34,6 +35,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 	private static final List<String> WHITE_LIST = Arrays.asList("/auth/login",
 			"/auth/register",
 			"/auth/captcha",
+			"/auth/logout",
 			// Swagger/Knife4j 相关路径
 			"/*/v3/api-docs", "/*/v3/api-docs/**", "/user/v3/api-docs", "/auth/v3/api-docs", "/doc.html",
 			"/swagger-ui/**");
@@ -62,15 +64,13 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 		String token = jwtUtil.getToken(request);
 		if (!StringUtils.hasText(token)) {
 			log.warn("未提供认证令牌，拒绝访问: {}", path);
-			exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-			return exchange.getResponse().setComplete();
+			throw new UnauthorizedException("当前账号已过期");
 		}
 
 		// JWT令牌格式校验（简单检查）
 		if (token.split("\\.").length != 3) {
 			log.warn("无效的令牌格式，拒绝访问: {}", path);
-			exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-			return exchange.getResponse().setComplete();
+			throw new UnauthorizedException("当前账号已过期");
 		}
 		
 		try {
@@ -81,20 +81,17 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 			// 检查令牌是否过期
 			if (jwtUtil.isTokenExpired(token)) {
 				log.warn("令牌已过期，拒绝访问: {}", path);
-				exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-				return exchange.getResponse().setComplete();
+				throw new UnauthorizedException("当前账号已过期");
 			}
 			
 			// 验证Redis中的令牌
 			if (!redisTokenManager.validateToken(userId, token)) {
 				log.warn("Redis中未找到有效令牌或令牌不匹配，拒绝访问: {}", path);
-				exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-				return exchange.getResponse().setComplete();
+				throw new UnauthorizedException("当前账号已过期");
 			}
 		} catch (Exception e) {
 			log.error("令牌验证失败: {}", e.getMessage());
-			exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-			return exchange.getResponse().setComplete();
+			throw new UnauthorizedException("当前账号已过期");
 		}
 
 		// 路由到目标服务
