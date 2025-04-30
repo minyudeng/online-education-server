@@ -56,12 +56,4 @@ public interface CourseSectionService extends IService<CourseSection> {
 	 */
 	boolean sortSection(Long sectionId, Integer sort);
 
-	/**
-	 * 设置小节免费状态
-	 * @param sectionId 小节ID
-	 * @param isFree 是否免费
-	 * @return 是否成功
-	 */
-	boolean setFreeStatus(Long sectionId, Integer isFree);
-
 }

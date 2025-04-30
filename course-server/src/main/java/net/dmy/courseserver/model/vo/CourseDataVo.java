@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.annotation.JSONField;
 import lombok.Data;
 import net.dmy.courseserver.model.vo.CourseData.CourseDataChapter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,6 +24,10 @@ public class CourseDataVo {
 	private int status;
 
 	private int studentCount;
+
+	private BigDecimal price;
+
+	private int level;
 
 	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
 	private LocalDateTime lastUpdated;

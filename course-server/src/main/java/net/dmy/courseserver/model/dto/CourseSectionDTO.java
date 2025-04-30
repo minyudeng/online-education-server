@@ -29,8 +29,8 @@ public class CourseSectionDTO {
 	@Schema(description = "小节描述")
 	private String description;
 
-	@Schema(description = "视频URL")
-	private String videoUrl;
+	@Schema(description = "URL")
+	private String url;
 
 	@Schema(description = "视频时长(秒)")
 	private Integer duration;

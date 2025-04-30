@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.response.ApiResponse;
+import net.dmy.common.response.Result;
 import net.dmy.courseserver.model.dto.CourseSectionDTO;
 import net.dmy.courseserver.service.CourseSectionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,9 +31,9 @@ public class CourseSectionController {
 	 */
 	@PostMapping
 	@Operation(summary = "创建小节", description = "为章节创建一个新小节")
-	public ApiResponse<Long> createSection(@RequestBody CourseSectionDTO sectionDTO) {
-		Long sectionId = courseSectionService.createSection(sectionDTO);
-		return ApiResponse.success("创建小节成功", sectionId);
+	public Result<Long> createSection(@RequestBody CourseSectionDTO sectionDTO) {
+		courseSectionService.createSection(sectionDTO);
+		return Result.success();
 	}
 
 	/**
@@ -56,7 +57,7 @@ public class CourseSectionController {
 	 * 获取小节详情
 	 */
 	@GetMapping("/{id}")
-	@Operation(summary = "获取小节详情", description = "根据小节ID获取小节详细信息及其附件列表")
+	@Operation(summary = "获取小节详情", description = "根据小节ID获取小节详细信息及其附件")
 	public ApiResponse<CourseSectionDTO> getSectionDetail(@PathVariable("id") Long id) {
 		CourseSectionDTO section = courseSectionService.getSectionById(id);
 
@@ -107,22 +108,6 @@ public class CourseSectionController {
 		}
 		else {
 			return ApiResponse.error("设置小节排序失败");
-		}
-	}
-
-	/**
-	 * 设置小节免费状态
-	 */
-	@PutMapping("/{id}/free-status")
-	@Operation(summary = "设置小节免费状态", description = "设置小节是否免费")
-	public ApiResponse<Boolean> setFreeStatus(@PathVariable("id") Long id, @RequestParam("isFree") Integer isFree) {
-		boolean result = courseSectionService.setFreeStatus(id, isFree);
-
-		if (result) {
-			return ApiResponse.success("设置小节免费状态成功", true);
-		}
-		else {
-			return ApiResponse.error("设置小节免费状态失败");
 		}
 	}
 

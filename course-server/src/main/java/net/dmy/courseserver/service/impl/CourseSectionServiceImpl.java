@@ -226,22 +226,4 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 
 		return updateById(section);
 	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public boolean setFreeStatus(Long sectionId, Integer isFree) {
-		CourseSection dbSection = getById(sectionId);
-		if (dbSection == null) {
-			log.error("小节不存在, id: {}", sectionId);
-			return false;
-		}
-
-		CourseSection section = new CourseSection();
-		section.setId(sectionId);
-		section.setIsFree(isFree);
-		section.setUpdateTime(LocalDateTime.now());
-
-		return updateById(section);
-	}
-
 }

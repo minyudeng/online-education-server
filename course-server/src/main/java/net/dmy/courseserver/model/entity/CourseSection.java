@@ -47,7 +47,7 @@ public class CourseSection {
 	/**
 	 * 视频URL
 	 */
-	private String videoUrl;
+	private String url;
 
 	/**
 	 * 视频时长(秒)

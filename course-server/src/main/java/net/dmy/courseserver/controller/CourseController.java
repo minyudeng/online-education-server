@@ -53,10 +53,9 @@ public class CourseController {
 	/**
 	 * 更新课程
 	 */
-	@PutMapping("/{id}")
+	@PutMapping()
 	@Operation(summary = "更新课程", description = "更新课程信息，草稿状态可以修改所有字段，已发布状态只能修改部分字段")
-	public Result<Boolean> updateCourse(@PathVariable("id") Long id, @RequestBody CourseDTO courseDTO) {
-		courseDTO.setId(id);
+	public Result<Boolean> updateCourse(@RequestBody CourseDTO courseDTO) {
 		boolean result = courseService.updateCourse(courseDTO);
 
 		if (result) {

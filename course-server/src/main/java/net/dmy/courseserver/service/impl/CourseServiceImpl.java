@@ -303,6 +303,8 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		courseDataVo.setStudentCount(course.getLearningCount());
 		courseDataVo.setLastUpdated(course.getUpdateTime());
 		courseDataVo.setCoverImage(course.getCoverUrl());
+		courseDataVo.setPrice(course.getPrice());
+		courseDataVo.setLevel(course.getLevel());
 
 		// 获取课程章节信息并填充小节信息
 		List<CourseChapterDTO> courseChapterDTOs = courseChapterService.getChaptersByCourseId(courseId);
