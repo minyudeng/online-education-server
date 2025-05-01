@@ -51,12 +51,6 @@ public class DiscussionReply {
 	private LocalDateTime createTime;
 
 	/**
-	 * 更新时间
-	 */
-	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
-	private LocalDateTime updateTime;
-
-	/**
 	 * 是否删除：0-否，1-是
 	 */
 	@TableLogic

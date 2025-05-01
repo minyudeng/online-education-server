@@ -54,6 +54,16 @@ public class CourseSectionController {
 	}
 
 	/**
+	 * 更新小节视频url
+	 */
+	@PutMapping("/url")
+	@Operation(summary = "更新小节视频url", description = "更新小节视频url")
+	public Result<Boolean> updateSectionUrl(@RequestBody CourseSectionDTO sectionDTO) {
+		courseSectionService.updateSectionUrl(sectionDTO);
+		return Result.success();
+	}
+
+	/**
 	 * 获取小节详情
 	 */
 	@GetMapping("/{id}")

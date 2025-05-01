@@ -33,6 +33,8 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 
 	@Autowired
 	private CourseAttachmentMapper courseAttachmentMapper;
+	@Autowired
+    private CourseSectionMapper courseSectionMapper;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -70,19 +72,6 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 		// 保存小节
 		save(section);
 
-		// 保存附件
-		if (sectionDTO.getAttachments() != null && !sectionDTO.getAttachments().isEmpty()) {
-			sectionDTO.getAttachments().forEach(attachmentDTO -> {
-				CourseAttachment attachment = new CourseAttachment();
-				BeanUtils.copyProperties(attachmentDTO, attachment);
-				attachment.setSectionId(section.getId());
-				attachment.setCreateTime(LocalDateTime.now());
-				attachment.setUpdateTime(LocalDateTime.now());
-				attachment.setIsDeleted(0);
-				courseAttachmentMapper.insert(attachment);
-			});
-		}
-
 		return section.getId();
 	}
 
@@ -115,13 +104,18 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 				BeanUtils.copyProperties(attachmentDTO, attachment);
 				attachment.setSectionId(section.getId());
 				attachment.setCreateTime(LocalDateTime.now());
-				attachment.setUpdateTime(LocalDateTime.now());
 				attachment.setIsDeleted(0);
 				courseAttachmentMapper.insert(attachment);
 			});
 		}
 
 		return result;
+	}
+
+	@Override
+	public boolean updateSectionUrl(CourseSectionDTO sectionDTO) {
+		courseSectionMapper.updateSectionUrl(sectionDTO.getId(), sectionDTO.getUrl());
+		return true;
 	}
 
 	@Override

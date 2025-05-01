@@ -27,6 +27,8 @@ public interface CourseSectionService extends IService<CourseSection> {
 	 */
 	boolean updateSection(CourseSectionDTO sectionDTO);
 
+	boolean updateSectionUrl(CourseSectionDTO sectionDTO);
+
 	/**
 	 * 删除小节
 	 * @param sectionId 小节ID

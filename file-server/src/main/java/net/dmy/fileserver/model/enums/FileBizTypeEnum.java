@@ -21,9 +21,9 @@ public enum FileBizTypeEnum {
 	USER_AVATAR("user_avatar", "用户头像"),
 
 	/**
-	 * 教学资料
+	 * 课程附件
 	 */
-	TEACHING_MATERIAL("teaching_material", "教学资料"),
+	COURSE_ATTACHMENT("course_attachment", "课程附件"),
 
 	/**
 	 * 通用文件

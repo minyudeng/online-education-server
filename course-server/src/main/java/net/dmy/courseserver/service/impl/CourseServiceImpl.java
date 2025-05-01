@@ -5,8 +5,6 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.utils.JwtUtil;
@@ -45,28 +43,37 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-@RequiredArgsConstructor
 public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> implements CourseService {
 
-	private final CourseChapterService courseChapterService;
+	@Autowired
+	private CourseChapterService courseChapterService;
 
-	private final CourseReviewService courseReviewService;
+	@Autowired
+	private CourseReviewService courseReviewService;
 
-	private final CourseSectionService courseSectionService;
+	@Autowired
+	private CourseSectionService courseSectionService;
 
-	private final CourseChapterMapper courseChapterMapper;
+	@Autowired
+	private CourseChapterMapper courseChapterMapper;
 
-	private final CourseSectionMapper courseSectionMapper;
+	@Autowired
+	private CourseSectionMapper courseSectionMapper;
 
-	private final CourseAttachmentMapper courseAttachmentMapper;
+	@Autowired
+	private CourseAttachmentMapper courseAttachmentMapper;
 
-	private final CourseReviewMapper courseReviewMapper;
+	@Autowired
+	private CourseReviewMapper courseReviewMapper;
 
-	private final CourseFavoriteMapper courseFavoriteMapper;
+	@Autowired
+	private CourseFavoriteMapper courseFavoriteMapper;
 
-	private final TeacherMapper teacherMapper;
+	@Autowired
+	private TeacherMapper teacherMapper;
 
-	private final JwtUtil jwtUtil;
+	@Autowired
+	private JwtUtil jwtUtil;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -240,15 +247,17 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 			return false;
 		}
 
-		// 删除课程关联的章节、小节、附件
+		//删除章节
 		LambdaQueryWrapper<CourseChapter> chapterQuery = new LambdaQueryWrapper<>();
 		chapterQuery.eq(CourseChapter::getCourseId, courseId);
 		courseChapterMapper.delete(chapterQuery);
 
+		//删除小节
 		LambdaQueryWrapper<CourseSection> sectionQuery = new LambdaQueryWrapper<>();
 		sectionQuery.eq(CourseSection::getCourseId, courseId);
 		courseSectionMapper.delete(sectionQuery);
 
+		//删除附件
 		LambdaQueryWrapper<CourseAttachment> attachmentQuery = new LambdaQueryWrapper<>();
 		attachmentQuery.eq(CourseAttachment::getCourseId, courseId);
 		courseAttachmentMapper.delete(attachmentQuery);
@@ -257,6 +266,11 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		LambdaQueryWrapper<CourseReview> reviewQuery = new LambdaQueryWrapper<>();
 		reviewQuery.eq(CourseReview::getCourseId, courseId);
 		courseReviewMapper.delete(reviewQuery);
+
+		// 删除课程收藏
+		LambdaQueryWrapper<CourseFavorite> favoriteQuery = new LambdaQueryWrapper<>();
+		favoriteQuery.eq(CourseFavorite::getCourseId, courseId);
+		courseFavoriteMapper.delete(favoriteQuery);
 
 		// 删除课程
 		return removeById(courseId);

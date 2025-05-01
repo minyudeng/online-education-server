@@ -2,6 +2,7 @@ package net.dmy.courseserver.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.courseserver.mapper.CourseChapterMapper;
 import net.dmy.courseserver.mapper.CourseSectionMapper;
@@ -12,7 +13,6 @@ import net.dmy.courseserver.model.entity.CourseSection;
 import net.dmy.courseserver.service.CourseChapterService;
 import net.dmy.courseserver.service.CourseSectionService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,14 +29,13 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CourseChapterServiceImpl extends ServiceImpl<CourseChapterMapper, CourseChapter>
 		implements CourseChapterService {
 
-	@Autowired
-	private CourseSectionService courseSectionService;
+	private final CourseSectionService courseSectionService;
 
-	@Autowired
-	private CourseSectionMapper courseSectionMapper;
+	private final CourseSectionMapper courseSectionMapper;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
