@@ -25,4 +25,6 @@ public interface CourseAttachmentService extends IService<CourseAttachment> {
      * @return 附件列表
      */
     List<CourseAttachment> getAttachmentsBySectionId(Long sectionId);
+
+    Boolean deleteAttachment(Long attachmentId);
 }

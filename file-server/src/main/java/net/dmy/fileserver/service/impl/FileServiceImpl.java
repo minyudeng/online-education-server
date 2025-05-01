@@ -22,6 +22,7 @@ import net.dmy.fileserver.mapper.FileInfoMapper;
 import net.dmy.fileserver.model.entity.FileInfo;
 import net.dmy.fileserver.service.FileService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -129,6 +130,7 @@ public class FileServiceImpl implements FileService {
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public boolean deleteFile(Long fileId) {
 		FileInfo fileInfo = fileInfoMapper.selectById(fileId);
 		if (fileInfo == null) {
@@ -137,6 +139,7 @@ public class FileServiceImpl implements FileService {
 
 		try {
 			// 从S3删除
+			log.info("BucketName: {}\nObjectKey: {}", s3Config.getBucketName(), fileInfo.getObjectKey());
 			s3Client.deleteObject(s3Config.getBucketName(), fileInfo.getObjectKey());
 			// 从数据库删除
 			fileInfoMapper.deleteById(fileId);

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.courseserver.feign.FileFeignClient;
 import net.dmy.courseserver.mapper.CourseAttachmentMapper;
 import net.dmy.courseserver.model.dto.CourseAttachmentDTO;
 import net.dmy.courseserver.model.entity.CourseAttachment;
@@ -24,6 +25,8 @@ import java.util.List;
 @Slf4j
 public class CourseAttachmentServiceImpl extends ServiceImpl<CourseAttachmentMapper, CourseAttachment>
 implements CourseAttachmentService {
+
+    private final FileFeignClient fileFeignClient;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -55,5 +58,17 @@ implements CourseAttachmentService {
         wrapper.eq(CourseAttachment::getSectionId, sectionId);
         
         return this.list(wrapper);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean deleteAttachment(Long attachmentId) {
+        CourseAttachment attachment = this.getById(attachmentId);
+        // 删除附件的文件
+        fileFeignClient.deleteAttachment(attachment.getFileId());
+
+        // 删除附件
+        this.removeById(attachmentId);
+        return true;
     }
 }

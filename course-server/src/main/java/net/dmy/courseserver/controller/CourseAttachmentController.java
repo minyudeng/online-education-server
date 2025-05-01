@@ -1,5 +1,6 @@
 package net.dmy.courseserver.controller;
 
+import io.seata.spring.annotation.GlobalTransactional;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CourseAttachmentController {
     private final CourseAttachmentService courseAttachmentService;
+
 
     @PostMapping
     @Operation(summary = "创建课程附件")
@@ -47,8 +49,9 @@ public class CourseAttachmentController {
     
     @DeleteMapping("/{id}")
     @Operation(summary = "删除附件")
+    @GlobalTransactional
     public Result<Boolean> deleteAttachment(@Parameter(description = "附件ID") @PathVariable Long id) {
-        boolean result = courseAttachmentService.removeById(id);
+        boolean result = courseAttachmentService.deleteAttachment(id);
         return Result.success(result);
     }
 }
