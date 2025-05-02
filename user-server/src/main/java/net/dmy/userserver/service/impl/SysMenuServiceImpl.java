@@ -38,7 +38,50 @@ public class SysMenuServiceImpl implements SysMenuService {
 		// 查询所有菜单，并按照排序字段升序排序
 		LambdaQueryWrapper<SysMenu> queryWrapper = new LambdaQueryWrapper<>();
 		queryWrapper.orderByAsc(SysMenu::getOrderNum);
-		return sysMenuMapper.selectList(queryWrapper);
+		List<SysMenu> allMenus = sysMenuMapper.selectList(queryWrapper);
+		
+		// 构建树形结构
+		List<SysMenu> treeMenus = buildMenuTree(allMenus);
+		return treeMenus;
+	}
+
+	/**
+	 * 构建菜单树
+	 * @param allMenus 所有菜单列表
+	 * @return 树形结构菜单列表
+	 */
+	private List<SysMenu> buildMenuTree(List<SysMenu> allMenus) {
+		// 获取顶级菜单（parentId为0的）
+		List<SysMenu> rootMenus = allMenus.stream()
+				.filter(menu -> menu.getParentId() == 0)
+				.toList();
+		
+		// 递归构建子菜单
+		rootMenus.forEach(menu -> {
+			menu.setChildren(getChildMenus(menu.getId(), allMenus));
+		});
+		
+		return rootMenus;
+	}
+
+	/**
+	 * 递归获取子菜单
+	 * @param parentId 父菜单ID
+	 * @param allMenus 所有菜单列表
+	 * @return 子菜单列表
+	 */
+	private List<SysMenu> getChildMenus(Long parentId, List<SysMenu> allMenus) {
+		// 获取指定父ID的子菜单
+		List<SysMenu> childMenus = allMenus.stream()
+				.filter(menu -> menu.getParentId() == parentId)
+				.toList();
+		
+		// 递归处理每个子菜单
+		childMenus.forEach(menu -> {
+			menu.setChildren(getChildMenus(menu.getId(), allMenus));
+		});
+		
+		return childMenus;
 	}
 
 	@Override

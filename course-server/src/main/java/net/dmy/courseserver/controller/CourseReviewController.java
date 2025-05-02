@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.response.ApiResponse;
 import net.dmy.courseserver.model.dto.CourseReviewDTO;
 import net.dmy.courseserver.model.entity.CourseReview;
@@ -37,6 +38,7 @@ public class CourseReviewController {
 	 */
 	@PostMapping
 	@Operation(summary = "创建评价", description = "对课程进行评价")
+	@RequiresPermissions("course:review:add")
 	public ApiResponse<Long> createReview(@RequestBody CourseReviewDTO reviewDTO) {
 		// 检查用户是否已评价该课程
 		if (courseReviewService.checkUserReviewed(reviewDTO.getCourseId(), reviewDTO.getUserId())) {
@@ -58,6 +60,7 @@ public class CourseReviewController {
 	 */
 	@DeleteMapping("/{id}")
 	@Operation(summary = "删除评价", description = "删除课程评价")
+	@RequiresPermissions("course:review:delete")
 	public ApiResponse<Boolean> removeReview(@PathVariable("id") Long id,
 			@Parameter(description = "当前用户ID") @RequestParam("userId") Long userId) {
 
@@ -75,6 +78,7 @@ public class CourseReviewController {
 	 * 更新评价状态
 	 */
 	@PutMapping("/{id}/status")
+	@RequiresPermissions("course:review:update")
 	@Operation(summary = "更新评价状态", description = "更新评价的状态（待审核、已发布、已隐藏）")
 	public ApiResponse<Boolean> updateReviewStatus(@PathVariable("id") Long id,
 			@Parameter(description = "评价状态") @RequestParam("status") Integer status) {
@@ -99,6 +103,7 @@ public class CourseReviewController {
 	 */
 	@GetMapping("/list/{courseId}")
 	@Operation(summary = "分页查询课程评价", description = "分页查询课程的评价列表")
+	@RequiresPermissions("course:review:list")
 	public ApiResponse<IPage<CourseReviewDTO>> pageReviews(@PathVariable("courseId") Long courseId,
 			@Parameter(description = "页码") @RequestParam(defaultValue = "1") long current,
 			@Parameter(description = "每页大小") @RequestParam(defaultValue = "10") long size) {
@@ -120,6 +125,7 @@ public class CourseReviewController {
 	 * 获取课程平均评分
 	 */
 	@GetMapping("/avg-rating/{courseId}")
+	@RequiresPermissions("course:review:query")
 	@Operation(summary = "获取课程平均评分", description = "获取课程的平均评分")
 	public ApiResponse<Double> getAvgRating(@PathVariable("courseId") Long courseId) {
 		Double avgRating = courseReviewService.getAvgRatingByCourseId(courseId);
@@ -144,6 +150,7 @@ public class CourseReviewController {
 	 */
 	@GetMapping("/status-list")
 	@Operation(summary = "获取评价状态列表", description = "获取所有评价状态")
+	@RequiresPermissions("course:review:list")
 	public ApiResponse<ReviewStatusEnum[]> getReviewStatusList() {
 		return ApiResponse.success(ReviewStatusEnum.values());
 	}

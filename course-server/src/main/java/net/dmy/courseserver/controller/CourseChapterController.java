@@ -3,6 +3,7 @@ package net.dmy.courseserver.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.response.ApiResponse;
 import net.dmy.courseserver.model.dto.CourseChapterDTO;
 import net.dmy.courseserver.service.CourseChapterService;
@@ -30,6 +31,7 @@ public class CourseChapterController {
 	 */
 	@PostMapping
 	@Operation(summary = "创建章节", description = "为课程创建一个新章节")
+	@RequiresPermissions("course:chapter:add")
 	public ApiResponse<Long> createChapter(@RequestBody CourseChapterDTO chapterDTO) {
 		Long chapterId = courseChapterService.createChapter(chapterDTO);
 		return ApiResponse.success("创建章节成功", chapterId);
@@ -40,6 +42,7 @@ public class CourseChapterController {
 	 */
 	@PutMapping("/{id}")
 	@Operation(summary = "更新章节", description = "更新章节信息")
+	@RequiresPermissions("course:chapter:update")
 	public ApiResponse<Boolean> updateChapter(@PathVariable("id") Long id, @RequestBody CourseChapterDTO chapterDTO) {
 		chapterDTO.setId(id);
 		boolean result = courseChapterService.updateChapter(chapterDTO);
@@ -57,6 +60,7 @@ public class CourseChapterController {
 	 */
 	@GetMapping("/{id}")
 	@Operation(summary = "获取章节详情", description = "根据章节ID获取章节详细信息及其小节列表")
+	@RequiresPermissions("course:chapter:query")
 	public ApiResponse<CourseChapterDTO> getChapterDetail(@PathVariable("id") Long id) {
 		CourseChapterDTO chapter = courseChapterService.getChapterById(id);
 
@@ -73,6 +77,7 @@ public class CourseChapterController {
 	 */
 	@DeleteMapping("/{id}")
 	@Operation(summary = "删除章节", description = "删除章节及其关联的小节")
+	@RequiresPermissions("course:chapter:delete")
 	public ApiResponse<Boolean> removeChapter(@PathVariable("id") Long id) {
 		boolean result = courseChapterService.removeChapterById(id);
 
@@ -89,6 +94,7 @@ public class CourseChapterController {
 	 */
 	@GetMapping("/list/{courseId}")
 	@Operation(summary = "获取课程的章节列表", description = "根据课程ID获取章节列表")
+	@RequiresPermissions("course:chapter:list")
 	public ApiResponse<List<CourseChapterDTO>> getChapterList(@PathVariable("courseId") Long courseId) {
 		List<CourseChapterDTO> chapters = courseChapterService.getChaptersByCourseId(courseId);
 		return ApiResponse.success(chapters);
@@ -99,6 +105,7 @@ public class CourseChapterController {
 	 */
 	@PutMapping("/{id}/sort")
 	@Operation(summary = "排序章节", description = "设置章节的排序值")
+	@RequiresPermissions("course:chapter:update")
 	public ApiResponse<Boolean> sortChapter(@PathVariable("id") Long id, @RequestParam("sort") Integer sort) {
 		boolean result = courseChapterService.sortChapter(id, sort);
 

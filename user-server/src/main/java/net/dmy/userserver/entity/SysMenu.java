@@ -2,9 +2,12 @@ package net.dmy.userserver.entity;
 
 import com.alibaba.fastjson2.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+
+import java.util.List;
 
 /**
  * 系统菜单权限实体
@@ -95,5 +98,11 @@ public class SysMenu {
 	 */
 	@Schema(description = "更新者")
 	private long updateBy;
-
+	
+	/**
+	 * 子菜单列表
+	 */
+	@TableField(exist = false)
+	@Schema(description = "子菜单列表")
+	private List<SysMenu> children;
 }

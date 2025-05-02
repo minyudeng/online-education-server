@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.response.ApiResponse;
 import net.dmy.common.response.Result;
 import net.dmy.courseserver.model.dto.CourseDTO;
@@ -45,6 +46,7 @@ public class CourseController {
 	 */
 	@PostMapping
 	@Operation(summary = "创建课程", description = "创建一个新课程，初始状态为草稿")
+	@RequiresPermissions("system:course:add")
 	public Result<Long> createCourse(@RequestBody CourseDTO courseDTO, HttpServletRequest request) {
 		Long courseId = courseService.createCourse(courseDTO, request);
 		return Result.success(courseId);
@@ -54,6 +56,7 @@ public class CourseController {
 	 * 更新课程
 	 */
 	@PutMapping()
+	@RequiresPermissions("system:course:update")
 	@Operation(summary = "更新课程", description = "更新课程信息，草稿状态可以修改所有字段，已发布状态只能修改部分字段")
 	public Result<Boolean> updateCourse(@RequestBody CourseDTO courseDTO) {
 		boolean result = courseService.updateCourse(courseDTO);
@@ -70,6 +73,7 @@ public class CourseController {
 	 * 获取课程详情
 	 */
 	@GetMapping("/{id}")
+	@RequiresPermissions("system:course:query")
 	@Operation(summary = "获取课程详情", description = "根据课程ID获取课程详细信息")
 	public Result<CourseDetailVO> getCourseDetail(@PathVariable("id") Long id,
 			@Parameter(description = "当前用户ID") @RequestParam(required = false) Long userId) {
@@ -89,6 +93,7 @@ public class CourseController {
 	 */
 	@GetMapping("/list")
 	@Operation(summary = "分页查询课程列表", description = "分页查询课程列表，支持多条件筛选")
+	@RequiresPermissions("system:course:list")
 	public Result<IPage<CoursePageVO>> pageCourses(
 			@Parameter(description = "页码") @RequestParam(defaultValue = "1") long current,
 			@Parameter(description = "每页大小") @RequestParam(defaultValue = "10") long size,
@@ -108,6 +113,7 @@ public class CourseController {
 	 */
 	@PutMapping("/{id}/publish")
 	@Operation(summary = "发布课程", description = "将课程从草稿状态变为已发布状态")
+	@RequiresPermissions("system:course:update")
 	public Result<Boolean> publishCourse(@PathVariable("id") Long id) {
 		boolean result = courseService.publishCourse(id);
 
@@ -123,6 +129,7 @@ public class CourseController {
 	 * 下架课程
 	 */
 	@PutMapping("/{id}/offline")
+	@RequiresPermissions("system:course:update")
 	@Operation(summary = "下架课程", description = "将课程从已发布状态变为已下架状态")
 	public Result<Boolean> offlineCourse(@PathVariable("id") Long id) {
 		boolean result = courseService.offlineCourse(id);
@@ -140,6 +147,7 @@ public class CourseController {
 	 */
 	@DeleteMapping("/{id}")
 	@Operation(summary = "删除课程", description = "删除课程及其关联的章节、小节、附件")
+	@RequiresPermissions("system:course:delete")
 	public Result<Boolean> removeCourse(@PathVariable("id") Long id) {
 		boolean result = courseService.removeCourseById(id);
 
@@ -156,6 +164,7 @@ public class CourseController {
 	 */
 	@GetMapping("/status-list")
 	@Operation(summary = "获取课程状态列表", description = "获取所有课程状态")
+	@RequiresPermissions("system:course:list")
 	public ApiResponse<CourseStatusEnum[]> getCourseStatusList() {
 		return ApiResponse.success(CourseStatusEnum.values());
 	}
@@ -165,6 +174,7 @@ public class CourseController {
 	 * 获取课程数据 -- for 前端展示
 	 */
 	@GetMapping("/courseData/{courseId}")
+	@RequiresPermissions("system:course:query")
 	public Result<CourseDataVo> getCourseData(@PathVariable Long courseId){
 		return Result.success(courseService.getCourseVoById(courseId));
 	}

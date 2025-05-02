@@ -3,6 +3,7 @@ package net.dmy.courseserver.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.response.ApiResponse;
 import net.dmy.common.response.Result;
 import net.dmy.courseserver.model.dto.CourseSectionDTO;
@@ -31,6 +32,7 @@ public class CourseSectionController {
 	 */
 	@PostMapping
 	@Operation(summary = "创建小节", description = "为章节创建一个新小节")
+	@RequiresPermissions("course:section:add")
 	public Result<Long> createSection(@RequestBody CourseSectionDTO sectionDTO) {
 		courseSectionService.createSection(sectionDTO);
 		return Result.success();
@@ -41,6 +43,7 @@ public class CourseSectionController {
 	 */
 	@PutMapping("/{id}")
 	@Operation(summary = "更新小节", description = "更新小节信息")
+	@RequiresPermissions("course:section:update")
 	public ApiResponse<Boolean> updateSection(@PathVariable("id") Long id, @RequestBody CourseSectionDTO sectionDTO) {
 		sectionDTO.setId(id);
 		boolean result = courseSectionService.updateSection(sectionDTO);
@@ -58,6 +61,7 @@ public class CourseSectionController {
 	 */
 	@PutMapping("/url")
 	@Operation(summary = "更新小节视频url", description = "更新小节视频url")
+	@RequiresPermissions("course:section:update")
 	public Result<Boolean> updateSectionUrl(@RequestBody CourseSectionDTO sectionDTO) {
 		courseSectionService.updateSectionUrl(sectionDTO);
 		return Result.success();
@@ -68,6 +72,7 @@ public class CourseSectionController {
 	 */
 	@GetMapping("/{id}")
 	@Operation(summary = "获取小节详情", description = "根据小节ID获取小节详细信息及其附件")
+	@RequiresPermissions("course:section:query")
 	public ApiResponse<CourseSectionDTO> getSectionDetail(@PathVariable("id") Long id) {
 		CourseSectionDTO section = courseSectionService.getSectionById(id);
 
@@ -84,6 +89,7 @@ public class CourseSectionController {
 	 */
 	@DeleteMapping("/{id}")
 	@Operation(summary = "删除小节", description = "删除小节及其关联的附件")
+	@RequiresPermissions("course:section:delete")
 	public ApiResponse<Boolean> removeSection(@PathVariable("id") Long id) {
 		boolean result = courseSectionService.removeSectionById(id);
 
@@ -100,6 +106,7 @@ public class CourseSectionController {
 	 */
 	@GetMapping("/list/{chapterId}")
 	@Operation(summary = "获取章节的小节列表", description = "根据章节ID获取小节列表")
+	@RequiresPermissions("course:section:query")
 	public ApiResponse<List<CourseSectionDTO>> getSectionList(@PathVariable("chapterId") Long chapterId) {
 		List<CourseSectionDTO> sections = courseSectionService.getSectionsByChapterId(chapterId);
 		return ApiResponse.success(sections);
@@ -110,6 +117,7 @@ public class CourseSectionController {
 	 */
 	@PutMapping("/{id}/sort")
 	@Operation(summary = "排序小节", description = "设置小节的排序值")
+	@RequiresPermissions("course:section:query")
 	public ApiResponse<Boolean> sortSection(@PathVariable("id") Long id, @RequestParam("sort") Integer sort) {
 		boolean result = courseSectionService.sortSection(id, sort);
 

@@ -1,6 +1,8 @@
 package net.dmy.courseserver.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import net.dmy.common.annotation.RequiresPermissions;
+import net.dmy.common.response.Result;
 import net.dmy.courseserver.model.entity.Teacher;
 import net.dmy.courseserver.service.TeacherService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
  * @author dmy
  */
 @RestController
-@RequestMapping("/api/teachers")
+@RequestMapping("/course/teacher")
 public class TeacherController {
 
 	@Autowired
@@ -28,11 +30,12 @@ public class TeacherController {
 	 * @return 教师分页列表
 	 */
 	@GetMapping
-	public ResponseEntity<Page<Teacher>> pageTeachers(@RequestParam(defaultValue = "1") Integer page,
-			@RequestParam(defaultValue = "10") Integer size, @RequestParam(required = false) String name,
-			@RequestParam(required = false) Integer title) {
+	@RequiresPermissions("course:teacher:list")
+	public Result<Page<Teacher>> pageTeachers(@RequestParam(defaultValue = "1") Integer page,
+											  @RequestParam(defaultValue = "10") Integer size, @RequestParam(required = false) String name,
+											  @RequestParam(required = false) Integer title) {
 		Page<Teacher> pageParam = new Page<>(page, size);
-		return ResponseEntity.ok(teacherService.pageTeachers(pageParam, name, title));
+		return Result.success(teacherService.pageTeachers(pageParam, name, title));
 	}
 
 	/**
@@ -41,9 +44,10 @@ public class TeacherController {
 	 * @return 教师详情
 	 */
 	@GetMapping("/{id}")
-	public ResponseEntity<Teacher> getTeacherById(@PathVariable Long id) {
+	@RequiresPermissions("course:teacher:query")
+	public Result<Teacher> getTeacherById(@PathVariable Long id) {
 		Teacher teacher = teacherService.getTeacherById(id);
-		return ResponseEntity.ok(teacher);
+		return Result.success(teacher);
 	}
 
 	/**
@@ -52,9 +56,10 @@ public class TeacherController {
 	 * @return 创建的教师ID
 	 */
 	@PostMapping
-	public ResponseEntity<Long> createTeacher(@RequestBody Teacher teacher) {
+	@RequiresPermissions("course:teacher:add")
+	public Result<Long> createTeacher(@RequestBody Teacher teacher) {
 		Long id = teacherService.createTeacher(teacher);
-		return ResponseEntity.ok(id);
+		return Result.success(id);
 	}
 
 	/**
@@ -64,10 +69,11 @@ public class TeacherController {
 	 * @return 是否成功
 	 */
 	@PutMapping("/{id}")
-	public ResponseEntity<Boolean> updateTeacher(@PathVariable Long id, @RequestBody Teacher teacher) {
+	@RequiresPermissions("course:teacher:update")
+	public Result<Boolean> updateTeacher(@PathVariable Long id, @RequestBody Teacher teacher) {
 		teacher.setId(id);
 		boolean success = teacherService.updateTeacher(teacher);
-		return ResponseEntity.ok(success);
+		return Result.success(success);
 	}
 
 	/**
@@ -76,9 +82,10 @@ public class TeacherController {
 	 * @return 是否成功
 	 */
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Boolean> deleteTeacher(@PathVariable Long id) {
+	@RequiresPermissions("course:teacher:delete")
+	public Result<Boolean> deleteTeacher(@PathVariable Long id) {
 		boolean success = teacherService.deleteTeacher(id);
-		return ResponseEntity.ok(success);
+		return Result.success(success);
 	}
 
 }
