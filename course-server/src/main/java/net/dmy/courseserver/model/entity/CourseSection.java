@@ -50,6 +50,11 @@ public class CourseSection {
 	private String url;
 
 	/**
+	 * 文字稿
+	 */
+	private String transcript;
+
+	/**
 	 * 视频时长(秒)
 	 */
 	private Integer duration;
