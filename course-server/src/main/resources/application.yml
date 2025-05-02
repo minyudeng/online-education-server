@@ -17,3 +17,9 @@ spring:
       - optional:nacos:jwt.yml
 seata:
   enabled: false
+# 自定义白名单配置
+security:
+  whitelist:
+    urls:
+      - /course/*/public/**  # 公开的课程接口
+      - /teacher/public/**   # 公开的教师接口

@@ -16,3 +16,17 @@ spring:
       - optional:nacos:email.yml
       - optional:nacos:seata.yml
       - optional:nacos:jwt.yml
+  main:
+    allow-bean-definition-overriding: true
+
+# 自定义白名单配置
+security:
+  whitelist:
+    urls:
+      - /auth/login
+      - /auth/register
+      - /auth/captcha
+      - /auth/logout
+      - /auth/user/current
+  common:
+    enabled: false

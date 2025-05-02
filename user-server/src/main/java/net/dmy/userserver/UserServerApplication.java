@@ -1,5 +1,6 @@
 package net.dmy.userserver;
 
+import net.dmy.common.annotation.EnableCommonSecurity;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
@@ -15,6 +16,7 @@ import org.springframework.context.annotation.ComponentScan;
 @EnableFeignClients
 @EnableDiscoveryClient
 @SpringBootApplication
+@EnableCommonSecurity
 @ComponentScan({ "net.dmy.userserver", "net.dmy.common" })
 public class UserServerApplication {
 

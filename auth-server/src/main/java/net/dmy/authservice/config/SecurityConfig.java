@@ -6,6 +6,7 @@ import net.dmy.authservice.security.JwtAuthenticationFilter;
 import net.dmy.authservice.security.JwtUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -44,7 +45,8 @@ public class SecurityConfig {
 	 * @throws Exception 配置过程中可能的异常
 	 */
 	@Bean
-	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+	@Primary  // 标记为主要Bean，优先使用
+	public SecurityFilterChain authServerFilterChain(HttpSecurity http) throws Exception {  // 重命名方法
 		http
 			// 禁用CSRF保护
 			.csrf(AbstractHttpConfigurer::disable)
@@ -90,6 +92,7 @@ public class SecurityConfig {
 	 * @throws Exception 配置异常
 	 */
 	@Bean
+	@Primary
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
 		return authConfig.getAuthenticationManager();
 	}
