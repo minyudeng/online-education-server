@@ -26,6 +26,7 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(UnauthorizedException.class)
 	@ResponseStatus(HttpStatus.UNAUTHORIZED)
 	public Result<?> handleUnauthorizedException(UnauthorizedException e) {
+
 		log.error("未授权异常: {}", e.getMessage());
 		return Result.fail(401, e.getMessage());
 	}

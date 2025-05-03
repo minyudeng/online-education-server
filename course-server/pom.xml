@@ -7,7 +7,6 @@
 		<artifactId>online-education</artifactId>
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
-	<groupId>net.dmy</groupId>
 	<artifactId>course-server</artifactId>
 	<description>course-server</description>
 	<properties>
@@ -22,6 +21,11 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<!-- spring-security -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 		<!--服务发现-->
 		<dependency>

@@ -35,4 +35,5 @@ public class CourseDataVo {
 	private String coverImage;
 
 	private List<CourseDataChapter> chapters;
+
 }

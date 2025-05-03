@@ -14,7 +14,11 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CourseDataChapter {
-    private Long id;
-    private String title;
-    private List<CourseDataSection> sections;
+
+	private Long id;
+
+	private String title;
+
+	private List<CourseDataSection> sections;
+
 }

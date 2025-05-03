@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @FeignClient(name = "file-server")
 public interface FileFeignClient {
+
 	@DeleteMapping("/file/{id}")
 	Result<Boolean> deleteAttachment(@Parameter(description = "附件ID") @PathVariable Long id);
 

@@ -13,5 +13,6 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CourseSectionMapper extends BaseMapper<CourseSection> {
 
-    void updateSectionUrl(Long id, String url);
+	void updateSectionUrl(Long id, String url);
+
 }

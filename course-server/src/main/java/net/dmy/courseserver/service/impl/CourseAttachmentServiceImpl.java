@@ -24,51 +24,52 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 public class CourseAttachmentServiceImpl extends ServiceImpl<CourseAttachmentMapper, CourseAttachment>
-implements CourseAttachmentService {
+		implements CourseAttachmentService {
 
-    private final FileFeignClient fileFeignClient;
+	private final FileFeignClient fileFeignClient;
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public CourseAttachment createAttachment(CourseAttachmentDTO attachmentDTO) {
-        log.info("创建课程附件: {}", attachmentDTO);
-        
-        CourseAttachment attachment = new CourseAttachment();
-        BeanUtils.copyProperties(attachmentDTO, attachment);
-        
-        // 设置创建时间
-        attachment.setCreateTime(LocalDateTime.now());
-        attachment.setIsDeleted(0);
-        
-        // 保存到数据库
-        boolean saved = this.save(attachment);
-        if (!saved) {
-            log.error("课程附件保存失败: {}", attachmentDTO);
-            throw new RuntimeException("课程附件保存失败");
-        }
-        
-        return attachment;
-    }
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public CourseAttachment createAttachment(CourseAttachmentDTO attachmentDTO) {
+		log.info("创建课程附件: {}", attachmentDTO);
 
-    @Override
-    public List<CourseAttachment> getAttachmentsBySectionId(Long sectionId) {
-        log.info("获取小节附件列表, sectionId: {}", sectionId);
-        
-        LambdaQueryWrapper<CourseAttachment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(CourseAttachment::getSectionId, sectionId);
-        
-        return this.list(wrapper);
-    }
+		CourseAttachment attachment = new CourseAttachment();
+		BeanUtils.copyProperties(attachmentDTO, attachment);
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Boolean deleteAttachment(Long attachmentId) {
-        CourseAttachment attachment = this.getById(attachmentId);
-        // 删除附件的文件
-        fileFeignClient.deleteAttachment(attachment.getFileId());
+		// 设置创建时间
+		attachment.setCreateTime(LocalDateTime.now());
+		attachment.setIsDeleted(0);
 
-        // 删除附件
-        this.removeById(attachmentId);
-        return true;
-    }
+		// 保存到数据库
+		boolean saved = this.save(attachment);
+		if (!saved) {
+			log.error("课程附件保存失败: {}", attachmentDTO);
+			throw new RuntimeException("课程附件保存失败");
+		}
+
+		return attachment;
+	}
+
+	@Override
+	public List<CourseAttachment> getAttachmentsBySectionId(Long sectionId) {
+		log.info("获取小节附件列表, sectionId: {}", sectionId);
+
+		LambdaQueryWrapper<CourseAttachment> wrapper = new LambdaQueryWrapper<>();
+		wrapper.eq(CourseAttachment::getSectionId, sectionId);
+
+		return this.list(wrapper);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public Boolean deleteAttachment(Long attachmentId) {
+		CourseAttachment attachment = this.getById(attachmentId);
+		// 删除附件的文件
+		fileFeignClient.deleteAttachment(attachment.getFileId());
+
+		// 删除附件
+		this.removeById(attachmentId);
+		return true;
+	}
+
 }

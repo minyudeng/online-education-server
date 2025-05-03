@@ -33,8 +33,9 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 
 	@Autowired
 	private CourseAttachmentMapper courseAttachmentMapper;
+
 	@Autowired
-    private CourseSectionMapper courseSectionMapper;
+	private CourseSectionMapper courseSectionMapper;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -220,4 +221,5 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 
 		return updateById(section);
 	}
+
 }

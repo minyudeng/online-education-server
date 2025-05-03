@@ -12,19 +12,20 @@ import java.util.List;
  */
 public interface CourseAttachmentService extends IService<CourseAttachment> {
 
-    /**
-     * 创建课程附件
-     * @param attachmentDTO 附件DTO
-     * @return 创建后的附件对象
-     */
-    CourseAttachment createAttachment(CourseAttachmentDTO attachmentDTO);
+	/**
+	 * 创建课程附件
+	 * @param attachmentDTO 附件DTO
+	 * @return 创建后的附件对象
+	 */
+	CourseAttachment createAttachment(CourseAttachmentDTO attachmentDTO);
 
-    /**
-     * 根据小节ID获取附件列表
-     * @param sectionId 小节ID
-     * @return 附件列表
-     */
-    List<CourseAttachment> getAttachmentsBySectionId(Long sectionId);
+	/**
+	 * 根据小节ID获取附件列表
+	 * @param sectionId 小节ID
+	 * @return 附件列表
+	 */
+	List<CourseAttachment> getAttachmentsBySectionId(Long sectionId);
 
-    Boolean deleteAttachment(Long attachmentId);
+	Boolean deleteAttachment(Long attachmentId);
+
 }

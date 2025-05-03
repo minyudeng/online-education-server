@@ -32,8 +32,8 @@ public class TeacherController {
 	@GetMapping
 	@RequiresPermissions("course:teacher:list")
 	public Result<Page<Teacher>> pageTeachers(@RequestParam(defaultValue = "1") Integer page,
-											  @RequestParam(defaultValue = "10") Integer size, @RequestParam(required = false) String name,
-											  @RequestParam(required = false) Integer title) {
+			@RequestParam(defaultValue = "10") Integer size, @RequestParam(required = false) String name,
+			@RequestParam(required = false) Integer title) {
 		Page<Teacher> pageParam = new Page<>(page, size);
 		return Result.success(teacherService.pageTeachers(pageParam, name, title));
 	}

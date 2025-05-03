@@ -169,13 +169,13 @@ public class CourseController {
 		return ApiResponse.success(CourseStatusEnum.values());
 	}
 
-
 	/**
 	 * 获取课程数据 -- for 前端展示
 	 */
 	@GetMapping("/courseData/{courseId}")
 	@RequiresPermissions("system:course:query")
-	public Result<CourseDataVo> getCourseData(@PathVariable Long courseId){
+	public Result<CourseDataVo> getCourseData(@PathVariable Long courseId) {
 		return Result.success(courseService.getCourseVoById(courseId));
 	}
+
 }

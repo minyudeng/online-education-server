@@ -64,7 +64,6 @@ public class SysUserController {
 	 */
 	@ApiOperation(value = "根据用户名查询用户", notes = "通过用户名获取用户的详细信息")
 	@GetMapping("/internal/userName")
-
 	public ApiResponse<UserDTO> internalGetUserByUserName(
 			@ApiParam(name = "userName", value = "用户名", required = true) @RequestParam String username) {
 		return ApiResponse.success(sysUserService.getUserByUserName(username));

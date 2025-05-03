@@ -42,3 +42,7 @@ logging:
 
 seata:
   enabled: false
+
+security:
+  common:
+    enabled: false

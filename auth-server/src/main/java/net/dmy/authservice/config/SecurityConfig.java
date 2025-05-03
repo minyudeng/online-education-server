@@ -45,8 +45,8 @@ public class SecurityConfig {
 	 * @throws Exception 配置过程中可能的异常
 	 */
 	@Bean
-	@Primary  // 标记为主要Bean，优先使用
-	public SecurityFilterChain authServerFilterChain(HttpSecurity http) throws Exception {  // 重命名方法
+	@Primary // 标记为主要Bean，优先使用
+	public SecurityFilterChain authServerFilterChain(HttpSecurity http) throws Exception { // 重命名方法
 		http
 			// 禁用CSRF保护
 			.csrf(AbstractHttpConfigurer::disable)

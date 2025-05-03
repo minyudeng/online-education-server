@@ -12,9 +12,15 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CourseDataSection {
-    private Long id;
-    private String title;
-    private int duration;
-    private boolean isFree;
-    private int resourceType;
+
+	private Long id;
+
+	private String title;
+
+	private int duration;
+
+	private boolean isFree;
+
+	private int resourceType;
+
 }

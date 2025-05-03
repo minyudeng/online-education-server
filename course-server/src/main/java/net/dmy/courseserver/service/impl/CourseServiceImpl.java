@@ -247,17 +247,17 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 			return false;
 		}
 
-		//删除章节
+		// 删除章节
 		LambdaQueryWrapper<CourseChapter> chapterQuery = new LambdaQueryWrapper<>();
 		chapterQuery.eq(CourseChapter::getCourseId, courseId);
 		courseChapterMapper.delete(chapterQuery);
 
-		//删除小节
+		// 删除小节
 		LambdaQueryWrapper<CourseSection> sectionQuery = new LambdaQueryWrapper<>();
 		sectionQuery.eq(CourseSection::getCourseId, courseId);
 		courseSectionMapper.delete(sectionQuery);
 
-		//删除附件
+		// 删除附件
 		LambdaQueryWrapper<CourseAttachment> attachmentQuery = new LambdaQueryWrapper<>();
 		attachmentQuery.eq(CourseAttachment::getCourseId, courseId);
 		courseAttachmentMapper.delete(attachmentQuery);
@@ -327,7 +327,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 				CourseDataChapter courseDataChapter = new CourseDataChapter();
 				courseDataChapter.setId(chapter.getId());
 				courseDataChapter.setTitle(chapter.getTitle());
-				
+
 				// 获取章节下的小节列表
 				List<CourseSectionDTO> sectionDTOs = courseSectionService.getSectionsByChapterId(chapter.getId());
 				if (sectionDTOs != null && !sectionDTOs.isEmpty()) {
@@ -341,15 +341,17 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 						return dataSection;
 					}).collect(Collectors.toList());
 					courseDataChapter.setSections(sectionList);
-				} else {
+				}
+				else {
 					courseDataChapter.setSections(new ArrayList<>());
 				}
-				
+
 				return courseDataChapter;
 			}).collect(Collectors.toList());
-			
+
 			courseDataVo.setChapters(courseDataChapters);
-		} else {
+		}
+		else {
 			courseDataVo.setChapters(new ArrayList<>());
 		}
 

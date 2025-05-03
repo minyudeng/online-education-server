@@ -98,11 +98,12 @@ public class SysMenu {
 	 */
 	@Schema(description = "更新者")
 	private long updateBy;
-	
+
 	/**
 	 * 子菜单列表
 	 */
 	@TableField(exist = false)
 	@Schema(description = "子菜单列表")
 	private List<SysMenu> children;
+
 }
