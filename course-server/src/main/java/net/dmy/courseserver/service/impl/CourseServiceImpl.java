@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
@@ -233,9 +235,14 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 	}
 
 	@Override
-	public IPage<CoursePageVO> pageCourses(Page<CoursePageVO> page, Long categoryId, String keyword, Long teacherId,
+	public PageInfo<CoursePageVO> pageCourses(int current, int size, Long categoryId, String keyword, Long teacherId,
 			Integer status) {
-		return baseMapper.selectCoursePageList(page, categoryId, keyword, teacherId, status);
+		// 使用 PageHelper 设置分页参数
+		PageHelper.startPage(current, size);
+		// 调用 mapper 查询数据
+		List<CoursePageVO> list = baseMapper.selectCoursePageList(categoryId, keyword, teacherId, status);
+		// 返回分页信息
+		return new PageInfo<>(list);
 	}
 
 	@Override

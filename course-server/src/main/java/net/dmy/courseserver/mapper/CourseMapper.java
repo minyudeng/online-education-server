@@ -8,6 +8,8 @@ import net.dmy.courseserver.model.vo.CoursePageVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 课程Mapper接口
  *
@@ -18,13 +20,13 @@ public interface CourseMapper extends BaseMapper<Course> {
 
 	/**
 	 * 分页查询课程列表
-	 * @param page 分页参数
 	 * @param categoryId 分类ID
 	 * @param keyword 关键字
 	 * @param teacherId 教师ID
-	 * @return 课程分页列表
+	 * @param status 课程状态
+	 * @return 课程列表
 	 */
-	IPage<CoursePageVO> selectCoursePageList(Page<CoursePageVO> page, @Param("categoryId") Long categoryId,
+	List<CoursePageVO> selectCoursePageList(@Param("categoryId") Long categoryId,
 			@Param("keyword") String keyword, @Param("teacherId") Long teacherId, @Param("status") Integer status);
 
 }

@@ -3,6 +3,7 @@ package net.dmy.courseserver.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import net.dmy.courseserver.model.dto.CourseDTO;
 import net.dmy.courseserver.model.entity.Course;
@@ -55,14 +56,15 @@ public interface CourseService extends IService<Course> {
 
 	/**
 	 * 分页查询课程列表
-	 * @param page 分页参数
+	 * @param current 当前页码
+	 * @param size 每页大小
 	 * @param categoryId 分类ID
 	 * @param keyword 关键字
 	 * @param teacherId 教师ID
 	 * @param status 状态
 	 * @return 课程分页列表
 	 */
-	IPage<CoursePageVO> pageCourses(Page<CoursePageVO> page, Long categoryId, String keyword, Long teacherId,
+	PageInfo<CoursePageVO> pageCourses(int current, int size, Long categoryId, String keyword, Long teacherId,
 			Integer status);
 
 	/**

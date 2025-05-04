@@ -2,6 +2,7 @@ package net.dmy.courseserver.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -94,16 +95,15 @@ public class CourseController {
 	@GetMapping("/list")
 	@Operation(summary = "分页查询课程列表", description = "分页查询课程列表，支持多条件筛选")
 	@RequiresPermissions("system:course:list")
-	public Result<IPage<CoursePageVO>> pageCourses(
-			@Parameter(description = "页码") @RequestParam(defaultValue = "1") long current,
-			@Parameter(description = "每页大小") @RequestParam(defaultValue = "10") long size,
+	public Result<PageInfo<CoursePageVO>> pageCourses(
+			@Parameter(description = "页码") @RequestParam(defaultValue = "1") int current,
+			@Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int size,
 			@Parameter(description = "分类ID") @RequestParam(required = false) Long categoryId,
 			@Parameter(description = "关键字") @RequestParam(required = false) String keyword,
 			@Parameter(description = "教师ID") @RequestParam(required = false) Long teacherId,
 			@Parameter(description = "课程状态") @RequestParam(required = false) Integer status) {
 
-		Page<CoursePageVO> page = new Page<>(current, size);
-		IPage<CoursePageVO> result = courseService.pageCourses(page, categoryId, keyword, teacherId, status);
+		PageInfo<CoursePageVO> result = courseService.pageCourses(current, size, categoryId, keyword, teacherId, status);
 
 		return Result.success(result);
 	}
