@@ -16,6 +16,7 @@ import java.util.List;
  * @date 2025-03-29
  */
 @Data
+@Schema(description = "系统菜单实体")
 public class SysMenu {
 
 	/**

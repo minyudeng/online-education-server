@@ -16,14 +16,19 @@ public enum CourseStatusEnum {
 	DRAFT(0, "草稿"),
 
 	/**
+	 * 待审核
+	 */
+	PENDING_REVIEW(1, "待审核"),
+
+	/**
 	 * 已发布
 	 */
-	PUBLISHED(1, "已发布"),
+	PUBLISHED(2, "已发布"),
 
 	/**
 	 * 已下架
 	 */
-	OFFLINE(2, "已下架");
+	OFFLINE(3, "已下架");
 
 	private final Integer code;
 
