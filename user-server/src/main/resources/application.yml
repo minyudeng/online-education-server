@@ -26,3 +26,9 @@ logging:
 
 seata:
   enabled: false
+
+# 添加内部接口到安全白名单
+security:
+  whitelist:
+    urls:
+      - /user/internal/**
