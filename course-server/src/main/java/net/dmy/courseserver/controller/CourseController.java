@@ -58,7 +58,7 @@ public class CourseController {
 	 */
 	@PutMapping()
 	@RequiresPermissions("system:course:update")
-	@Operation(summary = "更新课程", description = "更新课程信息，草稿状态可以修改所有字段，已发布状态只能修改部分字段")
+	@Operation(summary = "更新课程", description = "更新课程信息")
 	public Result<Boolean> updateCourse(@RequestBody CourseDTO courseDTO) {
 		boolean result = courseService.updateCourse(courseDTO);
 
@@ -106,40 +106,6 @@ public class CourseController {
 		PageInfo<CoursePageVO> result = courseService.pageCourses(current, size, categoryId, keyword, teacherId, status);
 
 		return Result.success(result);
-	}
-
-	/**
-	 * 发布课程
-	 */
-	@PutMapping("/{id}/publish")
-	@Operation(summary = "发布课程", description = "将课程从草稿状态变为已发布状态")
-	@RequiresPermissions("system:course:update")
-	public Result<Boolean> publishCourse(@PathVariable("id") Long id) {
-		boolean result = courseService.publishCourse(id);
-
-		if (result) {
-			return Result.success();
-		}
-		else {
-			return Result.fail("发布课程失败，请确保课程包含至少一个章节和小节");
-		}
-	}
-
-	/**
-	 * 下架课程
-	 */
-	@PutMapping("/{id}/offline")
-	@RequiresPermissions("system:course:update")
-	@Operation(summary = "下架课程", description = "将课程从已发布状态变为已下架状态")
-	public Result<Boolean> offlineCourse(@PathVariable("id") Long id) {
-		boolean result = courseService.offlineCourse(id);
-
-		if (result) {
-			return Result.success();
-		}
-		else {
-			return Result.fail("下架课程失败");
-		}
 	}
 
 	/**

@@ -12,6 +12,7 @@
             c.price,
             c.status,
             c.teacher_id as teacherId,
+            t.name as teacherName,
             c.category_id as categoryId,
             c.learning_count as learningCount,
             c.duration,
@@ -22,6 +23,7 @@
             c.update_time as updateTime
         FROM
             course c
+        LEFT JOIN teacher t ON c.teacher_id = t.id
         LEFT JOIN (
             SELECT
                 course_id,

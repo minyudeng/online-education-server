@@ -114,19 +114,6 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 			throw new BusinessException("课程不存在");
 		}
 
-		// 只有草稿状态的课程才能修改所有信息
-		if (!CourseStatusEnum.DRAFT.getCode().equals(dbCourse.getStatus())) {
-			// 已发布的课程只能修改有限字段
-			Course course = new Course();
-			course.setTitle(courseDTO.getTitle());
-			course.setDescription(courseDTO.getDescription());
-			course.setCoverUrl(courseDTO.getCoverUrl());
-			course.setPrice(courseDTO.getPrice());
-			course.setUpdateTime(LocalDateTime.now());
-			return updateById(course);
-		}
-
-		// 草稿状态可以修改所有字段
 		Course course = new Course();
 		BeanUtils.copyProperties(courseDTO, course);
 		course.setUpdateTime(LocalDateTime.now());
