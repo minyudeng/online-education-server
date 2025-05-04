@@ -9,6 +9,7 @@ import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
+import net.dmy.common.pojo.entity.Todo;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.mapper.*;
 import net.dmy.courseserver.model.dto.CourseChapterDTO;
@@ -30,12 +31,10 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -75,6 +74,9 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 	private TeacherMapper teacherMapper;
 
 	@Autowired
+	private TodoMapper todoMapper;
+
+	@Autowired
 	private JwtUtil jwtUtil;
 
 	@Override
@@ -107,7 +109,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public boolean updateCourse(CourseDTO courseDTO) {
+	public boolean updateCourse(CourseDTO courseDTO, HttpServletRequest request) {
 		Course dbCourse = getById(courseDTO.getId());
 		if (dbCourse == null) {
 			log.error("课程不存在, id: {}", courseDTO.getId());
@@ -117,55 +119,44 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		Course course = new Course();
 		BeanUtils.copyProperties(courseDTO, course);
 		course.setUpdateTime(LocalDateTime.now());
-
-		return updateById(course);
-	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public boolean publishCourse(Long courseId) {
-		Course dbCourse = getById(courseId);
-		if (dbCourse == null) {
-			log.error("课程不存在, id: {}", courseId);
-			return false;
+		// 从草稿变待发布，新增代办
+		if (dbCourse.getStatus().equals(CourseStatusEnum.DRAFT.getCode())
+		&& courseDTO.getStatus().equals(CourseStatusEnum.PENDING_REVIEW.getCode())) {
+			// 获取当前用户
+			// 获取Authorization头
+			String authHeader = request.getHeader("Authorization");
+			// 从Authorization头获取Token
+			String token = jwtUtil.getToken(authHeader);
+			// 从token中获取用户id
+			Long uid = Long.valueOf(jwtUtil.extractUserId(token));
+			// 构建todo
+			Todo todo = Todo
+					.builder()
+					.title("审核新课程：" + dbCourse.getTitle())
+					.priority("中")
+					.createTime(LocalDateTime.now())
+					.status(0)
+					.userId(uid)
+					.relatedId(dbCourse.getId())
+					.relatedType("COURSE")
+					.description("有一个待处理的新课程")
+					.deadline(null)
+					.build();
+			// 新增代办
+			todoMapper.insert(todo);
 		}
 
-		// 检查课程是否有章节和小节
-		int chapterCount = courseChapterMapper
-			.selectCount(new LambdaQueryWrapper<CourseChapter>().eq(CourseChapter::getCourseId, courseId))
-			.intValue();
-
-		int sectionCount = courseSectionMapper
-			.selectCount(new LambdaQueryWrapper<CourseSection>().eq(CourseSection::getCourseId, courseId))
-			.intValue();
-
-		if (chapterCount == 0 || sectionCount == 0) {
-			log.error("课程发布失败，课程必须包含至少一个章节和小节, id: {}", courseId);
-			throw new BusinessException("课程发布失败，课程必须包含至少一个章节和小节");
-		}
-
-		Course course = new Course();
-		course.setId(courseId);
-		course.setStatus(CourseStatusEnum.PUBLISHED.getCode());
-		course.setUpdateTime(LocalDateTime.now());
-
-		return updateById(course);
-	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public boolean offlineCourse(Long courseId) {
-		Course dbCourse = getById(courseId);
-		if (dbCourse == null) {
-			log.error("课程不存在, id: {}", courseId);
-			throw new BusinessException("课程不存在");
-		}
-
-		Course course = new Course();
-		course.setId(courseId);
-		course.setStatus(CourseStatusEnum.OFFLINE.getCode());
-		course.setUpdateTime(LocalDateTime.now());
-
+		// 从待审核到草稿或者已发布，更新代办
+		if (dbCourse.getStatus().equals(CourseStatusEnum.PENDING_REVIEW.getCode())
+		&& (courseDTO.getStatus().equals(CourseStatusEnum.DRAFT.getCode())||courseDTO.getStatus().equals(CourseStatusEnum.PUBLISHED.getCode()))) {
+            Todo todo = todoMapper.selectOne(
+					new LambdaQueryWrapper<Todo>()
+							.eq(Todo::getRelatedType, "COURSE")
+							.eq(Todo::getRelatedId, dbCourse.getId())
+							.eq(Todo::getStatus, 0));
+			todo.setStatus(2);
+			todoMapper.updateById(todo);
+        }
 		return updateById(course);
 	}
 

@@ -5,7 +5,10 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -13,6 +16,9 @@ import java.time.LocalDateTime;
  * 待办事项实体类
  */
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @TableName("todo")
 @Schema(description = "待办事项")
 public class Todo {
@@ -32,7 +38,7 @@ public class Todo {
   private LocalDateTime createTime;
   
   @Schema(description = "状态（待处理、进行中、已完成）", required = true)
-  private String status;
+  private Integer status;
 
   @Schema(description = "用户ID", required = true)
   private Long userId;

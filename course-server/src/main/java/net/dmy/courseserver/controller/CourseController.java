@@ -59,8 +59,8 @@ public class CourseController {
 	@PutMapping()
 	@RequiresPermissions("system:course:update")
 	@Operation(summary = "更新课程", description = "更新课程信息")
-	public Result<Boolean> updateCourse(@RequestBody CourseDTO courseDTO) {
-		boolean result = courseService.updateCourse(courseDTO);
+	public Result<Boolean> updateCourse(@RequestBody CourseDTO courseDTO, HttpServletRequest request) {
+		boolean result = courseService.updateCourse(courseDTO, request);
 
 		if (result) {
 			return Result.success();

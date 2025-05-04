@@ -30,21 +30,7 @@ public interface CourseService extends IService<Course> {
 	 * @param courseDTO 课程DTO
 	 * @return 是否成功
 	 */
-	boolean updateCourse(CourseDTO courseDTO);
-
-	/**
-	 * 发布课程
-	 * @param courseId 课程ID
-	 * @return 是否成功
-	 */
-	boolean publishCourse(Long courseId);
-
-	/**
-	 * 下架课程
-	 * @param courseId 课程ID
-	 * @return 是否成功
-	 */
-	boolean offlineCourse(Long courseId);
+	boolean updateCourse(CourseDTO courseDTO, HttpServletRequest request);
 
 	/**
 	 * 根据ID获取课程详情
