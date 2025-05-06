@@ -3,7 +3,10 @@ package net.dmy.common.utils;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.exception.BusinessException;
+import net.dmy.common.pojo.dto.UserDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
@@ -221,6 +224,36 @@ public class JwtUtil {
 			return authorizationHeader.substring(7);
 		}
 		return null;
+	}
+
+	public UserDTO getCurrentUser(HttpServletRequest request) {
+		try {
+			// 获取Authorization头
+			String authHeader = request.getHeader("Authorization");
+
+			// 从Authorization头获取Token
+			String token = this.getToken(authHeader);
+			if (token == null) {
+				log.error("未提供有效的认证令牌");
+				throw new BusinessException("用户未认证");
+			}
+
+			// 从token中获取用户名
+			String username = this.extractUsername(token);
+			if (username == null) {
+				log.error("从令牌中无法提取用户名");
+				throw new BusinessException("无效的认证令牌");
+			}
+
+			// 从token中获取id
+			Long userId = Long.valueOf(this.extractUserId(token));
+            // 查询用户信息
+			return UserDTO.builder().userName(username).id(userId).build();
+		}
+		catch (Exception e) {
+			log.error("获取当前用户信息失败: {}", e.getMessage(), e);
+			throw new BusinessException("获取当前用户信息失败: " + e.getMessage());
+		}
 	}
 
 }
