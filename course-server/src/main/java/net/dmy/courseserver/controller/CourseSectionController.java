@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.annotation.RequiresPermissions;
-import net.dmy.common.response.ApiResponse;
 import net.dmy.common.response.Result;
 import net.dmy.courseserver.model.dto.CourseSectionDTO;
 import net.dmy.courseserver.service.CourseSectionService;
@@ -44,15 +43,15 @@ public class CourseSectionController {
 	@PutMapping("/{id}")
 	@Operation(summary = "更新小节", description = "更新小节信息")
 	@RequiresPermissions("course:section:update")
-	public ApiResponse<Boolean> updateSection(@PathVariable("id") Long id, @RequestBody CourseSectionDTO sectionDTO) {
+	public Result<Boolean> updateSection(@PathVariable("id") Long id, @RequestBody CourseSectionDTO sectionDTO) {
 		sectionDTO.setId(id);
 		boolean result = courseSectionService.updateSection(sectionDTO);
 
 		if (result) {
-			return ApiResponse.success("更新小节成功", true);
+			return Result.success();
 		}
 		else {
-			return ApiResponse.error("更新小节失败");
+			return Result.fail("更新小节失败");
 		}
 	}
 
@@ -73,14 +72,14 @@ public class CourseSectionController {
 	@GetMapping("/{id}")
 	@Operation(summary = "获取小节详情", description = "根据小节ID获取小节详细信息及其附件")
 	@RequiresPermissions("course:section:query")
-	public ApiResponse<CourseSectionDTO> getSectionDetail(@PathVariable("id") Long id) {
+	public Result<CourseSectionDTO> getSectionDetail(@PathVariable("id") Long id) {
 		CourseSectionDTO section = courseSectionService.getSectionById(id);
 
 		if (section != null) {
-			return ApiResponse.success(section);
+			return Result.success(section);
 		}
 		else {
-			return ApiResponse.error("小节不存在");
+			return Result.fail("小节不存在");
 		}
 	}
 
@@ -90,14 +89,14 @@ public class CourseSectionController {
 	@DeleteMapping("/{id}")
 	@Operation(summary = "删除小节", description = "删除小节及其关联的附件")
 	@RequiresPermissions("course:section:delete")
-	public ApiResponse<Boolean> removeSection(@PathVariable("id") Long id) {
+	public Result<Boolean> removeSection(@PathVariable("id") Long id) {
 		boolean result = courseSectionService.removeSectionById(id);
 
 		if (result) {
-			return ApiResponse.success("删除小节成功", true);
+			return Result.success();
 		}
 		else {
-			return ApiResponse.error("删除小节失败");
+			return Result.fail("删除小节失败");
 		}
 	}
 
@@ -107,9 +106,9 @@ public class CourseSectionController {
 	@GetMapping("/list/{chapterId}")
 	@Operation(summary = "获取章节的小节列表", description = "根据章节ID获取小节列表")
 	@RequiresPermissions("course:section:query")
-	public ApiResponse<List<CourseSectionDTO>> getSectionList(@PathVariable("chapterId") Long chapterId) {
+	public Result<List<CourseSectionDTO>> getSectionList(@PathVariable("chapterId") Long chapterId) {
 		List<CourseSectionDTO> sections = courseSectionService.getSectionsByChapterId(chapterId);
-		return ApiResponse.success(sections);
+		return Result.success(sections);
 	}
 
 	/**
@@ -118,14 +117,14 @@ public class CourseSectionController {
 	@PutMapping("/{id}/sort")
 	@Operation(summary = "排序小节", description = "设置小节的排序值")
 	@RequiresPermissions("course:section:query")
-	public ApiResponse<Boolean> sortSection(@PathVariable("id") Long id, @RequestParam("sort") Integer sort) {
+	public Result<Boolean> sortSection(@PathVariable("id") Long id, @RequestParam("sort") Integer sort) {
 		boolean result = courseSectionService.sortSection(id, sort);
 
 		if (result) {
-			return ApiResponse.success("设置小节排序成功", true);
+			return Result.success();
 		}
 		else {
-			return ApiResponse.error("设置小节排序失败");
+			return Result.fail("设置小节排序失败");
 		}
 	}
 

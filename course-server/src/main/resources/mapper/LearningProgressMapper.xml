@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.dmy.courseserver.mapper.LearningProgressMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="net.dmy.courseserver.model.entity.LearningProgress">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="course_id" property="courseId"/>
+        <result column="section_id" property="sectionId"/>
+        <result column="progress" property="progress"/>
+        <result column="status" property="status"/>
+        <result column="last_position" property="lastPosition"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 查询用户的课程学习进度 -->
+    <select id="getProgress" resultMap="BaseResultMap">
+        SELECT * FROM learning_progress 
+        WHERE user_id = #{userId} 
+        AND course_id = #{courseId} 
+        AND section_id = #{sectionId}
+        LIMIT 1
+    </select>
+
+    <!-- 获取用户在课程中已完成的小节数量 -->
+    <select id="getCompletedSectionCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM learning_progress 
+        WHERE user_id = #{userId} 
+        AND course_id = #{courseId} 
+        AND status = 2
+    </select>
+
+    <!-- 批量获取用户对课程小节的学习进度 -->
+    <select id="getProgressListByCourse" resultMap="BaseResultMap">
+        SELECT * FROM learning_progress 
+        WHERE user_id = #{userId} 
+        AND course_id = #{courseId}
+    </select>
+
+</mapper> 

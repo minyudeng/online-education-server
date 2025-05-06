@@ -16,6 +16,7 @@ import net.dmy.courseserver.model.enums.CourseStatusEnum;
 import net.dmy.courseserver.model.vo.CourseDataVo;
 import net.dmy.courseserver.model.vo.CourseDetailVO;
 import net.dmy.courseserver.model.vo.CoursePageVO;
+import net.dmy.courseserver.model.vo.LearnCourseVO;
 import net.dmy.courseserver.service.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;

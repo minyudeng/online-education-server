@@ -16,6 +16,7 @@ import net.dmy.courseserver.model.dto.CourseChapterDTO;
 import net.dmy.courseserver.model.dto.CourseDTO;
 import net.dmy.courseserver.model.dto.CourseReviewDTO;
 import net.dmy.courseserver.model.dto.CourseSectionDTO;
+import net.dmy.courseserver.model.dto.CourseAttachmentDTO;
 import net.dmy.courseserver.model.entity.*;
 import net.dmy.courseserver.model.enums.CourseStatusEnum;
 import net.dmy.courseserver.model.vo.CourseData.CourseDataChapter;
@@ -93,13 +94,10 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		course.setDuration(0);
 		course.setIsDeleted(0);
 
-		String authHeader = request.getHeader("Authorization");
 
-		// 从Authorization头获取Token
-		String token = jwtUtil.getToken(authHeader);
-		String userId = jwtUtil.extractUserId(token);
+		Long userId = (jwtUtil.getCurrentUser(request).getId());
 		// 设置teacherId
-		course.setTeacherId(teacherMapper.getByUserId(Long.valueOf(userId)).getId());
+		course.setTeacherId(teacherMapper.getByUserId(userId).getId());
 
 		// 保存课程
 		save(course);
@@ -122,13 +120,9 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		// 从草稿变待发布，新增代办
 		if (dbCourse.getStatus().equals(CourseStatusEnum.DRAFT.getCode())
 		&& courseDTO.getStatus().equals(CourseStatusEnum.PENDING_REVIEW.getCode())) {
-			// 获取当前用户
-			// 获取Authorization头
-			String authHeader = request.getHeader("Authorization");
-			// 从Authorization头获取Token
-			String token = jwtUtil.getToken(authHeader);
+
 			// 从token中获取用户id
-			Long uid = Long.valueOf(jwtUtil.extractUserId(token));
+			Long uid = jwtUtil.getCurrentUser(request).getId();
 			// 构建todo
 			Todo todo = Todo
 					.builder()
@@ -179,6 +173,38 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 
 		// 获取课程章节列表
 		List<CourseChapterDTO> chapters = courseChapterService.getChaptersByCourseId(courseId);
+		
+		// 处理章节和小节信息，添加附件数据
+		if (chapters != null && !chapters.isEmpty()) {
+			for (CourseChapterDTO chapter : chapters) {
+				// 获取章节下的所有小节
+				List<CourseSectionDTO> sections = courseSectionService.getSectionsByChapterId(chapter.getId());
+				if (sections != null && !sections.isEmpty()) {
+					for (CourseSectionDTO section : sections) {
+						// 获取小节的附件数据
+						LambdaQueryWrapper<CourseAttachment> attachmentQuery = new LambdaQueryWrapper<>();
+						attachmentQuery.eq(CourseAttachment::getSectionId, section.getId());
+						List<CourseAttachment> attachments = courseAttachmentMapper.selectList(attachmentQuery);
+						
+						// 将 CourseAttachment 转换为 CourseAttachmentDTO
+						if (attachments != null && !attachments.isEmpty()) {
+							List<CourseAttachmentDTO> attachmentDTOs = attachments.stream().map(attachment -> {
+								CourseAttachmentDTO attachmentDTO = new CourseAttachmentDTO();
+								BeanUtils.copyProperties(attachment, attachmentDTO);
+								// 格式化文件大小
+								attachmentDTO.setFileSize(attachment.getFileSize());
+								return attachmentDTO;
+							}).collect(Collectors.toList());
+							
+							// 设置附件数据到小节DTO
+							section.setAttachments(attachmentDTOs);
+						}
+					}
+				}
+				chapter.setSections(sections);
+			}
+		}
+		
 		detailVO.setChapters(chapters);
 
 		// 获取课程评价列表（最新10条）
@@ -208,6 +234,9 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 			.selectOne(new LambdaQueryWrapper<CourseFavorite>().eq(CourseFavorite::getCourseId, courseId)
 				.eq(CourseFavorite::getUserId, userId));
 		detailVO.setIsFavorite(courseFavorite != null);
+		// 教师名
+		Teacher teacher = teacherMapper.selectById(course.getTeacherId());
+		detailVO.setTeacherName(teacher.getName());
 
 		return detailVO;
 	}
