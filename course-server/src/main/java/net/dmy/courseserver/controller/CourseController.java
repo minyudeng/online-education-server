@@ -1,5 +1,6 @@
 package net.dmy.courseserver.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.pagehelper.PageInfo;
@@ -7,11 +8,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.response.ApiResponse;
 import net.dmy.common.response.Result;
+import net.dmy.courseserver.mapper.CourseEnrollmentMapper;
 import net.dmy.courseserver.model.dto.CourseDTO;
+import net.dmy.courseserver.model.entity.CourseEnrollment;
 import net.dmy.courseserver.model.enums.CourseStatusEnum;
 import net.dmy.courseserver.model.vo.CourseDataVo;
 import net.dmy.courseserver.model.vo.CourseDetailVO;
@@ -37,11 +41,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/course")
 @Tag(name = "课程管理接口", description = "提供课程的增删改查等功能")
+@RequiredArgsConstructor
 @Slf4j
 public class CourseController {
 
-	@Autowired
-	private CourseService courseService;
+	private final CourseService courseService;
+
+	private final CourseEnrollmentMapper courseEnrollmentMapper;
+
 
 	/**
 	 * 创建课程
@@ -144,6 +151,22 @@ public class CourseController {
 	@RequiresPermissions("system:course:query")
 	public Result<CourseDataVo> getCourseData(@PathVariable Long courseId) {
 		return Result.success(courseService.getCourseVoById(courseId));
+	}
+
+	/**
+	 * 判断学生是否选课
+	 */
+	@GetMapping("/is_enrollment")
+	public Result<Boolean> isEnrollment(@RequestParam Long courseId, @RequestParam Long userId) {
+		CourseEnrollment enrollment = courseEnrollmentMapper.selectOne(
+				new QueryWrapper<CourseEnrollment>()
+						.eq("course_id", courseId)
+						.eq("user_id", userId)
+		);
+		if (enrollment != null) {
+			return Result.success(true);
+		}
+		return Result.success(false);
 	}
 
 }
