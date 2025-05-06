@@ -102,9 +102,10 @@ public class CourseController {
 			@Parameter(description = "分类ID") @RequestParam(required = false) Long categoryId,
 			@Parameter(description = "关键字") @RequestParam(required = false) String keyword,
 			@Parameter(description = "教师ID") @RequestParam(required = false) Long teacherId,
-			@Parameter(description = "课程状态") @RequestParam(required = false) Integer status) {
+			@Parameter(description = "课程状态") @RequestParam(required = false) Integer status,
+			HttpServletRequest request) {
 
-		PageInfo<CoursePageVO> result = courseService.pageCourses(current, size, categoryId, keyword, teacherId, status);
+		PageInfo<CoursePageVO> result = courseService.pageCourses(current, size, categoryId, keyword, teacherId, status, request);
 
 		return Result.success(result);
 	}

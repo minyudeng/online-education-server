@@ -25,12 +25,6 @@ import java.time.LocalDateTime;
 public class Teacher {
 
 	/**
-	 * 教师ID
-	 */
-	@TableId(type = IdType.AUTO)
-	private Long id;
-
-	/**
 	 * 关联的用户ID
 	 */
 	private Long userId;

@@ -30,11 +30,6 @@ public class CourseAssignment {
 	private Long courseId;
 
 	/**
-	 * 关联的小节ID
-	 */
-	private Long sectionId;
-
-	/**
 	 * 作业标题
 	 */
 	private String title;
@@ -45,9 +40,19 @@ public class CourseAssignment {
 	private String description;
 
 	/**
+	 * 开始时间
+	 */
+	private LocalDateTime startTime;
+
+	/**
 	 * 截止日期
 	 */
 	private LocalDateTime deadline;
+
+	/**
+	 * 0-待开始 1-进行中 2-已截止
+	 */
+	private Integer status;
 
 	/**
 	 * 总分

@@ -58,7 +58,7 @@ public class TeacherServiceImpl extends ServiceImpl<TeacherMapper, Teacher> impl
 		}
 
 		this.save(teacher);
-		return teacher.getId();
+		return teacher.getUserId();
 	}
 
 	@Override

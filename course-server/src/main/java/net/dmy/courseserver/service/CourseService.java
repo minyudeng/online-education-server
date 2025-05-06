@@ -51,7 +51,7 @@ public interface CourseService extends IService<Course> {
 	 * @return 课程分页列表
 	 */
 	PageInfo<CoursePageVO> pageCourses(int current, int size, Long categoryId, String keyword, Long teacherId,
-			Integer status);
+			Integer status, HttpServletRequest request);
 
 	/**
 	 * 删除课程

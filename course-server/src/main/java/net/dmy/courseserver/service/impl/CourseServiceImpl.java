@@ -97,7 +97,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 
 		Long userId = (jwtUtil.getCurrentUser(request).getId());
 		// 设置teacherId
-		course.setTeacherId(teacherMapper.getByUserId(userId).getId());
+		course.setTeacherId(userId);
 
 		// 保存课程
 		save(course);
@@ -243,7 +243,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 
 	@Override
 	public PageInfo<CoursePageVO> pageCourses(int current, int size, Long categoryId, String keyword, Long teacherId,
-			Integer status) {
+			Integer status, HttpServletRequest request) {
 		// 使用 PageHelper 设置分页参数
 		PageHelper.startPage(current, size);
 		// 调用 mapper 查询数据

@@ -71,7 +71,7 @@ public class TeacherController {
 	@PutMapping("/{id}")
 	@RequiresPermissions("course:teacher:update")
 	public Result<Boolean> updateTeacher(@PathVariable Long id, @RequestBody Teacher teacher) {
-		teacher.setId(id);
+		teacher.setUserId(id);
 		boolean success = teacherService.updateTeacher(teacher);
 		return Result.success(success);
 	}
