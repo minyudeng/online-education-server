@@ -57,6 +57,12 @@ public class CoursePageVO {
 	@Schema(description = "评价总数")
 	private Integer reviewCount;
 
+	@Schema(description = "章节数量")
+	private Integer chapterCount;
+
+	@Schema(description = "小节数量")
+	private Integer sectionCount;
+
 	@Schema(description = "创建时间")
 	private LocalDateTime createTime;
 

@@ -19,6 +19,8 @@
             c.level,
             COALESCE(r.avg_rating, 0) as avgRating,
             COALESCE(r.review_count, 0) as reviewCount,
+            COALESCE(ch.chapter_count, 0) as chapterCount,
+            COALESCE(s.section_count, 0) as sectionCount,
             c.create_time as createTime,
             c.update_time as updateTime
         FROM
@@ -36,6 +38,28 @@
             GROUP BY
                 course_id
         ) r ON c.id = r.course_id
+        LEFT JOIN (
+            SELECT
+                course_id,
+                COUNT(1) as chapter_count
+            FROM
+                course_chapter
+            WHERE
+                is_deleted = 0
+            GROUP BY
+                course_id
+        ) ch ON c.id = ch.course_id
+        LEFT JOIN (
+            SELECT
+                course_id,
+                COUNT(1) as section_count
+            FROM
+                course_section
+            WHERE
+                is_deleted = 0
+            GROUP BY
+                course_id
+        ) s ON c.id = s.course_id
         WHERE
             c.is_deleted = 0
             <if test="categoryId != null">
