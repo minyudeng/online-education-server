@@ -235,7 +235,9 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 				.eq(CourseFavorite::getUserId, userId));
 		detailVO.setIsFavorite(courseFavorite != null);
 		// 教师名
-		Teacher teacher = teacherMapper.selectById(course.getTeacherId());
+		Teacher teacher = teacherMapper.selectOne(
+				new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, course.getTeacherId())
+		);
 		detailVO.setTeacherName(teacher.getName());
 
 		return detailVO;
