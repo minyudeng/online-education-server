@@ -30,11 +30,6 @@ public class CourseDiscussion {
 	private Long courseId;
 
 	/**
-	 * 小节ID，NULL表示课程通用讨论
-	 */
-	private Long sectionId;
-
-	/**
 	 * 发起人ID
 	 */
 	private Long userId;
