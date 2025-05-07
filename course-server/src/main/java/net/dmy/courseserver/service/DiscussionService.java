@@ -16,5 +16,12 @@ public interface DiscussionService {
     /**
      * 分页获取讨论
      */
-    PageInfo<DiscussionVO> getDiscussions(Integer pageNum, Integer pageSize,Integer courseId, Integer status, String keyword);
+    PageInfo<DiscussionVO> getDiscussions(Integer pageNum, Integer pageSize,Long courseId, Integer status, String keyword, Long userId);
+
+    /**
+     * 用户查看讨论
+     */
+    Boolean viewDiscussion(Long discussionId, Long userId);
+
+    Boolean likeDiscussion(Long discussionId, Long userId);
 }

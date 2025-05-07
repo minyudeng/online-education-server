@@ -75,4 +75,6 @@ public class DiscussionVO {
 	 */
 	private String avatarUrl;
 
+	private Boolean isLiked;
+
 }

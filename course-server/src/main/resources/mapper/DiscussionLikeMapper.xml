@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.dmy.courseserver.mapper.DiscussionLikeMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="net.dmy.courseserver.model.entity.DiscussionLike">
+        <id column="id" property="id"/>
+        <result column="discussion_id" property="discussionId"/>
+        <result column="user_id" property="userId"/>
+        <result column="like_time" property="likeTime"/>
+        <result column="is_delete" property="isDelete"/>
+    </resultMap>
+
+    <!-- 查询用户对讨论的点赞记录(包括已逻辑删除的) -->
+    <select id="findLikeRecord" resultMap="BaseResultMap">
+        SELECT * FROM discussion_like 
+        WHERE discussion_id = #{discussionId} AND user_id = #{userId}
+    </select>
+    
+    <!-- 创建新点赞记录 -->
+    <insert id="createLikeRecord">
+        INSERT INTO discussion_like (discussion_id, user_id, like_time, is_delete)
+        VALUES (#{discussionId}, #{userId}, #{likeTime}, 0)
+    </insert>
+    
+    <!-- 更新点赞记录状态 -->
+    <update id="updateLikeStatus">
+        UPDATE discussion_like
+        SET is_delete = #{isDelete}, like_time = #{likeTime}
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 增加讨论点赞数 -->
+    <update id="increaseLikeCount">
+        UPDATE course_discussion
+        SET like_count = like_count + 1
+        WHERE id = #{discussionId} AND is_deleted = 0
+    </update>
+    
+    <!-- 减少讨论点赞数 -->
+    <update id="decreaseLikeCount">
+        UPDATE course_discussion
+        SET like_count = GREATEST(0, like_count - 1)
+        WHERE id = #{discussionId} AND is_deleted = 0
+    </update>
+    
+</mapper> 

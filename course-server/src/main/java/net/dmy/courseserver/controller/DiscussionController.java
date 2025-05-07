@@ -3,8 +3,11 @@ package net.dmy.courseserver.controller;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import net.dmy.common.response.Result;
+import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.model.dto.CreateDiscussionDTO;
 import net.dmy.courseserver.model.vo.DiscussionVO;
 import net.dmy.courseserver.service.DiscussionService;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "课程讨论接口", description = "提供课程讨论的增删改查等功能")
 public class DiscussionController {
     private final DiscussionService discussionService;
+    private final JwtUtil jwtUtil;
 
     @PostMapping()
     public Result<Boolean> addDiscussion(@RequestBody CreateDiscussionDTO discussionDTO) {
@@ -31,11 +35,26 @@ public class DiscussionController {
     public Result<PageInfo<DiscussionVO>> getDiscussions(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
-            @RequestParam() Integer courseId,
+            @RequestParam() Long courseId,
             @RequestParam(required = false) Integer status,
-            @RequestParam(required = false) String keyword
+            @RequestParam(required = false) String keyword,
+            HttpServletRequest request
     ) {
-        PageInfo<DiscussionVO> result = discussionService.getDiscussions(pageNum, pageSize, courseId, status, keyword);
+        Long userId = jwtUtil.getCurrentUser(request).getId();
+        PageInfo<DiscussionVO> result = discussionService.getDiscussions(pageNum, pageSize, courseId, status, keyword, userId);
         return Result.success(result);
     }
+
+    @PostMapping("/view")
+    public Result<Boolean> viewDiscussion(@RequestParam Long discussionId, @RequestParam Long userId) {
+        Boolean result = discussionService.viewDiscussion(discussionId,userId);
+        return Result.success(result);
+    }
+
+    @PostMapping("/like")
+    public Result<Boolean> likeDiscussion(@RequestParam Long discussionId, @RequestParam Long userId) {
+        Boolean result = discussionService.likeDiscussion(discussionId,userId);
+        return Result.success(result);
+    }
+
 }
