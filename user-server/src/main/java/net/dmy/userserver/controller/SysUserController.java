@@ -45,6 +45,14 @@ public class SysUserController {
 	private final SysRoleService sysRoleService;
 
 	/**
+	 * 根据id查询用户
+	 */
+	@GetMapping("/internal/{id}")
+	public Result<UserDTO> getUserById(@PathVariable Long id) {
+        return Result.success(sysUserService.getUserById(id));
+    }
+
+	/**
 	 * 根据用户名查询用户信息
 	 * @param username 用户名
 	 * @return 用户信息

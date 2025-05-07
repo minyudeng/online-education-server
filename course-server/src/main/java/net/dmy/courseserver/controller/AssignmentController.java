@@ -1,5 +1,6 @@
 package net.dmy.courseserver.controller;
 
+import cn.hutool.core.util.ObjectUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -9,15 +10,20 @@ import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.response.Result;
 import net.dmy.common.utils.JwtUtil;
+import net.dmy.courseserver.mapper.AssignmentSubmissionMapper;
 import net.dmy.courseserver.model.dto.AssignmentDTO;
 import net.dmy.courseserver.model.dto.GradeSubmissionDTO;
+import net.dmy.courseserver.model.dto.SubmitAssignmentDTO;
+import net.dmy.courseserver.model.entity.AssignmentSubmission;
 import net.dmy.courseserver.model.vo.AssignmentForStudentVO;
 import net.dmy.courseserver.model.vo.AssignmentVO;
 import net.dmy.courseserver.model.vo.SubmissionVO;
 import net.dmy.courseserver.service.AssignmentService;
 import net.dmy.courseserver.service.TeacherService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -33,6 +39,7 @@ import java.util.List;
 public class AssignmentController {
 
     private final AssignmentService assignmentService;
+    private final AssignmentSubmissionMapper assignmentSubmissionMapper;
     private final JwtUtil jwtUtil;
 
     /**
@@ -120,7 +127,7 @@ public class AssignmentController {
      */
     @GetMapping("/submission/{id}")
     @Operation(summary = "获取提交详情", description = "获取指定提交的详细信息")
-    @RequiresPermissions("course:assignment:list")
+    @RequiresPermissions("course:assignment:query")
     public Result<SubmissionVO> getSubmissionDetail(@PathVariable("id") Long submissionId) {
         SubmissionVO submission = assignmentService.getSubmissionDetail(submissionId);
         if (submission == null) {
@@ -146,6 +153,16 @@ public class AssignmentController {
         
         boolean success = assignmentService.gradeSubmission(gradeDTO);
         return success ? Result.success() : Result.fail("批改失败");
+    }
+
+    @PostMapping("/submit")
+    @RequiresPermissions("course:assignment:add")
+    public Result<Boolean> submitAssignment(@RequestBody SubmitAssignmentDTO submitAssignmentDTO) {
+        AssignmentSubmission submission = new AssignmentSubmission();
+        BeanUtils.copyProperties(submitAssignmentDTO, submission);
+        submission.setSubmitTime(LocalDateTime.now());
+        assignmentSubmissionMapper.insert(submission);
+        return Result.success(true);
     }
 
     @GetMapping

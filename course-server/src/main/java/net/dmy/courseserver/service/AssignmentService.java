@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.github.pagehelper.PageInfo;
 import net.dmy.courseserver.model.dto.AssignmentDTO;
 import net.dmy.courseserver.model.dto.GradeSubmissionDTO;
+import net.dmy.courseserver.model.dto.SubmitAssignmentDTO;
+import net.dmy.courseserver.model.entity.AssignmentSubmission;
 import net.dmy.courseserver.model.entity.CourseAssignment;
 import net.dmy.courseserver.model.vo.AssignmentForStudentVO;
 import net.dmy.courseserver.model.vo.AssignmentVO;
@@ -91,6 +93,7 @@ public interface AssignmentService extends IService<CourseAssignment> {
      * @return 提交详情
      */
     SubmissionVO getSubmissionDetail(Long submissionId);
+
     
     /**
      * 批改作业

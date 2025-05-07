@@ -8,6 +8,9 @@ import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
+import net.dmy.common.pojo.dto.UserDTO;
+import net.dmy.courseserver.feign.FileFeignClient;
+import net.dmy.courseserver.feign.UserFeignClient;
 import net.dmy.courseserver.mapper.AssignmentSubmissionMapper;
 import net.dmy.courseserver.mapper.CourseAssignmentMapper;
 import net.dmy.courseserver.mapper.CourseMapper;
@@ -28,6 +31,7 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -45,7 +49,7 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
 
     private final CourseMapper courseMapper;
     private final AssignmentSubmissionMapper submissionMapper;
-    private final CourseAssignmentMapper courseAssignmentMapper;
+    private final UserFeignClient userFeignClient;
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     @Override
@@ -263,7 +267,32 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
         wrapper.orderByDesc(AssignmentSubmission::getSubmitTime);
         
         List<AssignmentSubmission> submissions = submissionMapper.selectList(wrapper);
-        return submissions.stream().map(this::convertToSubmissionVO).collect(Collectors.toList());
+        // 获取所有用户ID
+        List<Long> userIds = submissions.stream()
+            .map(AssignmentSubmission::getUserId)
+            .distinct()
+            .collect(Collectors.toList());
+            
+        // 构建用户ID到用户信息的映射
+        Map<Long, UserDTO> userMap = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            try {
+                // 批量获取用户信息
+                for (Long userId : userIds) {
+                    UserDTO userDTO = userFeignClient.getUserById(userId).getData();
+                    if (userDTO != null) {
+                        userMap.put(userId, userDTO);
+                    }
+                }
+            } catch (Exception e) {
+                log.error("获取用户信息失败", e);
+            }
+        }
+        
+        // 将用户映射传递给转换方法
+        return submissions.stream()
+            .map(submission -> convertToSubmissionVO(submission, userMap))
+            .collect(Collectors.toList());
     }
 
     @Override
@@ -309,14 +338,33 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
             submissionWrapper.eq(AssignmentSubmission::getStatus, 1);
         }
         
-        // 关键词搜索（需要在业务层处理，无法直接在数据库层面实现）
-        
         submissionWrapper.orderByDesc(AssignmentSubmission::getSubmitTime);
         List<AssignmentSubmission> submissions = submissionMapper.selectList(submissionWrapper);
         
+        // 获取用户信息
+        List<Long> userIds = submissions.stream()
+            .map(AssignmentSubmission::getUserId)
+            .distinct()
+            .collect(Collectors.toList());
+        
+        Map<Long, UserDTO> userMap = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            try {
+                // 批量获取用户信息
+                for (Long userId : userIds) {
+                    UserDTO userDTO = userFeignClient.getUserById(userId).getData();
+                    if (userDTO != null) {
+                        userMap.put(userId, userDTO);
+                    }
+                }
+            } catch (Exception e) {
+                log.error("获取用户信息失败", e);
+            }
+        }
+        
         // 转换为VO并填充相关信息
         List<SubmissionVO> submissionVOs = submissions.stream().map(submission -> {
-            SubmissionVO vo = convertToSubmissionVO(submission);
+            SubmissionVO vo = convertToSubmissionVO(submission, userMap);
             CourseAssignment assignment = assignmentMap.get(submission.getAssignmentId());
             if (assignment != null) {
                 vo.setAssignment(assignment.getTitle());
@@ -347,7 +395,18 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
             return null;
         }
         
-        SubmissionVO vo = convertToSubmissionVO(submission);
+        Map<Long, UserDTO> userMap = new HashMap<>();
+        try {
+            // 获取学生信息
+            UserDTO userDTO = userFeignClient.getUserById(submission.getUserId()).getData();
+            if (userDTO != null) {
+                userMap.put(submission.getUserId(), userDTO);
+            }
+        } catch (Exception e) {
+            log.error("获取用户信息失败: userId={}", submission.getUserId(), e);
+        }
+        
+        SubmissionVO vo = convertToSubmissionVO(submission, userMap);
         
         // 获取作业信息，丰富VO的数据
         CourseAssignment assignment = getById(submission.getAssignmentId());
@@ -363,7 +422,7 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
         
         return vo;
     }
-    
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean gradeSubmission(GradeSubmissionDTO gradeDTO) {
@@ -492,7 +551,7 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
     /**
      * 将提交实体转换为VO
      */
-    private SubmissionVO convertToSubmissionVO(AssignmentSubmission submission) {
+    private SubmissionVO convertToSubmissionVO(AssignmentSubmission submission, Map<Long, UserDTO> userMap) {
         SubmissionVO vo = new SubmissionVO();
         BeanUtils.copyProperties(submission, vo);
         
@@ -508,7 +567,17 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
             vo.setGradedAt(submission.getGradeTime().format(dateFormatter));
         }
         
-        // TODO: 从用户服务获取学生信息
+        // 设置学生信息
+        Long userId = submission.getUserId();
+        vo.setUserId(userId);
+        
+        // 从映射中获取用户信息
+        UserDTO userDTO = userMap.get(userId);
+        if (userDTO != null) {
+            vo.setStudent(userDTO.getNickName() != null ? userDTO.getNickName() : userDTO.getUserName());
+        } else {
+            vo.setStudent("未知用户");
+        }
         
         return vo;
     }
@@ -547,5 +616,21 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
         } catch (Exception e) {
             log.error("查询前更新作业状态失败", e);
         }
+    }
+
+    // 添加原始convertToSubmissionVO方法
+    private SubmissionVO convertToSubmissionVO(AssignmentSubmission submission) {
+        // 针对单个提交记录获取用户信息
+        Map<Long, UserDTO> userMap = new HashMap<>();
+        try {
+            UserDTO userDTO = userFeignClient.getUserById(submission.getUserId()).getData();
+            if (userDTO != null) {
+                userMap.put(submission.getUserId(), userDTO);
+            }
+        } catch (Exception e) {
+            log.error("获取用户信息失败: userId={}", submission.getUserId(), e);
+        }
+        
+        return convertToSubmissionVO(submission, userMap);
     }
 } 

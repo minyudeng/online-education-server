@@ -1,6 +1,7 @@
 package net.dmy.courseserver.feign;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.response.Result;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;

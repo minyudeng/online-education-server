@@ -19,6 +19,8 @@ import java.util.List;
  */
 public interface SysUserService extends IService<SysUser> {
 
+	UserDTO getUserById(Long id);
+
 	/**
 	 * 根据用户名查询用户信息
 	 * @param username 用户名

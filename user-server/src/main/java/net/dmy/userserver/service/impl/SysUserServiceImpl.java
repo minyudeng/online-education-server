@@ -55,6 +55,16 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 	private final JwtUtil jwtUtil;
 
+	@Override
+	public UserDTO getUserById(Long id) {
+		SysUser sysUser = sysUserMapper.selectById(id);
+		if (sysUser == null) {
+			throw new BusinessException("找不到该用户");
+		}
+
+        return convertToUserDTO(sysUser);
+	}
+
 	/**
 	 * 根据用户名查询用户信息
 	 * @param username 用户名

@@ -26,6 +26,11 @@ public enum FileBizTypeEnum {
 	COURSE_ATTACHMENT("course_attachment", "课程附件"),
 
 	/**
+	 * 作业附件
+	 */
+	ASSIGNED_ATTACHMENT("assignment_attachment", "作业附件"),
+
+	/**
 	 * 通用文件
 	 */
 	COMMON("common", "通用文件");
