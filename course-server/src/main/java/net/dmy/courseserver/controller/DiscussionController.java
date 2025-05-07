@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import net.dmy.common.response.Result;
+import net.dmy.courseserver.model.dto.CreateDiscussionDTO;
 import net.dmy.courseserver.model.vo.DiscussionVO;
 import net.dmy.courseserver.service.DiscussionService;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,11 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "课程讨论接口", description = "提供课程讨论的增删改查等功能")
 public class DiscussionController {
     private final DiscussionService discussionService;
+
+    @PostMapping()
+    public Result<Boolean> addDiscussion(@RequestBody CreateDiscussionDTO discussionDTO) {
+        return Result.success(discussionService.addDiscussion(discussionDTO));
+    }
 
     @GetMapping("/list")
     @Operation(summary = "分页查询回复列表", description = "分页查询回复列表，支持多条件筛选")

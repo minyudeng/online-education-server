@@ -11,6 +11,7 @@ import net.dmy.courseserver.mapper.CourseDiscussionMapper;
 import net.dmy.courseserver.mapper.DiscussionLikeMapper;
 import net.dmy.courseserver.mapper.DiscussionReplyMapper;
 import net.dmy.courseserver.mapper.DiscussionViewMapper;
+import net.dmy.courseserver.model.dto.CreateDiscussionDTO;
 import net.dmy.courseserver.model.entity.CourseDiscussion;
 import net.dmy.courseserver.model.vo.DiscussionVO;
 import net.dmy.courseserver.service.DiscussionService;
@@ -18,6 +19,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +36,14 @@ public class DiscussionServiceImpl implements DiscussionService {
     private final DiscussionLikeMapper discussionLikeMapper;
     private final DiscussionReplyMapper discussionReplyMapper;
     private final UserFeignClient userFeignClient;
+
+    @Override
+    public Boolean addDiscussion(CreateDiscussionDTO discussionDTO) {
+        CourseDiscussion courseDiscussion = new CourseDiscussion();
+        BeanUtils.copyProperties(discussionDTO, courseDiscussion);
+        courseDiscussion.setCreateTime(LocalDateTime.now());
+        return courseDiscussionMapper.insert(courseDiscussion) > 0;
+    }
 
     @Override
     public PageInfo<DiscussionVO> getDiscussions(Integer pageNum, Integer pageSize, Integer courseId, Integer status, String keyword) {
