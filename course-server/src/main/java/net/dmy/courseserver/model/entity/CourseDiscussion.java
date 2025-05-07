@@ -45,9 +45,24 @@ public class CourseDiscussion {
 	private String content;
 
 	/**
-	 * 是否置顶：0-否，1-是
+	 * 浏览数量
 	 */
-	private Integer isPinned;
+	private Integer viewCount;
+
+	/**
+	 * 点赞数量
+	 */
+	private Integer likeCount;
+
+	/**
+	 * 回复数量
+	 */
+	private Integer repliesCount;
+
+	/**
+	 * 是否解决：0-否，1-是
+	 */
+	private Integer isResolved;
 
 	/**
 	 * 创建时间
