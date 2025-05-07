@@ -49,7 +49,6 @@ public class CourseController {
 
 	private final CourseEnrollmentMapper courseEnrollmentMapper;
 
-
 	/**
 	 * 创建课程
 	 */
@@ -112,7 +111,8 @@ public class CourseController {
 			@Parameter(description = "课程状态") @RequestParam(required = false) Integer status,
 			HttpServletRequest request) {
 
-		PageInfo<CoursePageVO> result = courseService.pageCourses(current, size, categoryId, keyword, teacherId, status, request);
+		PageInfo<CoursePageVO> result = courseService.pageCourses(current, size, categoryId, keyword, teacherId, status,
+				request);
 
 		return Result.success(result);
 	}
@@ -158,11 +158,8 @@ public class CourseController {
 	 */
 	@GetMapping("/is_enrollment")
 	public Result<Boolean> isEnrollment(@RequestParam Long courseId, @RequestParam Long userId) {
-		CourseEnrollment enrollment = courseEnrollmentMapper.selectOne(
-				new QueryWrapper<CourseEnrollment>()
-						.eq("course_id", courseId)
-						.eq("user_id", userId)
-		);
+		CourseEnrollment enrollment = courseEnrollmentMapper
+			.selectOne(new QueryWrapper<CourseEnrollment>().eq("course_id", courseId).eq("user_id", userId));
 		if (enrollment != null) {
 			return Result.success(true);
 		}

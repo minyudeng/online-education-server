@@ -8,12 +8,21 @@ import lombok.Data;
  */
 @Data
 public class AssignmentForStudentVO {
-    private Long assignmentId;
-    private Long submissionId;
-    private String title;
-    private String description;
-    private String deadline;
-    private String status;
-    private Integer score;
-    private String feedback;
+
+	private Long assignmentId;
+
+	private Long submissionId;
+
+	private String title;
+
+	private String description;
+
+	private String deadline;
+
+	private String status;
+
+	private Integer score;
+
+	private String feedback;
+
 }

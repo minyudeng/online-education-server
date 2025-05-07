@@ -94,7 +94,6 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		course.setDuration(0);
 		course.setIsDeleted(0);
 
-
 		Long userId = (jwtUtil.getCurrentUser(request).getId());
 		// 设置teacherId
 		course.setTeacherId(userId);
@@ -119,38 +118,36 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		course.setUpdateTime(LocalDateTime.now());
 		// 从草稿变待发布，新增代办
 		if (dbCourse.getStatus().equals(CourseStatusEnum.DRAFT.getCode())
-		&& courseDTO.getStatus().equals(CourseStatusEnum.PENDING_REVIEW.getCode())) {
+				&& courseDTO.getStatus().equals(CourseStatusEnum.PENDING_REVIEW.getCode())) {
 
 			// 从token中获取用户id
 			Long uid = jwtUtil.getCurrentUser(request).getId();
 			// 构建todo
-			Todo todo = Todo
-					.builder()
-					.title("审核新课程：" + dbCourse.getTitle())
-					.priority("中")
-					.createTime(LocalDateTime.now())
-					.status(0)
-					.userId(uid)
-					.relatedId(dbCourse.getId())
-					.relatedType("COURSE")
-					.description("有一个待处理的新课程")
-					.deadline(null)
-					.build();
+			Todo todo = Todo.builder()
+				.title("审核新课程：" + dbCourse.getTitle())
+				.priority("中")
+				.createTime(LocalDateTime.now())
+				.status(0)
+				.userId(uid)
+				.relatedId(dbCourse.getId())
+				.relatedType("COURSE")
+				.description("有一个待处理的新课程")
+				.deadline(null)
+				.build();
 			// 新增代办
 			todoMapper.insert(todo);
 		}
 
 		// 从待审核到草稿或者已发布，更新代办
 		if (dbCourse.getStatus().equals(CourseStatusEnum.PENDING_REVIEW.getCode())
-		&& (courseDTO.getStatus().equals(CourseStatusEnum.DRAFT.getCode())||courseDTO.getStatus().equals(CourseStatusEnum.PUBLISHED.getCode()))) {
-            Todo todo = todoMapper.selectOne(
-					new LambdaQueryWrapper<Todo>()
-							.eq(Todo::getRelatedType, "COURSE")
-							.eq(Todo::getRelatedId, dbCourse.getId())
-							.eq(Todo::getStatus, 0));
+				&& (courseDTO.getStatus().equals(CourseStatusEnum.DRAFT.getCode())
+						|| courseDTO.getStatus().equals(CourseStatusEnum.PUBLISHED.getCode()))) {
+			Todo todo = todoMapper.selectOne(new LambdaQueryWrapper<Todo>().eq(Todo::getRelatedType, "COURSE")
+				.eq(Todo::getRelatedId, dbCourse.getId())
+				.eq(Todo::getStatus, 0));
 			todo.setStatus(2);
 			todoMapper.updateById(todo);
-        }
+		}
 		return updateById(course);
 	}
 
@@ -173,7 +170,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 
 		// 获取课程章节列表
 		List<CourseChapterDTO> chapters = courseChapterService.getChaptersByCourseId(courseId);
-		
+
 		// 处理章节和小节信息，添加附件数据
 		if (chapters != null && !chapters.isEmpty()) {
 			for (CourseChapterDTO chapter : chapters) {
@@ -185,7 +182,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 						LambdaQueryWrapper<CourseAttachment> attachmentQuery = new LambdaQueryWrapper<>();
 						attachmentQuery.eq(CourseAttachment::getSectionId, section.getId());
 						List<CourseAttachment> attachments = courseAttachmentMapper.selectList(attachmentQuery);
-						
+
 						// 将 CourseAttachment 转换为 CourseAttachmentDTO
 						if (attachments != null && !attachments.isEmpty()) {
 							List<CourseAttachmentDTO> attachmentDTOs = attachments.stream().map(attachment -> {
@@ -195,7 +192,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 								attachmentDTO.setFileSize(attachment.getFileSize());
 								return attachmentDTO;
 							}).collect(Collectors.toList());
-							
+
 							// 设置附件数据到小节DTO
 							section.setAttachments(attachmentDTOs);
 						}
@@ -204,7 +201,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 				chapter.setSections(sections);
 			}
 		}
-		
+
 		detailVO.setChapters(chapters);
 
 		// 获取课程评价列表（最新10条）
@@ -235,9 +232,8 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 				.eq(CourseFavorite::getUserId, userId));
 		detailVO.setIsFavorite(courseFavorite != null);
 		// 教师名
-		Teacher teacher = teacherMapper.selectOne(
-				new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, course.getTeacherId())
-		);
+		Teacher teacher = teacherMapper
+			.selectOne(new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, course.getTeacherId()));
 		detailVO.setTeacherName(teacher.getName());
 
 		return detailVO;

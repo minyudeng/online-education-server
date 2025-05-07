@@ -26,7 +26,7 @@ public interface CourseMapper extends BaseMapper<Course> {
 	 * @param status 课程状态
 	 * @return 课程列表
 	 */
-	List<CoursePageVO> selectCoursePageList(@Param("categoryId") Long categoryId,
-			@Param("keyword") String keyword, @Param("teacherId") Long teacherId, @Param("status") Integer status);
+	List<CoursePageVO> selectCoursePageList(@Param("categoryId") Long categoryId, @Param("keyword") String keyword,
+			@Param("teacherId") Long teacherId, @Param("status") Integer status);
 
 }

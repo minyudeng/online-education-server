@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PathVariable;
  */
 @FeignClient(name = "user-server", path = "/user/internal")
 public interface UserFeignClient {
-    @GetMapping("/{id}")
-    Result<UserDTO> getUserById(@PathVariable Long id);
+
+	@GetMapping("/{id}")
+	Result<UserDTO> getUserById(@PathVariable Long id);
+
 }

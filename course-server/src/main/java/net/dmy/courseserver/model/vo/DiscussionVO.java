@@ -12,63 +12,65 @@ import java.time.LocalDateTime;
 @Data
 public class DiscussionVO {
 
-    /**
-     * 讨论ID
-     */
-    private Long id;
-    /**
-     * 课程ID
-     */
-    private Long courseId;
+	/**
+	 * 讨论ID
+	 */
+	private Long id;
 
-    /**
-     * 发起人ID
-     */
-    private Long userId;
+	/**
+	 * 课程ID
+	 */
+	private Long courseId;
 
-    /**
-     * 讨论标题
-     */
-    private String title;
+	/**
+	 * 发起人ID
+	 */
+	private Long userId;
 
-    /**
-     * 讨论内容
-     */
-    private String content;
+	/**
+	 * 讨论标题
+	 */
+	private String title;
 
-    /**
-     * 浏览数量
-     */
-    private Integer viewCount;
+	/**
+	 * 讨论内容
+	 */
+	private String content;
 
-    /**
-     * 点赞数量
-     */
-    private Integer likeCount;
+	/**
+	 * 浏览数量
+	 */
+	private Integer viewCount;
 
-    /**
-     * 是否解决：0-否，1-是
-     */
-    private Integer isResolved;
+	/**
+	 * 点赞数量
+	 */
+	private Integer likeCount;
 
-    /**
-     * 创建时间
-     */
-    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
-    private String createTime;
+	/**
+	 * 是否解决：0-否，1-是
+	 */
+	private Integer isResolved;
 
-    /**
-     * 回复数量
-     */
-    private Integer repliesCount;
+	/**
+	 * 创建时间
+	 */
+	@JSONField(format = "yyyy-MM-dd HH:mm:ss")
+	private String createTime;
 
-    /**
-     * 回复人昵称
-     */
-    private String nickName;
+	/**
+	 * 回复数量
+	 */
+	private Integer repliesCount;
 
-    /**
-     * 回复人头像url
-     */
-    private String avatarUrl;
+	/**
+	 * 回复人昵称
+	 */
+	private String nickName;
+
+	/**
+	 * 回复人头像url
+	 */
+	private String avatarUrl;
+
 }

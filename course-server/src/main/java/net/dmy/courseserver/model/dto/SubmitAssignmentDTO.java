@@ -8,8 +8,13 @@ import lombok.Data;
  */
 @Data
 public class SubmitAssignmentDTO {
-    private Long assignmentId;
-    private Long userId;
-    private String content;
-    private String attachmentIds;
+
+	private Long assignmentId;
+
+	private Long userId;
+
+	private String content;
+
+	private String attachmentIds;
+
 }

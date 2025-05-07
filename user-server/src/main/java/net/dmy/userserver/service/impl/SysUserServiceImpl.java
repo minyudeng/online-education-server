@@ -62,7 +62,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			throw new BusinessException("找不到该用户");
 		}
 
-        return convertToUserDTO(sysUser);
+		return convertToUserDTO(sysUser);
 	}
 
 	/**

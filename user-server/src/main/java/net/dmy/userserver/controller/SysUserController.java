@@ -49,8 +49,8 @@ public class SysUserController {
 	 */
 	@GetMapping("/internal/{id}")
 	public Result<UserDTO> getUserById(@PathVariable Long id) {
-        return Result.success(sysUserService.getUserById(id));
-    }
+		return Result.success(sysUserService.getUserById(id));
+	}
 
 	/**
 	 * 根据用户名查询用户信息

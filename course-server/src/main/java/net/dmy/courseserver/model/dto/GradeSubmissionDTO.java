@@ -9,19 +9,20 @@ import lombok.Data;
  */
 @Data
 public class GradeSubmissionDTO {
-    
-    /**
-     * 提交ID
-     */
-    private Long id;
-    
-    /**
-     * 得分
-     */
-    private Integer score;
-    
-    /**
-     * 教师反馈
-     */
-    private String feedback;
-} 
+
+	/**
+	 * 提交ID
+	 */
+	private Long id;
+
+	/**
+	 * 得分
+	 */
+	private Integer score;
+
+	/**
+	 * 教师反馈
+	 */
+	private String feedback;
+
+}
