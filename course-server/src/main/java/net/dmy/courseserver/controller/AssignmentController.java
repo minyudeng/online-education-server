@@ -11,6 +11,7 @@ import net.dmy.common.response.Result;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.model.dto.AssignmentDTO;
 import net.dmy.courseserver.model.dto.GradeSubmissionDTO;
+import net.dmy.courseserver.model.vo.AssignmentForStudentVO;
 import net.dmy.courseserver.model.vo.AssignmentVO;
 import net.dmy.courseserver.model.vo.SubmissionVO;
 import net.dmy.courseserver.service.AssignmentService;
@@ -86,17 +87,6 @@ public class AssignmentController {
     }
 
     /**
-     * 获取课程的作业列表
-     */
-    @GetMapping("/course/{courseId}")
-    @Operation(summary = "获取课程作业列表", description = "获取指定课程的所有作业")
-    @RequiresPermissions("course:assignment:list")
-    public Result<List<AssignmentVO>> getAssignmentsByCourse(@PathVariable("courseId") Long courseId) {
-        List<AssignmentVO> assignments = assignmentService.getAssignmentsByCourse(courseId);
-        return Result.success(assignments);
-    }
-
-    /**
      * 获取教师的所有作业
      */
     @GetMapping("/list")
@@ -156,5 +146,12 @@ public class AssignmentController {
         
         boolean success = assignmentService.gradeSubmission(gradeDTO);
         return success ? Result.success() : Result.fail("批改失败");
+    }
+
+    @GetMapping
+    public Result<List<AssignmentForStudentVO>> getStudentAssignment(
+            @RequestParam Long courseId,
+            @RequestParam Long studentId){
+        return Result.success(assignmentService.getAssignmentsForStudent(courseId, studentId));
     }
 } 

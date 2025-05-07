@@ -7,6 +7,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.exception.BusinessException;
 import net.dmy.courseserver.mapper.AssignmentSubmissionMapper;
 import net.dmy.courseserver.mapper.CourseAssignmentMapper;
 import net.dmy.courseserver.mapper.CourseMapper;
@@ -15,6 +16,7 @@ import net.dmy.courseserver.model.dto.GradeSubmissionDTO;
 import net.dmy.courseserver.model.entity.AssignmentSubmission;
 import net.dmy.courseserver.model.entity.Course;
 import net.dmy.courseserver.model.entity.CourseAssignment;
+import net.dmy.courseserver.model.vo.AssignmentForStudentVO;
 import net.dmy.courseserver.model.vo.AssignmentVO;
 import net.dmy.courseserver.model.vo.SubmissionVO;
 import net.dmy.courseserver.service.AssignmentService;
@@ -43,6 +45,7 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
 
     private final CourseMapper courseMapper;
     private final AssignmentSubmissionMapper submissionMapper;
+    private final CourseAssignmentMapper courseAssignmentMapper;
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     @Override
@@ -369,13 +372,71 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
             return false;
         }
         
-        // 更新批改信息
+        // 更新批改信息 
         submission.setScore(gradeDTO.getScore());
         submission.setFeedback(gradeDTO.getFeedback());
         submission.setStatus(1); // 设置为已批改
         submission.setGradeTime(LocalDateTime.now());
         
         return submissionMapper.updateById(submission) > 0;
+    }
+
+    @Override
+    public List<AssignmentForStudentVO> getAssignmentsForStudent(Long courseId, Long studentId) {
+        // 获取课程下的所有作业
+        List<CourseAssignment> assignments = list(
+                new LambdaQueryWrapper<CourseAssignment>()
+                        .eq(CourseAssignment::getCourseId, courseId)
+                        .orderByDesc(CourseAssignment::getCreateTime)
+        );
+        
+        if (assignments.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 获取学生的所有提交记录
+        List<AssignmentSubmission> submissions = submissionMapper.selectList(
+                new LambdaQueryWrapper<AssignmentSubmission>()
+                        .eq(AssignmentSubmission::getUserId, studentId)
+        );
+        
+        // 将提交记录转换为Map，方便查找
+        Map<Long, AssignmentSubmission> submissionMap = submissions.stream()
+                .collect(Collectors.toMap(AssignmentSubmission::getAssignmentId, Function.identity()));
+
+        // 转换作业列表为VO
+        return assignments.stream().map(assignment -> {
+            AssignmentForStudentVO vo = new AssignmentForStudentVO();
+            vo.setAssignmentId(assignment.getId());
+            vo.setTitle(assignment.getTitle());
+            vo.setDescription(assignment.getDescription());
+            
+            // 设置截止时间
+            if (assignment.getDeadline() != null) {
+                vo.setDeadline(assignment.getDeadline().format(dateFormatter));
+            }
+            
+            // 获取提交记录
+            AssignmentSubmission submission = submissionMap.get(assignment.getId());
+            if (submission != null) {
+                vo.setSubmissionId(submission.getId());
+                vo.setScore(submission.getScore());
+                vo.setFeedback(submission.getFeedback());
+                vo.setStatus(submission.getStatus() == 0 ? "pending" : "graded");
+            } else {
+                // 判断作业状态
+                LocalDateTime now = LocalDateTime.now();
+                if (now.isBefore(assignment.getStartTime())) {
+                    vo.setStatus("not_started");
+                } else if (now.isAfter(assignment.getDeadline())) {
+                    vo.setStatus("expired");
+                } else {
+                    vo.setStatus("not_submitted");
+                }
+            }
+
+            return vo;
+        }).collect(Collectors.toList());
     }
 
     /**

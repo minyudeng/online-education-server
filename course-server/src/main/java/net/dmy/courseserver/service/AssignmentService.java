@@ -5,6 +5,7 @@ import com.github.pagehelper.PageInfo;
 import net.dmy.courseserver.model.dto.AssignmentDTO;
 import net.dmy.courseserver.model.dto.GradeSubmissionDTO;
 import net.dmy.courseserver.model.entity.CourseAssignment;
+import net.dmy.courseserver.model.vo.AssignmentForStudentVO;
 import net.dmy.courseserver.model.vo.AssignmentVO;
 import net.dmy.courseserver.model.vo.SubmissionVO;
 
@@ -97,4 +98,6 @@ public interface AssignmentService extends IService<CourseAssignment> {
      * @return 是否成功
      */
     boolean gradeSubmission(GradeSubmissionDTO gradeDTO);
+
+    List<AssignmentForStudentVO> getAssignmentsForStudent(Long courseId, Long studentId);
 } 
