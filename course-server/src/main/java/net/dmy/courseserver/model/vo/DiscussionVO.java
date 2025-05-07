@@ -1,6 +1,7 @@
 package net.dmy.courseserver.model.vo;
 
 import com.alibaba.fastjson2.annotation.JSONField;
+import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
  * @date 2025−05−07
  */
 @Data
+@Builder
 public class DiscussionVO {
 
 	/**
