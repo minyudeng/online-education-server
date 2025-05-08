@@ -3,6 +3,7 @@ package net.dmy.courseserver.service;
 import com.github.pagehelper.PageInfo;
 import net.dmy.courseserver.model.dto.CreateDiscussionDTO;
 import net.dmy.courseserver.model.vo.DiscussionVO;
+import net.dmy.courseserver.model.vo.ReplyVo;
 
 /**
  *
@@ -23,5 +24,17 @@ public interface DiscussionService {
      */
     Boolean viewDiscussion(Long discussionId, Long userId);
 
+    /**
+     * 用户点赞讨论
+     */
     Boolean likeDiscussion(Long discussionId, Long userId);
+
+    /**
+     * 用户回复
+     */
+    Boolean replyDiscussion(Long discussionId, Long userId, Long replyId, String content);
+
+    PageInfo<ReplyVo> pageReplies(Long discussionId, Integer pageNum, Integer pageSize);
+
+    Boolean resolvedDiscussion(Long discussionId);
 }

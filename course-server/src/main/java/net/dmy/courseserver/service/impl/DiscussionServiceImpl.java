@@ -16,7 +16,9 @@ import net.dmy.courseserver.model.dto.CreateDiscussionDTO;
 import net.dmy.courseserver.model.entity.CourseDiscussion;
 import net.dmy.courseserver.model.entity.DiscussionView;
 import net.dmy.courseserver.model.entity.DiscussionLike;
+import net.dmy.courseserver.model.entity.DiscussionReply;
 import net.dmy.courseserver.model.vo.DiscussionVO;
+import net.dmy.courseserver.model.vo.ReplyVo;
 import net.dmy.courseserver.service.DiscussionService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -160,6 +162,117 @@ public class DiscussionServiceImpl implements DiscussionService {
         return true;
     }
 
+    @Override
+    @Transactional
+    public Boolean replyDiscussion(Long discussionId, Long userId, Long replyId, String content) {
+        // 创建讨论回复对象
+        DiscussionReply reply = new DiscussionReply();
+        reply.setDiscussionId(discussionId);
+        reply.setUserId(userId);
+        reply.setParentId(replyId); // 如果replyId为null，MyBatis-Plus会自动处理为null
+        reply.setContent(content);
+        reply.setCreateTime(LocalDateTime.now());
+        reply.setIsDeleted(0);
+        
+        // 插入回复数据
+        boolean inserted = discussionReplyMapper.insert(reply) > 0;
+        
+        // 更新讨论的回复数量
+        if (inserted) {
+            courseDiscussionMapper.update(
+                    null,
+                    new LambdaUpdateWrapper<CourseDiscussion>()
+                            .eq(CourseDiscussion::getId, discussionId)
+                            .eq(CourseDiscussion::getIsDeleted, 0)
+                            .setSql("replies_count = replies_count + 1")
+            );
+        }
+        
+        return inserted;
+    }
+
+    @Override
+    public PageInfo<ReplyVo> pageReplies(Long discussionId, Integer pageNum, Integer pageSize) {
+        // 使用PageHelper进行分页
+        PageHelper.startPage(pageNum, pageSize);
+        
+        // 查询指定讨论下的所有顶级回复（parentId为null的回复）
+        LambdaQueryWrapper<DiscussionReply> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(DiscussionReply::getDiscussionId, discussionId)
+                    .isNull(DiscussionReply::getParentId)
+                    .orderByAsc(DiscussionReply::getCreateTime);
+        
+        List<DiscussionReply> topLevelReplies = discussionReplyMapper.selectList(queryWrapper);
+        
+        // 将回复转换为ReplyVo对象
+        List<ReplyVo> replyVoList = new ArrayList<>();
+        for (DiscussionReply reply : topLevelReplies) {
+            ReplyVo replyVo = convertToReplyVo(reply);
+            
+            // 查询并添加嵌套回复
+            List<ReplyVo> nestedReplies = getNestedReplies(reply.getId());
+            replyVo.setNestedReplies(nestedReplies);
+            
+            replyVoList.add(replyVo);
+        }
+        
+        return new PageInfo<>(replyVoList);
+    }
+
+    @Override
+    public Boolean resolvedDiscussion(Long discussionId) {
+        LambdaUpdateWrapper<CourseDiscussion> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(CourseDiscussion::getId, discussionId)
+                .set(CourseDiscussion::getIsResolved, 1);
+
+        return  courseDiscussionMapper.update(updateWrapper) > 1;
+    }
+
+    /**
+     * 将DiscussionReply实体转换为ReplyVo视图对象
+     */
+    private ReplyVo convertToReplyVo(DiscussionReply reply) {
+        ReplyVo replyVo = new ReplyVo();
+        BeanUtils.copyProperties(reply, replyVo);
+        replyVo.setCreateTime(DateTimeUtil.formatDateTime(reply.getCreateTime()));
+        
+        // 获取用户
+        UserDTO userDTO = userFeignClient.getUserById(reply.getUserId()).getData();
+        replyVo.setNickName(userDTO.getNickName());
+        replyVo.setUserAvatar(userDTO.getAvatar());
+        
+        return replyVo;
+    }
+
+    /**
+     * 递归获取所有嵌套回复
+     */
+    private List<ReplyVo> getNestedReplies(Long parentId) {
+        LambdaQueryWrapper<DiscussionReply> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(DiscussionReply::getParentId, parentId)
+                    .eq(DiscussionReply::getIsDeleted, 0)
+                    .orderByAsc(DiscussionReply::getCreateTime);
+        
+        List<DiscussionReply> nestedReplies = discussionReplyMapper.selectList(queryWrapper);
+        
+        if (nestedReplies.isEmpty()) {
+            return new ArrayList<>();
+        }
+        
+        List<ReplyVo> nestedReplyVos = new ArrayList<>();
+        for (DiscussionReply reply : nestedReplies) {
+            ReplyVo replyVo = convertToReplyVo(reply);
+            
+            // 递归获取更深层次的嵌套回复
+            List<ReplyVo> deeperNestedReplies = getNestedReplies(reply.getId());
+            replyVo.setNestedReplies(deeperNestedReplies);
+            
+            nestedReplyVos.add(replyVo);
+        }
+        
+        return nestedReplyVos;
+    }
+
     private Boolean isLiked(Long discussionId, Long userId) {
         LambdaQueryWrapper<DiscussionLike> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(DiscussionLike::getDiscussionId, discussionId)
@@ -167,6 +280,8 @@ public class DiscussionServiceImpl implements DiscussionService {
                 .eq(DiscussionLike::getIsDelete, 0);
         return discussionLikeMapper.selectCount(queryWrapper) > 0;
     }
+
+
 
 
 }

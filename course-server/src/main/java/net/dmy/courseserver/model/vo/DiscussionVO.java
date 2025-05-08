@@ -66,15 +66,18 @@ public class DiscussionVO {
 	private Integer repliesCount;
 
 	/**
-	 * 回复人昵称
+	 * 昵称
 	 */
 	private String nickName;
 
 	/**
-	 * 回复人头像url
+	 * 头像url
 	 */
 	private String avatarUrl;
 
+	/**
+	 * 是否点赞
+	 */
 	private Boolean isLiked;
 
 }

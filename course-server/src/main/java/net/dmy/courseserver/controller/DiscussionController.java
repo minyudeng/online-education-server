@@ -10,6 +10,7 @@ import net.dmy.common.response.Result;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.model.dto.CreateDiscussionDTO;
 import net.dmy.courseserver.model.vo.DiscussionVO;
+import net.dmy.courseserver.model.vo.ReplyVo;
 import net.dmy.courseserver.service.DiscussionService;
 import org.springframework.web.bind.annotation.*;
 
@@ -45,16 +46,45 @@ public class DiscussionController {
         return Result.success(result);
     }
 
+    @PutMapping("/resolved")
+    @Operation(summary = "将讨论变成已解决")
+    public Result<Boolean> resolvedDiscussion(@RequestParam Long discussionId) {
+        Boolean result = discussionService.resolvedDiscussion(discussionId);
+        return Result.success(result);
+    }
+
     @PostMapping("/view")
+    @Operation(summary = "浏览讨论")
     public Result<Boolean> viewDiscussion(@RequestParam Long discussionId, @RequestParam Long userId) {
         Boolean result = discussionService.viewDiscussion(discussionId,userId);
         return Result.success(result);
     }
 
     @PostMapping("/like")
+    @Operation(summary = "点赞讨论")
     public Result<Boolean> likeDiscussion(@RequestParam Long discussionId, @RequestParam Long userId) {
         Boolean result = discussionService.likeDiscussion(discussionId,userId);
         return Result.success(result);
+    }
+
+    @PostMapping("/reply")
+    @Operation(summary = "回复讨论")
+    public Result<Boolean> replyDiscussion(
+            @RequestParam Long discussionId, 
+            @RequestParam Long userId, 
+            @RequestParam(required = false) Long replyId,
+            @RequestParam String content) {
+        Boolean result = discussionService.replyDiscussion(discussionId, userId, replyId, content);
+        return Result.success(result);
+    }
+
+    @GetMapping("/replies")
+    @Operation(summary = "获取讨论的全部回复")
+    public Result<PageInfo<ReplyVo>> getDiscussionReplies(
+            @RequestParam Long discussionId,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        return Result.success(discussionService.pageReplies(discussionId, pageNum, pageSize));
     }
 
 }
