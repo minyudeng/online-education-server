@@ -223,4 +223,11 @@ public class SysUserController {
 		return Result.success("角色分配成功");
 	}
 
+	@PutMapping("/password")
+	public Result<Boolean> updatePassword(@RequestParam String newPassword, @RequestParam String oldPassword, HttpServletRequest request){
+		Long userId = sysUserService.getCurrentUser(request).getId();
+		Boolean result = sysUserService.updatePassword(newPassword, oldPassword, userId);
+		return Result.success(result);
+	}
+
 }

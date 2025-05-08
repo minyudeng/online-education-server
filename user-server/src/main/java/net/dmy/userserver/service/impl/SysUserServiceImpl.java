@@ -18,6 +18,7 @@ import net.dmy.userserver.mapper.SysUserRoleMapper;
 import net.dmy.userserver.mapper.SysRoleMenuMapper;
 import net.dmy.userserver.mapper.UserProfileMapper;
 import net.dmy.userserver.service.SysUserService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -469,6 +470,23 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	@Override
 	public SysUser getByUserName(String username) {
 		return sysUserMapper.selectOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, username));
+	}
+
+	@Override
+	public Boolean updatePassword(String newPassword, String oldPassword, Long userId) {
+		SysUser user = sysUserMapper.selectById(userId);
+		if (user == null) {
+			throw new BusinessException("该用户不存在");
+		}
+		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+		if (encoder.matches(oldPassword, user.getPassword())) {
+			// 更新密码
+			user.setPassword(encoder.encode(newPassword));
+			sysUserMapper.updateById(user);
+			return true;
+		} else {
+			throw new BusinessException("原密码错误");
+		}
 	}
 
 	@Override
