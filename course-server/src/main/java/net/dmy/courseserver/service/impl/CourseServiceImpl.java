@@ -77,6 +77,8 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 	@Autowired
 	private TodoMapper todoMapper;
 
+	@Autowired CourseEnrollmentMapper courseEnrollmentMapper;
+
 	@Autowired
 	private JwtUtil jwtUtil;
 
@@ -101,6 +103,13 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		// 保存课程
 		save(course);
 
+		// 为老师添加选课
+		CourseEnrollment courseEnrollment = new CourseEnrollment();
+		courseEnrollment.setCourseId(course.getId());
+		courseEnrollment.setUserId(userId);
+		courseEnrollment.setStatus(0);
+		courseEnrollment.setEnrollTime(LocalDateTime.now());
+		courseEnrollmentMapper.insert(courseEnrollment);
 		return course.getId();
 	}
 
