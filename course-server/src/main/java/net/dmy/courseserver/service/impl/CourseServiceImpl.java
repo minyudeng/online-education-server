@@ -122,6 +122,10 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 			throw new BusinessException("课程不存在");
 		}
 
+		if (courseDTO.getStatus() == null){
+			courseDTO.setStatus(dbCourse.getStatus());
+		}
+
 		Course course = new Course();
 		BeanUtils.copyProperties(courseDTO, course);
 		course.setUpdateTime(LocalDateTime.now());
@@ -340,6 +344,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		courseDataVo.setCoverImage(course.getCoverUrl());
 		courseDataVo.setPrice(course.getPrice());
 		courseDataVo.setLevel(course.getLevel());
+		courseDataVo.setCategoryId(course.getCategoryId());
 
 		// 获取课程章节信息并填充小节信息
 		List<CourseChapterDTO> courseChapterDTOs = courseChapterService.getChaptersByCourseId(courseId);

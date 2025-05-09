@@ -25,6 +25,11 @@ public class CourseDataVo {
 
 	private int studentCount;
 
+	/**
+	 * 课程分类ID
+	 */
+	private Long categoryId;
+
 	private BigDecimal price;
 
 	private int level;
