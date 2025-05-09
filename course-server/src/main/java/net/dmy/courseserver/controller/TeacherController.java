@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.response.Result;
 import net.dmy.courseserver.model.entity.Teacher;
+import net.dmy.courseserver.model.vo.TeacherVO;
 import net.dmy.courseserver.service.TeacherService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -86,6 +87,11 @@ public class TeacherController {
 	public Result<Boolean> deleteTeacher(@PathVariable Long id) {
 		boolean success = teacherService.deleteTeacher(id);
 		return Result.success(success);
+	}
+
+	@GetMapping("/info/{id}")
+	public Result<TeacherVO> getTeacherVO(@PathVariable Long id) {
+		return Result.success(teacherService.getTeacherVO(id));
 	}
 
 }

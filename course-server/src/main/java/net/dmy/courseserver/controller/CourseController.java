@@ -18,10 +18,7 @@ import net.dmy.courseserver.mapper.CourseEnrollmentMapper;
 import net.dmy.courseserver.model.dto.CourseDTO;
 import net.dmy.courseserver.model.entity.CourseEnrollment;
 import net.dmy.courseserver.model.enums.CourseStatusEnum;
-import net.dmy.courseserver.model.vo.CourseCardVO;
-import net.dmy.courseserver.model.vo.CourseDataVo;
-import net.dmy.courseserver.model.vo.CourseDetailVO;
-import net.dmy.courseserver.model.vo.CoursePageVO;
+import net.dmy.courseserver.model.vo.*;
 import net.dmy.courseserver.service.CourseService;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -197,5 +194,14 @@ public class CourseController {
 
 		return Result.success(result);
 	}
+
+	@GetMapping("/course-show")
+	@Operation(summary = "获取课程展示数据", description = "获取适用于前端课程详情页展示的课程数据")
+	public Result<CourseShowVO> getCourseShow(
+			@Parameter(description = "课程ID") @RequestParam Long courseId, HttpServletRequest request) {
+		return Result.success(courseService.getCourseShow(courseId, jwtUtil.getCurrentUser(request).getId()));
+	}
+
+
 
 }

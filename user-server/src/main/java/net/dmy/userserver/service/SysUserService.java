@@ -97,5 +97,6 @@ public interface SysUserService extends IService<SysUser> {
 	 */
 	SysUser getByUserName(String username);
 
-    Boolean updatePassword(String newPassword, String oldPassword, Long userId);
+	Boolean updatePassword(String newPassword, String oldPassword, Long userId);
+
 }

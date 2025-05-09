@@ -3,6 +3,7 @@ package net.dmy.courseserver.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import net.dmy.courseserver.model.entity.Teacher;
+import net.dmy.courseserver.model.vo.TeacherVO;
 
 /**
  * 教师Service接口
@@ -48,4 +49,5 @@ public interface TeacherService extends IService<Teacher> {
 	 */
 	boolean deleteTeacher(Long id);
 
+	TeacherVO getTeacherVO(Long id);
 }

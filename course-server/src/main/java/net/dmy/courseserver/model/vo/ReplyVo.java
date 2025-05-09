@@ -14,50 +14,51 @@ import java.util.List;
  */
 @Data
 public class ReplyVo {
-    /**
-     * 回复ID
-     */
-    @TableId(type = IdType.AUTO)
-    private Long id;
 
-    /**
-     * 讨论ID
-     */
-    private Long discussionId;
+	/**
+	 * 回复ID
+	 */
+	@TableId(type = IdType.AUTO)
+	private Long id;
 
-    /**
-     * 父回复ID，用于回复嵌套
-     */
-    private Long parentId;
+	/**
+	 * 讨论ID
+	 */
+	private Long discussionId;
 
-    /**
-     * 回复用户ID
-     */
-    private Long userId;
+	/**
+	 * 父回复ID，用于回复嵌套
+	 */
+	private Long parentId;
 
-    /**
-     * 回复内容
-     */
-    private String content;
+	/**
+	 * 回复用户ID
+	 */
+	private Long userId;
 
-    /**
-     * 创建时间
-     */
-    private String createTime;
+	/**
+	 * 回复内容
+	 */
+	private String content;
 
-    /**
-     * 用户昵称
-     */
-    private String nickName;
+	/**
+	 * 创建时间
+	 */
+	private String createTime;
 
-    /**
-     * 用户头像
-     */
-    private String userAvatar;
+	/**
+	 * 用户昵称
+	 */
+	private String nickName;
 
-    /**
-     * 嵌套评论
-     */
-    private List<ReplyVo> nestedReplies;
+	/**
+	 * 用户头像
+	 */
+	private String userAvatar;
+
+	/**
+	 * 嵌套评论
+	 */
+	private List<ReplyVo> nestedReplies;
 
 }

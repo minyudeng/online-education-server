@@ -26,6 +26,7 @@ import net.dmy.courseserver.model.vo.CourseData.CourseDataSection;
 import net.dmy.courseserver.model.vo.CourseDataVo;
 import net.dmy.courseserver.model.vo.CourseDetailVO;
 import net.dmy.courseserver.model.vo.CoursePageVO;
+import net.dmy.courseserver.model.vo.CourseShowVO;
 import net.dmy.courseserver.service.CourseChapterService;
 import net.dmy.courseserver.service.CourseReviewService;
 import net.dmy.courseserver.service.CourseSectionService;
@@ -571,6 +572,43 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		}
 		
 		return result;
+	}
+
+	@Override
+	public CourseShowVO getCourseShow(Long courseId, Long userId) {
+		// 查询课程基本信息
+		Course course = getById(courseId);
+		if (course == null) {
+			log.error("课程不存在, id: {}", courseId);
+			return null;
+		}
+		
+		// 创建返回对象
+		CourseShowVO courseShowVO = CourseShowVO.builder()
+				.id(course.getId().intValue())
+				.title(course.getTitle())
+				.description(course.getDescription())
+				.coverUrl(course.getCoverUrl())
+				.price(course.getPrice())
+				.status(course.getStatus())
+				.teacherId(course.getTeacherId())
+				.categoryId(course.getCategoryId())
+				.learningCount(course.getLearningCount())
+				.duration(course.getDuration())
+				.level(course.getLevel())
+				.createTime(course.getCreateTime().toString())
+				.isEnrollment(this.isEnrolled(courseId,userId))
+				.build();
+		
+		// 获取分类名称
+		if (course.getCategoryId() != null) {
+			CourseCategory category = courseCategoryMapper.selectById(course.getCategoryId());
+			if (category != null) {
+				courseShowVO.setCategoryName(category.getName());
+			}
+		}
+		
+		return courseShowVO;
 	}
 
 }

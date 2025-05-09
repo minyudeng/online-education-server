@@ -11,6 +11,7 @@ import net.dmy.courseserver.model.vo.CourseCardVO;
 import net.dmy.courseserver.model.vo.CourseDataVo;
 import net.dmy.courseserver.model.vo.CourseDetailVO;
 import net.dmy.courseserver.model.vo.CoursePageVO;
+import net.dmy.courseserver.model.vo.CourseShowVO;
 
 /**
  * 课程服务接口
@@ -87,5 +88,12 @@ public interface CourseService extends IService<Course> {
 	Boolean isEnrolled(Long courseId, Long userId);
 
 	Boolean enrollCourse(Long courseId, Long userId, Long paymentId, String expiryTime);
+
+	/**
+	 * 获取课程展示数据
+	 * @param courseId 课程ID
+	 * @return 课程展示数据
+	 */
+	CourseShowVO getCourseShow(Long courseId, Long userId);
 
 }

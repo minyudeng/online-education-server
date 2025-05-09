@@ -9,12 +9,12 @@ import lombok.Data;
 @Data
 public class CreateDiscussionDTO {
 
-    private Long courseId;
+	private Long courseId;
 
-    private Long userId;
+	private Long userId;
 
-    private String title;
+	private String title;
 
-    private String content;
+	private String content;
 
 }

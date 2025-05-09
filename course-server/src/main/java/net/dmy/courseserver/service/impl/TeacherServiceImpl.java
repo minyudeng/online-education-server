@@ -3,14 +3,23 @@ package net.dmy.courseserver.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
+import net.dmy.common.pojo.dto.UserDTO;
+import net.dmy.courseserver.feign.UserFeignClient;
+import net.dmy.courseserver.mapper.CourseMapper;
 import net.dmy.courseserver.mapper.TeacherMapper;
+import net.dmy.courseserver.model.entity.Course;
 import net.dmy.courseserver.model.entity.Teacher;
+import net.dmy.courseserver.model.enums.CourseStatusEnum;
+import net.dmy.courseserver.model.vo.TeacherVO;
 import net.dmy.courseserver.service.TeacherService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 教师Service实现类
@@ -18,7 +27,11 @@ import java.time.LocalDateTime;
  * @author dmy
  */
 @Service
+@RequiredArgsConstructor
 public class TeacherServiceImpl extends ServiceImpl<TeacherMapper, Teacher> implements TeacherService {
+	private final TeacherMapper teacherMapper;
+	private final CourseMapper courseMapper;
+	private final UserFeignClient userFeignClient;
 
 	@Override
 	public Page<Teacher> pageTeachers(Page<Teacher> page, String name, Integer title) {
@@ -41,7 +54,10 @@ public class TeacherServiceImpl extends ServiceImpl<TeacherMapper, Teacher> impl
 
 	@Override
 	public Teacher getTeacherById(Long id) {
-		return this.getById(id);
+        return teacherMapper.selectOne(
+				new LambdaQueryWrapper<Teacher>()
+						.eq(Teacher::getUserId, id)
+		);
 	}
 
 	@Override
@@ -73,6 +89,32 @@ public class TeacherServiceImpl extends ServiceImpl<TeacherMapper, Teacher> impl
 	@Transactional(rollbackFor = Exception.class)
 	public boolean deleteTeacher(Long id) {
 		return this.removeById(id);
+	}
+
+	@Override
+	public TeacherVO getTeacherVO(Long id) {
+		Teacher teacher = this.getTeacherById(id);
+		TeacherVO teacherVO = new TeacherVO();
+		BeanUtils.copyProperties(teacher, teacherVO);
+
+		UserDTO userDTO = userFeignClient.getUserById(id).getData();
+		teacherVO.setAvatar(userDTO.getAvatar());
+
+		List<Course> courses = courseMapper.selectList(
+				new LambdaQueryWrapper<Course>()
+						.eq(Course::getTeacherId, id)
+						.eq(Course::getStatus, CourseStatusEnum.PUBLISHED)
+		);
+		int courseCount = courses.size();
+		int studentCount = 0;
+		for (Course course : courses) {
+			studentCount += course.getLearningCount();
+		}
+
+		teacherVO.setCourseCount(courseCount);
+		teacherVO.setStudentCount(studentCount);
+
+		return teacherVO;
 	}
 
 }

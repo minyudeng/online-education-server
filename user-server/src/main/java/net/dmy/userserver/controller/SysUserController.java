@@ -224,7 +224,8 @@ public class SysUserController {
 	}
 
 	@PutMapping("/password")
-	public Result<Boolean> updatePassword(@RequestParam String newPassword, @RequestParam String oldPassword, HttpServletRequest request){
+	public Result<Boolean> updatePassword(@RequestParam String newPassword, @RequestParam String oldPassword,
+			HttpServletRequest request) {
 		Long userId = sysUserService.getCurrentUser(request).getId();
 		Boolean result = sysUserService.updatePassword(newPassword, oldPassword, userId);
 		return Result.success(result);

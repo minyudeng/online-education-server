@@ -484,7 +484,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			user.setPassword(encoder.encode(newPassword));
 			sysUserMapper.updateById(user);
 			return true;
-		} else {
+		}
+		else {
 			throw new BusinessException("原密码错误");
 		}
 	}
