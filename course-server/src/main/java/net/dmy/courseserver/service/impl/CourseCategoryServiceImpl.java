@@ -24,7 +24,9 @@ public class CourseCategoryServiceImpl extends ServiceImpl<CourseCategoryMapper,
     @Override
     public List<CourseCategory> getTreeList() {
         // 查询所有分类
-        List<CourseCategory> allCategories = this.list();
+        LambdaQueryWrapper<CourseCategory> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.orderByAsc(CourseCategory::getSort);
+        List<CourseCategory> allCategories = this.list(queryWrapper);
         
         // 获取顶级分类
         List<CourseCategory> rootCategories = allCategories.stream()
@@ -98,6 +100,7 @@ public class CourseCategoryServiceImpl extends ServiceImpl<CourseCategoryMapper,
             // 为每个父分类查找子分类
             List<CourseCategory> childList = allCategories.stream()
                     .filter(category -> category.getParentId() == parent.getId())
+                    .sorted((a, b) -> Math.toIntExact(a.getSort() - b.getSort())) // 按sort字段排序
                     .collect(Collectors.toList());
             
             // 将父分类添加到结果列表
