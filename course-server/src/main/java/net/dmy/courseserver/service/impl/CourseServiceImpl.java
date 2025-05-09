@@ -494,6 +494,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 	}
 
 	@Override
+	@Transactional
 	public Boolean enrollCourse(Long courseId, Long userId, Long paymentId, String expiryTime) {
 		CourseEnrollment courseEnrollment = CourseEnrollment
 				.builder()
@@ -506,7 +507,20 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		if (!expiryTime.isEmpty()){
 			courseEnrollment.setExpiryTime(LocalDateTime.parse(expiryTime));
 		}
-		return courseEnrollmentMapper.insert(courseEnrollment) > 0;
+		if (courseEnrollmentMapper.insert(courseEnrollment) > 0) {
+			Course course = courseMapper.selectById(courseId);
+			// 选课人数
+			Long count = courseEnrollmentMapper.selectCount(
+					new LambdaQueryWrapper<CourseEnrollment>()
+							.eq(CourseEnrollment::getCourseId, courseId)
+							.eq(CourseEnrollment::getStatus, 0)
+			);
+			//更新选课人数
+			course.setLearningCount(Math.toIntExact(count));
+			courseMapper.updateById(course);
+		}
+
+		return true;
 	}
 
 	/**
