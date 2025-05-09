@@ -1,6 +1,7 @@
 package net.dmy.courseserver.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -19,6 +20,7 @@ import net.dmy.courseserver.model.dto.CourseSectionDTO;
 import net.dmy.courseserver.model.dto.CourseAttachmentDTO;
 import net.dmy.courseserver.model.entity.*;
 import net.dmy.courseserver.model.enums.CourseStatusEnum;
+import net.dmy.courseserver.model.vo.CourseCardVO;
 import net.dmy.courseserver.model.vo.CourseData.CourseDataChapter;
 import net.dmy.courseserver.model.vo.CourseData.CourseDataSection;
 import net.dmy.courseserver.model.vo.CourseDataVo;
@@ -32,6 +34,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -46,6 +50,9 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> implements CourseService {
+
+	@Autowired
+	private CourseMapper courseMapper;
 
 	@Autowired
 	private CourseChapterService courseChapterService;
@@ -78,6 +85,9 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 	private TodoMapper todoMapper;
 
 	@Autowired CourseEnrollmentMapper courseEnrollmentMapper;
+
+	@Autowired
+	private CourseCategoryMapper courseCategoryMapper;
 
 	@Autowired
 	private JwtUtil jwtUtil;
@@ -382,6 +392,171 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		}
 
 		return courseDataVo;
+	}
+
+	/**
+	 * 获取课程卡片列表
+	 */
+	@Override
+	public PageInfo<CourseCardVO> getCourseCardList(int current, int size, Long categoryId, String keyword, Integer level, String sortBy) {
+		// 设置分页参数
+		PageHelper.startPage(current, size);
+		
+		// 构建查询条件
+		QueryWrapper<Course> queryWrapper = new QueryWrapper<>();
+		
+		// 只查询已发布的课程
+		queryWrapper.eq("status", CourseStatusEnum.PUBLISHED.getCode());
+		
+		// 按分类ID筛选（如果有分类ID）
+		if (categoryId != null && categoryId > 0) {
+			// 获取该分类及其所有子分类
+			List<Long> categoryIds = new ArrayList<>();
+			categoryIds.add(categoryId);
+			
+			// 添加子分类
+			List<CourseCategory> childCategories = getChildCategoriesRecursively(categoryId);
+			if (childCategories != null && !childCategories.isEmpty()) {
+				categoryIds.addAll(childCategories.stream().map(CourseCategory::getId).collect(Collectors.toList()));
+			}
+			
+			// 构建分类查询条件
+			queryWrapper.in("category_id", categoryIds);
+		}
+		
+		// 按关键词搜索
+		if (StringUtils.hasText(keyword)) {
+			queryWrapper.and(wrapper -> 
+				wrapper.like("title", keyword)
+					.or()
+					.like("description", keyword)
+			);
+		}
+		
+		// 按难度级别筛选
+		if (level != null && level > 0) {
+			queryWrapper.eq("level", level);
+		}
+		
+		// 排序处理
+		if (StringUtils.hasText(sortBy)) {
+			switch (sortBy) {
+				case "newest":
+					queryWrapper.orderByDesc("create_time");
+					break;
+				case "popular":
+					queryWrapper.orderByDesc("learning_count");
+					break;
+				case "price-asc":
+					queryWrapper.orderByAsc("price");
+					break;
+				case "price-desc":
+					queryWrapper.orderByDesc("price");
+					break;
+				default:
+					// 默认按创建时间降序
+					queryWrapper.orderByDesc("create_time");
+			}
+		} else {
+			// 默认按创建时间降序
+			queryWrapper.orderByDesc("create_time");
+		}
+		
+		// 执行查询
+		List<Course> courses = courseMapper.selectList(queryWrapper);
+		
+		// 转换为卡片VO对象
+		List<CourseCardVO> courseCardVOList = courses.stream()
+				.map(this::convertToCourseCardVO)
+				.collect(Collectors.toList());
+		
+		// 封装结果
+		return new PageInfo<>(courseCardVOList);
+	}
+
+	@Override
+	public Boolean isEnrolled(Long courseId, Long userId) {
+		CourseEnrollment courseEnrollment = courseEnrollmentMapper.selectOne(
+				new LambdaQueryWrapper<CourseEnrollment>()
+						.eq(CourseEnrollment::getCourseId, courseId)
+						.eq(CourseEnrollment::getUserId, userId)
+						.eq(CourseEnrollment::getStatus, 0)
+		);
+		if (courseEnrollment == null){
+			return false;
+		}
+		if (courseEnrollment.getExpiryTime()!=null && courseEnrollment.getExpiryTime().isBefore(LocalDateTime.now())) {
+			courseEnrollment.setStatus(1);
+			courseEnrollmentMapper.updateById(courseEnrollment);
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	public Boolean enrollCourse(Long courseId, Long userId, Long paymentId, String expiryTime) {
+		CourseEnrollment courseEnrollment = CourseEnrollment
+				.builder()
+				.courseId(courseId)
+				.userId(userId)
+				.status(0)
+				.paymentId(paymentId)
+				.enrollTime(LocalDateTime.now())
+				.build();
+		if (!expiryTime.isEmpty()){
+			courseEnrollment.setExpiryTime(LocalDateTime.parse(expiryTime));
+		}
+		return courseEnrollmentMapper.insert(courseEnrollment) > 0;
+	}
+
+	/**
+	 * 将Course实体转换为CourseCardVO
+	 */
+	private CourseCardVO convertToCourseCardVO(Course course) {
+		CourseCardVO cardVO = new CourseCardVO();
+		BeanUtils.copyProperties(course, cardVO);
+		
+		// 获取课程平均评分
+		Double avgRating = courseReviewService.getAvgRatingByCourseId(course.getId());
+		cardVO.setAvgRating(avgRating != null ? avgRating : 0.0);
+		
+		// 获取教师名称
+		Teacher teacher = teacherMapper.selectOne(
+				new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, course.getTeacherId())
+		);
+		if (teacher != null) {
+			cardVO.setTeacherName(teacher.getName());
+		}
+		
+		return cardVO;
+	}
+
+	/**
+	 * 递归获取所有子分类
+	 */
+	private List<CourseCategory> getChildCategoriesRecursively(Long parentId) {
+		List<CourseCategory> result = new ArrayList<>();
+		
+		// 获取直接子分类
+		List<CourseCategory> directChildren = courseCategoryMapper.selectList(
+				new QueryWrapper<CourseCategory>()
+						.eq("parent_id", parentId)
+						.eq("is_deleted", 0)
+		);
+		
+		if (directChildren != null && !directChildren.isEmpty()) {
+			result.addAll(directChildren);
+			
+			// 递归获取每个子分类的子分类
+			for (CourseCategory child : directChildren) {
+				List<CourseCategory> grandChildren = getChildCategoriesRecursively(child.getId());
+				if (grandChildren != null && !grandChildren.isEmpty()) {
+					result.addAll(grandChildren);
+				}
+			}
+		}
+		
+		return result;
 	}
 
 }

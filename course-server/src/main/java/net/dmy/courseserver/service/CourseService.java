@@ -7,6 +7,7 @@ import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import net.dmy.courseserver.model.dto.CourseDTO;
 import net.dmy.courseserver.model.entity.Course;
+import net.dmy.courseserver.model.vo.CourseCardVO;
 import net.dmy.courseserver.model.vo.CourseDataVo;
 import net.dmy.courseserver.model.vo.CourseDetailVO;
 import net.dmy.courseserver.model.vo.CoursePageVO;
@@ -69,5 +70,22 @@ public interface CourseService extends IService<Course> {
 	boolean updateLearningCount(Long courseId, int count);
 
 	CourseDataVo getCourseVoById(Long courseId);
+
+
+	/**
+	 * 获取课程卡片列表
+	 * @param current 当前页
+	 * @param size 每页大小
+	 * @param categoryId 分类ID
+	 * @param keyword 关键词
+	 * @param level 难度等级
+	 * @param sortBy 排序方式
+	 * @return 分页课程卡片列表
+	 */
+	PageInfo<CourseCardVO> getCourseCardList(int current, int size, Long categoryId, String keyword, Integer level, String sortBy);
+
+	Boolean isEnrolled(Long courseId, Long userId);
+
+	Boolean enrollCourse(Long courseId, Long userId, Long paymentId, String expiryTime);
 
 }

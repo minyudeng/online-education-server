@@ -13,16 +13,16 @@ import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.response.ApiResponse;
 import net.dmy.common.response.Result;
+import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.mapper.CourseEnrollmentMapper;
 import net.dmy.courseserver.model.dto.CourseDTO;
 import net.dmy.courseserver.model.entity.CourseEnrollment;
 import net.dmy.courseserver.model.enums.CourseStatusEnum;
+import net.dmy.courseserver.model.vo.CourseCardVO;
 import net.dmy.courseserver.model.vo.CourseDataVo;
 import net.dmy.courseserver.model.vo.CourseDetailVO;
 import net.dmy.courseserver.model.vo.CoursePageVO;
-import net.dmy.courseserver.model.vo.LearnCourseVO;
 import net.dmy.courseserver.service.CourseService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -48,6 +48,7 @@ public class CourseController {
 	private final CourseService courseService;
 
 	private final CourseEnrollmentMapper courseEnrollmentMapper;
+	private final JwtUtil jwtUtil;
 
 	/**
 	 * 创建课程
@@ -158,12 +159,43 @@ public class CourseController {
 	 */
 	@GetMapping("/is_enrollment")
 	public Result<Boolean> isEnrollment(@RequestParam Long courseId, @RequestParam Long userId) {
-		CourseEnrollment enrollment = courseEnrollmentMapper
-			.selectOne(new QueryWrapper<CourseEnrollment>().eq("course_id", courseId).eq("user_id", userId));
-		if (enrollment != null) {
+		Boolean result = courseService.isEnrolled(courseId, userId);
+		return Result.success(result);
+	}
+
+	/**
+	 * 学生选课
+	 */
+	@PostMapping("/enrollment/{courseId}")
+	public Result<Boolean> enrollment(@PathVariable Long courseId, HttpServletRequest request,
+									  @RequestParam(required = false) Long paymentId,
+									  @RequestParam(required = false) String expiryTime) {
+		Long userId = jwtUtil.getCurrentUser(request).getId();
+		if (courseService.isEnrolled(courseId, userId)) {
 			return Result.success(true);
 		}
-		return Result.success(false);
+		Boolean result = courseService.enrollCourse(courseId, userId, paymentId, expiryTime);
+		return Result.success(result);
+	}
+
+
+	/**
+	 * 获取课程卡片列表
+	 */
+	@GetMapping("/card-list")
+	@Operation(summary = "课程卡片列表", description = "获取适用于前端卡片展示的课程列表，包含简化信息")
+	public Result<PageInfo<CourseCardVO>> courseCardList(
+			@Parameter(description = "页码") @RequestParam(defaultValue = "1") int current,
+			@Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int size,
+			@Parameter(description = "分类ID") @RequestParam(required = false) Long categoryId,
+			@Parameter(description = "关键字") @RequestParam(required = false) String keyword,
+			@Parameter(description = "难度等级") @RequestParam(required = false) Integer level,
+			@Parameter(description = "排序方式") @RequestParam(required = false) String sortBy) {
+
+		PageInfo<CourseCardVO> result = courseService.getCourseCardList(current, size, categoryId, 
+				keyword, level, sortBy);
+
+		return Result.success(result);
 	}
 
 }
