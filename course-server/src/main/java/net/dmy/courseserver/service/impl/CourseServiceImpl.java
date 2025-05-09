@@ -505,7 +505,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 				.paymentId(paymentId)
 				.enrollTime(LocalDateTime.now())
 				.build();
-		if (!expiryTime.isEmpty()){
+		if (expiryTime != null && !expiryTime.isEmpty()){
 			courseEnrollment.setExpiryTime(LocalDateTime.parse(expiryTime));
 		}
 		if (courseEnrollmentMapper.insert(courseEnrollment) > 0) {

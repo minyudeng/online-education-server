@@ -103,7 +103,7 @@ public class TeacherServiceImpl extends ServiceImpl<TeacherMapper, Teacher> impl
 		List<Course> courses = courseMapper.selectList(
 				new LambdaQueryWrapper<Course>()
 						.eq(Course::getTeacherId, id)
-						.eq(Course::getStatus, CourseStatusEnum.PUBLISHED)
+						.eq(Course::getStatus, CourseStatusEnum.PUBLISHED.getCode())
 		);
 		int courseCount = courses.size();
 		int studentCount = 0;
