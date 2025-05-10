@@ -166,7 +166,7 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 		// 获取教师名称
 		String teacherName = "未知讲师";
 		if (course.getTeacherId() != null) {
-			Teacher teacher = teacherMapper.selectById(course.getTeacherId());
+			Teacher teacher = teacherMapper.getByUserId(course.getTeacherId());
 			if (teacher != null) {
 				teacherName = teacher.getName();
 			}
