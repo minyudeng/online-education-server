@@ -162,16 +162,23 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 				progressInfo = section.getTitle();
 			}
 		}
-
-		// 获取教师名
-		Teacher teacher =  teacherMapper.getByUserId(course.getTeacherId());
-
+		
+		// 获取教师名称
+		String teacherName = "未知讲师";
+		if (course.getTeacherId() != null) {
+			Teacher teacher = teacherMapper.selectById(course.getTeacherId());
+			if (teacher != null) {
+				teacherName = teacher.getName();
+			}
+		}
+		
 		// 构建并返回LearningVO
 		return LearningVO.builder()
 				.courseId(course.getId().intValue())
 				.courseName(course.getTitle())
 				.description(course.getDescription())
-				.teacherName(teacher.getName())
+				.courseCover(course.getCoverUrl())
+				.teacherName(teacherName)
 				.lastLearn(lastLearnTime)
 				.lastLearnProgress(progressInfo)
 				.build();

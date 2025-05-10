@@ -21,6 +21,8 @@ public class LearningVO {
 
     private String description;
 
+    private String courseCover;
+
     // 教师
     private String teacherName;
 
