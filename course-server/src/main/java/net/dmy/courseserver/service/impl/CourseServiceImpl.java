@@ -77,9 +77,6 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 	private CourseReviewMapper courseReviewMapper;
 
 	@Autowired
-	private CourseFavoriteMapper courseFavoriteMapper;
-
-	@Autowired
 	private TeacherMapper teacherMapper;
 
 	@Autowired
@@ -250,11 +247,6 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		int reviewCount = courseReviewMapper.selectCount(reviewCountQuery).intValue();
 		detailVO.setReviewCount(reviewCount);
 
-		// 根据用户收藏表判断是否收藏
-		CourseFavorite courseFavorite = courseFavoriteMapper
-			.selectOne(new LambdaQueryWrapper<CourseFavorite>().eq(CourseFavorite::getCourseId, courseId)
-				.eq(CourseFavorite::getUserId, userId));
-		detailVO.setIsFavorite(courseFavorite != null);
 		// 教师名
 		Teacher teacher = teacherMapper
 			.selectOne(new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, course.getTeacherId()));
@@ -302,11 +294,6 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		LambdaQueryWrapper<CourseReview> reviewQuery = new LambdaQueryWrapper<>();
 		reviewQuery.eq(CourseReview::getCourseId, courseId);
 		courseReviewMapper.delete(reviewQuery);
-
-		// 删除课程收藏
-		LambdaQueryWrapper<CourseFavorite> favoriteQuery = new LambdaQueryWrapper<>();
-		favoriteQuery.eq(CourseFavorite::getCourseId, courseId);
-		courseFavoriteMapper.delete(favoriteQuery);
 
 		// 删除课程
 		return removeById(courseId);

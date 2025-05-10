@@ -78,7 +78,4 @@ public class CourseDetailVO {
 	@Schema(description = "评价总数")
 	private Integer reviewCount;
 
-	@Schema(description = "是否收藏")
-	private Boolean isFavorite;
-
 }
