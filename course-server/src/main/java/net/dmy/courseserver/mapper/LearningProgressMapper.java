@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 学习进度数据访问层
@@ -54,5 +55,12 @@ public interface LearningProgressMapper extends BaseMapper<LearningProgress> {
 	 * @return 学习进度记录列表
 	 */
 	List<LearningProgress> getProgressListByUserWithPaging(@Param("userId") Long userId);
+	
+	/**
+	 * 获取用户的学习记录和选课记录（包括已选课但没有学习记录的课程）
+	 * @param userId 用户ID
+	 * @return 课程信息映射列表，每个映射包含课程ID、是否有学习记录和学习进度信息
+	 */
+	List<Map<String, Object>> getEnrollmentAndProgressList(@Param("userId") Long userId);
 
 }

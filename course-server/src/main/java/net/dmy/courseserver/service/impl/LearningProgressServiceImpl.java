@@ -22,6 +22,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 学习进度服务实现类
@@ -165,57 +166,72 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 		// 使用PageHelper开始分页
 		PageHelper.startPage(pageNum, pageSize);
 		
-		// 获取用户的学习进度记录列表
-		List<LearningProgress> progressList = learningProgressMapper.getProgressListByUserWithPaging(userId);
+		// 获取用户的所有选课和学习记录（包括已选课但未学习的课程）
+		List<Map<String, Object>> enrollmentAndProgressList = learningProgressMapper.getEnrollmentAndProgressList(userId);
 		
 		// 转换为VO列表
 		List<LearningVO> learningVOList = new ArrayList<>();
 		
-		for (LearningProgress progress : progressList) {
-			// 获取课程信息
-			Course course = courseMapper.selectById(progress.getCourseId());
-			if (course == null) {
-				continue;
-			}
-			
-			// 获取小节信息
-			CourseSection section = courseSectionMapper.selectById(progress.getSectionId());
-			
-			// 计算上次学习时间
-			String lastLearnTime = formatTimeAgo(progress.getUpdateTime());
-			
-			// 构建学习进度信息
-			String progressInfo = "";
-			if (section != null) {
-				// 获取章节信息
-				Integer chapterIndex = courseSectionMapper.getChapterIndexBySectionId(progress.getSectionId());
-				Integer sectionIndex = courseSectionMapper.getSectionIndex(progress.getSectionId());
-				
-				if (chapterIndex != null && sectionIndex != null) {
-					progressInfo = "第" + chapterIndex + "章-第" + sectionIndex + "节";
-				} else {
-					progressInfo = section.getTitle();
-				}
-			}
+		for (Map<String, Object> record : enrollmentAndProgressList) {
+			Long courseId = ((Number) record.get("course_id")).longValue();
+			String courseName = (String) record.get("course_name");
+			String description = (String) record.get("description");
+			String courseCover = (String) record.get("course_cover");
+			Long teacherId = record.get("teacher_id") != null ? ((Number) record.get("teacher_id")).longValue() : null;
 			
 			// 获取教师名称
 			String teacherName = "未知讲师";
-			if (course.getTeacherId() != null) {
-				Teacher teacher = teacherMapper.getByUserId(course.getTeacherId());
+			if (teacherId != null) {
+				Teacher teacher = teacherMapper.getByUserId(teacherId);
 				if (teacher != null) {
 					teacherName = teacher.getName();
 				}
 			}
 			
+			// 处理学习进度信息
+			Long progressId = record.get("progress_id") != null ? ((Number) record.get("progress_id")).longValue() : null;
+			Long sectionId = record.get("section_id") != null ? ((Number) record.get("section_id")).longValue() : null;
+			LocalDateTime updateTime = record.get("update_time") != null ? (LocalDateTime) record.get("update_time") : null;
+			LocalDateTime enrollTime = record.get("enroll_time") != null ? (LocalDateTime) record.get("enroll_time") : null;
+			
+			String lastLearn;
+			String progressInfo;
+			
+			if (progressId != null) {
+				// 有学习记录
+				lastLearn = formatTimeAgo(updateTime);
+				
+				// 获取小节信息
+				progressInfo = "未开始学习";
+				if (sectionId != null) {
+					CourseSection section = courseSectionMapper.selectById(sectionId);
+					if (section != null) {
+						// 获取章节信息
+						Integer chapterIndex = courseSectionMapper.getChapterIndexBySectionId(sectionId);
+						Integer sectionIndex = courseSectionMapper.getSectionIndex(sectionId);
+						
+						if (chapterIndex != null && sectionIndex != null) {
+							progressInfo = "第" + chapterIndex + "章-第" + sectionIndex + "节";
+						} else {
+							progressInfo = section.getTitle();
+						}
+					}
+				}
+			} else {
+				// 没有学习记录，只有选课记录
+				lastLearn = enrollTime != null ? "选课于" + formatTimeAgo(enrollTime) : "未知时间";
+				progressInfo = "未开始学习";
+			}
+			
 			// 构建LearningVO对象并添加到列表
 			LearningVO learningVO = LearningVO.builder()
-					.id(progress.getId())
-					.courseId(course.getId().intValue())
-					.courseName(course.getTitle())
-					.description(course.getDescription())
-					.courseCover(course.getCoverUrl())
+					.id(progressId != null ? progressId : courseId) // 如果没有学习记录，使用课程ID作为标识
+					.courseId(courseId.intValue())
+					.courseName(courseName)
+					.description(description)
+					.courseCover(courseCover)
 					.teacherName(teacherName)
-					.lastLearn(lastLearnTime)
+					.lastLearn(lastLearn)
 					.lastLearnProgress(progressInfo)
 					.build();
 			

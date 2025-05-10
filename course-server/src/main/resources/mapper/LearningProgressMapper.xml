@@ -53,5 +53,54 @@
         WHERE lp.user_id = #{userId}
         ORDER BY lp.update_time DESC
     </select>
+    
+    <!-- 获取用户的学习记录和选课记录（包括已选课但没有学习记录的课程） -->
+    <select id="getEnrollmentAndProgressList" resultType="java.util.HashMap">
+        SELECT 
+            c.id as course_id,
+            c.title as course_name,
+            c.description,
+            c.cover_url as course_cover,
+            c.teacher_id,
+            ce.enroll_time,
+            ce.status as enrollment_status,
+            ce.expiry_time,
+            lp.id as progress_id,
+            lp.section_id,
+            lp.progress,
+            lp.status as progress_status,
+            lp.update_time
+        FROM 
+            course_enrollment ce
+        JOIN 
+            course c ON ce.course_id = c.id
+        LEFT JOIN 
+            (
+                SELECT 
+                    lp1.*
+                FROM 
+                    learning_progress lp1
+                JOIN 
+                    (
+                        SELECT 
+                            course_id, 
+                            MAX(update_time) as latest_time
+                        FROM 
+                            learning_progress
+                        WHERE 
+                            user_id = #{userId}
+                        GROUP BY 
+                            course_id
+                    ) lp2 ON lp1.course_id = lp2.course_id AND lp1.update_time = lp2.latest_time
+                WHERE 
+                    lp1.user_id = #{userId}
+            ) lp ON ce.course_id = lp.course_id
+        WHERE 
+            ce.user_id = #{userId}
+            AND ce.status = 0 /* 正常状态的选课记录 */
+        ORDER BY 
+            CASE WHEN lp.update_time IS NULL THEN 0 ELSE 1 END DESC, /* 有学习记录的排在前面 */
+            COALESCE(lp.update_time, ce.enroll_time) DESC /* 按最近学习时间或选课时间排序 */
+    </select>
 
 </mapper> 
