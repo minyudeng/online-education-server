@@ -5,6 +5,8 @@ import net.dmy.courseserver.model.entity.LearningProgress;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 /**
  * 学习进度数据访问层
  *
@@ -45,5 +47,12 @@ public interface LearningProgressMapper extends BaseMapper<LearningProgress> {
 	 * @return 最近的学习进度记录，如果没有则返回null
 	 */
 	LearningProgress getLatestProgressByUser(@Param("userId") Long userId);
+	
+	/**
+	 * 获取用户所有的学习记录，用于分页查询
+	 * @param userId 用户ID
+	 * @return 学习进度记录列表
+	 */
+	List<LearningProgress> getProgressListByUserWithPaging(@Param("userId") Long userId);
 
 }

@@ -2,6 +2,8 @@ package net.dmy.courseserver.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import net.dmy.courseserver.mapper.CourseMapper;
 import net.dmy.courseserver.mapper.CourseSectionMapper;
 import net.dmy.courseserver.mapper.LearningProgressMapper;
@@ -18,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 学习进度服务实现类
@@ -119,70 +123,6 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 		}
 	}
 
-	@Override
-	public LearningVO getLearningVO(Long userId) {
-		// 获取用户最近学习的课程进度记录
-		LearningProgress latestProgress = learningProgressMapper.getLatestProgressByUser(userId);
-		
-		if (latestProgress == null) {
-			// 用户没有学习记录，返回空数据
-			return LearningVO.builder()
-					.courseName("暂无学习记录")
-					.lastLearn("--")
-					.lastLearnProgress("--")
-					.build();
-		}
-		
-		// 获取课程信息
-		Course course = courseMapper.selectById(latestProgress.getCourseId());
-		if (course == null) {
-			return LearningVO.builder()
-					.courseName("课程不存在")
-					.lastLearn("--")
-					.lastLearnProgress("--")
-					.build();
-		}
-		
-		// 获取小节信息
-		CourseSection section = courseSectionMapper.selectById(latestProgress.getSectionId());
-		
-		// 计算上次学习时间
-		String lastLearnTime = formatTimeAgo(latestProgress.getUpdateTime());
-		
-		// 构建学习进度信息
-		String progressInfo = "";
-		if (section != null) {
-			// 获取章节信息
-			Integer chapterIndex = courseSectionMapper.getChapterIndexBySectionId(latestProgress.getSectionId());
-			Integer sectionIndex = courseSectionMapper.getSectionIndex(latestProgress.getSectionId());
-			
-			if (chapterIndex != null && sectionIndex != null) {
-				progressInfo = "第" + chapterIndex + "章-第" + sectionIndex + "节";
-			} else {
-				progressInfo = section.getTitle();
-			}
-		}
-		
-		// 获取教师名称
-		String teacherName = "未知讲师";
-		if (course.getTeacherId() != null) {
-			Teacher teacher = teacherMapper.getByUserId(course.getTeacherId());
-			if (teacher != null) {
-				teacherName = teacher.getName();
-			}
-		}
-		
-		// 构建并返回LearningVO
-		return LearningVO.builder()
-				.courseId(course.getId().intValue())
-				.courseName(course.getTitle())
-				.description(course.getDescription())
-				.courseCover(course.getCoverUrl())
-				.teacherName(teacherName)
-				.lastLearn(lastLearnTime)
-				.lastLearnProgress(progressInfo)
-				.build();
-	}
 	
 	/**
 	 * 格式化时间为"多久前"的形式
@@ -218,5 +158,71 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 		
 		long years = ChronoUnit.YEARS.between(dateTime, now);
 		return years + "年前";
+	}
+
+	@Override
+	public PageInfo<LearningVO> getLearningVOList(Long userId, int pageNum, int pageSize) {
+		// 使用PageHelper开始分页
+		PageHelper.startPage(pageNum, pageSize);
+		
+		// 获取用户的学习进度记录列表
+		List<LearningProgress> progressList = learningProgressMapper.getProgressListByUserWithPaging(userId);
+		
+		// 转换为VO列表
+		List<LearningVO> learningVOList = new ArrayList<>();
+		
+		for (LearningProgress progress : progressList) {
+			// 获取课程信息
+			Course course = courseMapper.selectById(progress.getCourseId());
+			if (course == null) {
+				continue;
+			}
+			
+			// 获取小节信息
+			CourseSection section = courseSectionMapper.selectById(progress.getSectionId());
+			
+			// 计算上次学习时间
+			String lastLearnTime = formatTimeAgo(progress.getUpdateTime());
+			
+			// 构建学习进度信息
+			String progressInfo = "";
+			if (section != null) {
+				// 获取章节信息
+				Integer chapterIndex = courseSectionMapper.getChapterIndexBySectionId(progress.getSectionId());
+				Integer sectionIndex = courseSectionMapper.getSectionIndex(progress.getSectionId());
+				
+				if (chapterIndex != null && sectionIndex != null) {
+					progressInfo = "第" + chapterIndex + "章-第" + sectionIndex + "节";
+				} else {
+					progressInfo = section.getTitle();
+				}
+			}
+			
+			// 获取教师名称
+			String teacherName = "未知讲师";
+			if (course.getTeacherId() != null) {
+				Teacher teacher = teacherMapper.getByUserId(course.getTeacherId());
+				if (teacher != null) {
+					teacherName = teacher.getName();
+				}
+			}
+			
+			// 构建LearningVO对象并添加到列表
+			LearningVO learningVO = LearningVO.builder()
+					.id(progress.getId())
+					.courseId(course.getId().intValue())
+					.courseName(course.getTitle())
+					.description(course.getDescription())
+					.courseCover(course.getCoverUrl())
+					.teacherName(teacherName)
+					.lastLearn(lastLearnTime)
+					.lastLearnProgress(progressInfo)
+					.build();
+			
+			learningVOList.add(learningVO);
+		}
+		
+		// 创建PageInfo对象
+		return new PageInfo<>(learningVOList);
 	}
 }

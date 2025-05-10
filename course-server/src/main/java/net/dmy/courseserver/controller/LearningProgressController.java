@@ -1,5 +1,6 @@
 package net.dmy.courseserver.controller;
 
+import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import net.dmy.common.response.Result;
@@ -93,18 +94,24 @@ public class LearningProgressController {
 	}
 
 	/**
-	 * 获取学生最近学习的课程信息
-	 * @return 学习信息
+	 * 分页获取学生的学习记录列表
+	 * @param pageNum 页码，默认为1
+	 * @param pageSize 每页大小，默认为10
+	 * @return 分页的学习记录列表
 	 */
-	@GetMapping("/progress")
-	public Result<LearningVO> getLearningVO(HttpServletRequest request){
+	@GetMapping("/progress/list")
+	public Result<PageInfo<LearningVO>> getLearningVOList(
+			@RequestParam(defaultValue = "1") Integer pageNum, 
+			@RequestParam(defaultValue = "10") Integer pageSize, 
+			HttpServletRequest request) {
+		
 		// 获取当前用户ID
 		Long userId = jwtUtil.getCurrentUser(request).getId();
 		
-		// 调用服务获取学习进度信息
-		LearningVO learningVO = learningProgressService.getLearningVO(userId);
+		// 调用服务获取分页的学习进度列表
+		PageInfo<LearningVO> pageInfo = learningProgressService.getLearningVOList(userId, pageNum, pageSize);
 		
-		return Result.success(learningVO);
+		return Result.success(pageInfo);
 	}
 
 }

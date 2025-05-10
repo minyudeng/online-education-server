@@ -47,4 +47,11 @@
         LIMIT 1
     </select>
 
+    <select id="getProgressListByUserWithPaging" resultType="net.dmy.courseserver.model.entity.LearningProgress">
+        SELECT lp.*
+        FROM learning_progress lp
+        WHERE lp.user_id = #{userId}
+        ORDER BY lp.update_time DESC
+    </select>
+
 </mapper> 

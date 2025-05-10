@@ -14,6 +14,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class LearningVO {
+    // 主键id
+    private Long id;
+    
     // 课程相关
     private Integer courseId;
 

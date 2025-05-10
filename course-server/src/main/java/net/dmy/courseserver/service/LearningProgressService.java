@@ -1,5 +1,6 @@
 package net.dmy.courseserver.service;
 
+import com.github.pagehelper.PageInfo;
 import net.dmy.courseserver.model.entity.LearningProgress;
 import net.dmy.courseserver.model.vo.LearningVO;
 
@@ -50,12 +51,15 @@ public interface LearningProgressService {
 	 * @return 是否成功
 	 */
 	boolean markSectionCompleted(Long userId, Long courseId, Long sectionId);
+
 	
 	/**
-	 * 获取用户最近学习的课程信息
+	 * 获取用户学习记录列表
 	 * @param userId 用户ID
-	 * @return 学习信息VO
+	 * @param pageNum 页码
+	 * @param pageSize 每页大小
+	 * @return 分页的学习记录列表
 	 */
-	LearningVO getLearningVO(Long userId);
+	PageInfo<LearningVO> getLearningVOList(Long userId, int pageNum, int pageSize);
 
 }
