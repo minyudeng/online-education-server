@@ -1,6 +1,7 @@
 package net.dmy.courseserver.service;
 
 import net.dmy.courseserver.model.entity.LearningProgress;
+import net.dmy.courseserver.model.vo.LearningVO;
 
 /**
  * 学习进度服务接口
@@ -49,5 +50,12 @@ public interface LearningProgressService {
 	 * @return 是否成功
 	 */
 	boolean markSectionCompleted(Long userId, Long courseId, Long sectionId);
+	
+	/**
+	 * 获取用户最近学习的课程信息
+	 * @param userId 用户ID
+	 * @return 学习信息VO
+	 */
+	LearningVO getLearningVO(Long userId);
 
 }

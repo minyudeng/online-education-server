@@ -2,16 +2,22 @@ package net.dmy.courseserver.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import net.dmy.courseserver.mapper.CourseMapper;
 import net.dmy.courseserver.mapper.CourseSectionMapper;
 import net.dmy.courseserver.mapper.LearningProgressMapper;
+import net.dmy.courseserver.mapper.TeacherMapper;
+import net.dmy.courseserver.model.entity.Course;
 import net.dmy.courseserver.model.entity.CourseSection;
 import net.dmy.courseserver.model.entity.LearningProgress;
+import net.dmy.courseserver.model.entity.Teacher;
+import net.dmy.courseserver.model.vo.LearningVO;
 import net.dmy.courseserver.service.LearningProgressService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 /**
  * 学习进度服务实现类
@@ -27,6 +33,12 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 
 	@Autowired
 	private CourseSectionMapper courseSectionMapper;
+
+	@Autowired
+	private TeacherMapper teacherMapper;
+	
+	@Autowired
+	private CourseMapper courseMapper;
 
 	@Override
 	public LearningProgress getProgress(Long userId, Long courseId, Long sectionId) {
@@ -107,4 +119,97 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 		}
 	}
 
+	@Override
+	public LearningVO getLearningVO(Long userId) {
+		// 获取用户最近学习的课程进度记录
+		LearningProgress latestProgress = learningProgressMapper.getLatestProgressByUser(userId);
+		
+		if (latestProgress == null) {
+			// 用户没有学习记录，返回空数据
+			return LearningVO.builder()
+					.courseName("暂无学习记录")
+					.lastLearn("--")
+					.lastLearnProgress("--")
+					.build();
+		}
+		
+		// 获取课程信息
+		Course course = courseMapper.selectById(latestProgress.getCourseId());
+		if (course == null) {
+			return LearningVO.builder()
+					.courseName("课程不存在")
+					.lastLearn("--")
+					.lastLearnProgress("--")
+					.build();
+		}
+		
+		// 获取小节信息
+		CourseSection section = courseSectionMapper.selectById(latestProgress.getSectionId());
+		
+		// 计算上次学习时间
+		String lastLearnTime = formatTimeAgo(latestProgress.getUpdateTime());
+		
+		// 构建学习进度信息
+		String progressInfo = "";
+		if (section != null) {
+			// 获取章节信息
+			Integer chapterIndex = courseSectionMapper.getChapterIndexBySectionId(latestProgress.getSectionId());
+			Integer sectionIndex = courseSectionMapper.getSectionIndex(latestProgress.getSectionId());
+			
+			if (chapterIndex != null && sectionIndex != null) {
+				progressInfo = "第" + chapterIndex + "章-第" + sectionIndex + "节";
+			} else {
+				progressInfo = section.getTitle();
+			}
+		}
+
+		// 获取教师名
+		Teacher teacher =  teacherMapper.getByUserId(course.getTeacherId());
+
+		// 构建并返回LearningVO
+		return LearningVO.builder()
+				.courseId(course.getId().intValue())
+				.courseName(course.getTitle())
+				.description(course.getDescription())
+				.teacherName(teacher.getName())
+				.lastLearn(lastLearnTime)
+				.lastLearnProgress(progressInfo)
+				.build();
+	}
+	
+	/**
+	 * 格式化时间为"多久前"的形式
+	 * @param dateTime 时间
+	 * @return 格式化后的字符串
+	 */
+	private String formatTimeAgo(LocalDateTime dateTime) {
+		if (dateTime == null) {
+			return "--";
+		}
+		
+		LocalDateTime now = LocalDateTime.now();
+		long minutes = ChronoUnit.MINUTES.between(dateTime, now);
+		
+		if (minutes < 60) {
+			return minutes <= 0 ? "刚刚" : minutes + "分钟前";
+		}
+		
+		long hours = ChronoUnit.HOURS.between(dateTime, now);
+		if (hours < 24) {
+			return hours + "小时前";
+		}
+		
+		long days = ChronoUnit.DAYS.between(dateTime, now);
+		if (days < 30) {
+			return days + "天前";
+		}
+		
+		long months = ChronoUnit.MONTHS.between(dateTime, now);
+		if (months < 12) {
+			return months + "个月前";
+		}
+		
+		long years = ChronoUnit.YEARS.between(dateTime, now);
+		return years + "年前";
+	}
 }

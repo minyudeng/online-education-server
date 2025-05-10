@@ -38,5 +38,13 @@
         WHERE user_id = #{userId} 
         AND course_id = #{courseId}
     </select>
+    
+    <!-- 获取用户最近的学习记录 -->
+    <select id="getLatestProgressByUser" resultMap="BaseResultMap">
+        SELECT * FROM learning_progress 
+        WHERE user_id = #{userId}
+        ORDER BY update_time DESC
+        LIMIT 1
+    </select>
 
 </mapper> 

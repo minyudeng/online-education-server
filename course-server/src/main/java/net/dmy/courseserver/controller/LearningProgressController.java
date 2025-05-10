@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import net.dmy.common.response.Result;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.model.entity.LearningProgress;
+import net.dmy.courseserver.model.vo.LearningVO;
 import net.dmy.courseserver.service.LearningProgressService;
 import org.springframework.web.bind.annotation.*;
 
@@ -89,6 +90,21 @@ public class LearningProgressController {
 		Long userId = jwtUtil.getCurrentUser(request).getId();
 		boolean result = learningProgressService.markSectionCompleted(userId, courseId, sectionId);
 		return Result.success(result);
+	}
+
+	/**
+	 * 获取学生最近学习的课程信息
+	 * @return 学习信息
+	 */
+	@GetMapping("/progress")
+	public Result<LearningVO> getLearningVO(HttpServletRequest request){
+		// 获取当前用户ID
+		Long userId = jwtUtil.getCurrentUser(request).getId();
+		
+		// 调用服务获取学习进度信息
+		LearningVO learningVO = learningProgressService.getLearningVO(userId);
+		
+		return Result.success(learningVO);
 	}
 
 }

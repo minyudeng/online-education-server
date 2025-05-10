@@ -8,4 +8,32 @@
         SET url = #{url}
         WHERE id = #{id}
     </update>
+
+    <select id="getChapterIndexBySectionId" resultType="java.lang.Integer">
+        SELECT (
+            SELECT COUNT(*) + 1 FROM course_chapter c2
+            WHERE c2.course_id = c1.course_id
+              AND c2.sort &lt; c1.sort
+              AND c2.is_deleted = 0
+        ) AS chapter_index
+        FROM course_section s
+        INNER JOIN course_chapter c1 ON s.chapter_id = c1.id
+        WHERE s.id = #{sectionId}
+          AND s.is_deleted = 0
+          AND c1.is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="getSectionIndex" resultType="java.lang.Integer">
+        SELECT (
+            SELECT COUNT(*) + 1 FROM course_section s2
+            WHERE s2.chapter_id = s1.chapter_id
+              AND s2.sort &lt; s1.sort
+              AND s2.is_deleted = 0
+        ) AS section_index
+        FROM course_section s1
+        WHERE s1.id = #{sectionId}
+          AND s1.is_deleted = 0
+        LIMIT 1
+    </select>
 </mapper>
