@@ -414,10 +414,24 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		
 		// 按关键词搜索
 		if (StringUtils.hasText(keyword)) {
+			// 先查找匹配关键词的教师ID
+			List<Long> teacherIds = new ArrayList<>();
+			List<Teacher> teachers = teacherMapper.selectList(
+				new LambdaQueryWrapper<Teacher>()
+					.like(Teacher::getName, keyword)
+			);
+			if (!teachers.isEmpty()) {
+				teacherIds.addAll(teachers.stream().map(Teacher::getUserId).toList());
+			}
+			
+			// 构建查询条件：课程标题、描述匹配或教师名匹配
+			final List<Long> finalTeacherIds = teacherIds;
 			queryWrapper.and(wrapper -> 
 				wrapper.like("title", keyword)
 					.or()
 					.like("description", keyword)
+					.or()
+					.in(!finalTeacherIds.isEmpty(), "teacher_id", finalTeacherIds)
 			);
 		}
 		
