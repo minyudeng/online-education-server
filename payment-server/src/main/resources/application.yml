@@ -19,3 +19,9 @@ logging:
 
 seata:
   enabled: false
+
+alipay:
+  app-id: 2021000148669092
+  app-private-key:
+  alipay-public-key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA05vNfqMoj9wRTZ9+P6EwcWP3zqujazJ8aFGKWgNKGfvsdC3aAGqtAYSw4t/sj0PUd6cO12omHhEBt8aGL5LP3SlFtxtGAXy8RToXBVuPgICpvBipUGDQtVHHuHamzHICSohwlTkA50svFCbzUg2627Ihzum8zH6bA39EBEhQw8sqORPvNxO1lg5NyNO3ku42svpDpaQqCgIIUCI3bFFz7622ICEZAJPQIatdIu29VpJDqTbjFH6//TLya5HpUBJzbcHWVjM4pki5TnP7XTcQMCWa9yZ4ro2UAwT9iypTIfPJZVpht4iKHgsxo92Jg0zwu3jMwK3FmylPqPocwPF2pQIDAQAB
+  notify-url:
