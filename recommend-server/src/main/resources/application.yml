@@ -12,10 +12,20 @@ spring:
   config:
     import:
       - optional:nacos:datasource.yml
+      - optional:nacos:jwt.yml
 # 11
 logging:
   level:
-    net.dmy.recommendserver: DEBUG
+    root: INFO
+    net.dmy.recommendserver: INFO
+    net.dmy.recommendserver.service.impl: DEBUG
+    net.dmy.recommendserver.utils: DEBUG
 
 seata:
   enabled: false
+
+# 自定义白名单配置
+security:
+  whitelist:
+    urls:
+      - /recommend/internal/**

@@ -33,6 +33,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * 课程控制器
  *
@@ -208,11 +210,20 @@ public class CourseController {
 	}
 
 	/**
+	 * 获得推荐课程
+	 */
+	@GetMapping("/recommend/card-list")
+	public Result<List<CourseCardVO>> getRecommendCourseCardList(HttpServletRequest request){
+		Long userId = jwtUtil.getCurrentUser(request).getId();
+		List<CourseCardVO> list = courseService.getRecommendCourseCardList(userId);
+		return Result.success(list);
+	}
+
+	/**
 	 * 重建Elasticsearch索引
 	 */
 	@PostMapping("/rebuild-index")
 	@Operation(summary = "重建Elasticsearch索引", description = "清空并重新同步所有已发布课程到Elasticsearch")
-	@RequiresPermissions("system:course:admin")
 	public Result<Boolean> rebuildIndex() {
 		try {
 			boolean result = courseEsTask.manualSyncCourses();
@@ -233,7 +244,6 @@ public class CourseController {
 	@PostMapping("/sync-course/{courseId}")
 	@Operation(summary = "同步单个课程到Elasticsearch", description = "将指定课程同步到Elasticsearch索引")
 	public Result<Boolean> syncCourseToEs(@PathVariable Long courseId) {
-		// 这个API不再单独处理单个课程
 		// 为了保持API兼容性，调用总体同步
 		try {
 			boolean result = courseEsTask.manualSyncCourses();

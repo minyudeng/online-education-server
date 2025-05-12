@@ -10,8 +10,10 @@ import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
+import net.dmy.common.pojo.dto.RecommendCourseDTO;
 import net.dmy.common.pojo.entity.Todo;
 import net.dmy.common.utils.JwtUtil;
+import net.dmy.courseserver.feign.RecommendFeignClient;
 import net.dmy.courseserver.mapper.*;
 import net.dmy.courseserver.model.document.CourseDocument;
 import net.dmy.courseserver.model.dto.CourseChapterDTO;
@@ -36,6 +38,7 @@ import net.dmy.courseserver.service.CourseService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
 import org.springframework.data.elasticsearch.core.SearchHit;
 import org.springframework.data.elasticsearch.core.SearchHits;
@@ -105,6 +108,9 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 
 	@Autowired
 	private ElasticsearchTemplate elasticsearchTemplate;
+
+	@Autowired
+	private RecommendFeignClient recommendFeignClient;
 
 	@Override
 	@Transactional
@@ -451,26 +457,26 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 			
 			// 添加排序
 			if (StringUtils.hasText(sortBy)) {
-				org.springframework.data.domain.Sort sort = null;
+				Sort sort = null;
 				switch (sortBy) {
 					case "newest":
-						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createTime");
+						sort = Sort.by(Sort.Direction.DESC, "createTime");
 						break;
 					case "popular":
-						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "learningCount");
+						sort = Sort.by(Sort.Direction.DESC, "learningCount");
 						break;
 					case "price-asc":
-						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.ASC, "price");
+						sort = Sort.by(Sort.Direction.ASC, "price");
 						break;
 					case "price-desc":
-						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "price");
+						sort = Sort.by(Sort.Direction.DESC, "price");
 						break;
 					default:
-						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createTime");
+						sort = Sort.by(Sort.Direction.DESC, "createTime");
 				}
 				query.addSort(sort);
 			} else {
-				query.addSort(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createTime"));
+				query.addSort(Sort.by(Sort.Direction.DESC, "createTime"));
 			}
 			
 			// 执行查询
@@ -683,6 +689,30 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		}
 		
 		return courseShowVO;
+	}
+
+	@Override
+	public List<CourseCardVO> getRecommendCourseCardList(Long userId) {
+		List<RecommendCourseDTO> recommendCourses = recommendFeignClient.getPersonalizedRecommendations(userId, 3).getData();
+		List<CourseCardVO> cardVOS = new ArrayList<>();
+		if (recommendCourses != null && !recommendCourses.isEmpty()) {
+			for (RecommendCourseDTO recommendCourseDTO : recommendCourses) {
+				CourseCardVO cardVO = new CourseCardVO();
+				BeanUtils.copyProperties(recommendCourseDTO, cardVO);
+
+				Course dbCourse = courseMapper.selectById(recommendCourseDTO.getId());
+
+				cardVO.setCategoryId(dbCourse.getCategoryId());
+
+				cardVO.setAvgRating(courseReviewMapper.calculateAvgRating(recommendCourseDTO.getId()));
+
+				Teacher teacher = teacherMapper.getByUserId(dbCourse.getTeacherId());
+				cardVO.setTeacherName(teacher.getName());
+				cardVOS.add(cardVO);
+			}
+			return cardVOS;
+		}
+		return List.of();
 	}
 
 	@Override

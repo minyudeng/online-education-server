@@ -13,6 +13,8 @@ import net.dmy.courseserver.model.vo.CourseDetailVO;
 import net.dmy.courseserver.model.vo.CoursePageVO;
 import net.dmy.courseserver.model.vo.CourseShowVO;
 
+import java.util.List;
+
 /**
  * 课程服务接口
  *
@@ -96,4 +98,5 @@ public interface CourseService extends IService<Course> {
 	 */
 	CourseShowVO getCourseShow(Long courseId, Long userId);
 
+    List<CourseCardVO> getRecommendCourseCardList(Long userId);
 }
