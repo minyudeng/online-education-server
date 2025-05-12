@@ -8,7 +8,7 @@ spring:
     #发送邮件的账户
     username: dmy1024@qq.com
     #授权码
-    password: nlhwfbcxdkzrdedh
+    password: anldyialswzjdffe
     test-connection: true
     properties:
       mail:

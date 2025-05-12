@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
 
 /**
  * 用户控制器
@@ -229,6 +231,48 @@ public class SysUserController {
 		Long userId = sysUserService.getCurrentUser(request).getId();
 		Boolean result = sysUserService.updatePassword(newPassword, oldPassword, userId);
 		return Result.success(result);
+	}
+
+	/**
+	 * 更新用户角色
+	 * @param userId 用户ID
+	 * @param roleInfo 角色信息
+	 * @return 更新结果
+	 */
+	@PutMapping("/role/{userId}")
+	@Operation(summary = "更新用户角色", description = "允许游客用户更新自己的角色为教师或学生")
+	public Result<String> updateUserRole(
+			@Parameter(description = "用户ID") @PathVariable Long userId,
+			@RequestBody Map<String, Integer> roleInfo) {
+		try {
+			Integer roleId = roleInfo.get("roleId");
+			if (roleId == null) {
+				return Result.fail(400, "角色ID不能为空");
+			}
+			
+			// 只允许将角色更新为教师或学生
+			if (roleId != 2 && roleId != 3) {
+				return Result.fail(400, "只能将角色更新为教师或学生");
+			}
+			
+			// 获取用户当前角色
+			List<String> currentRoles = sysUserService.getUserRoles(userId);
+			
+			// 检查用户是否为游客
+			if (!currentRoles.contains("GUEST")) {
+				return Result.fail(403, "只有游客身份才能修改角色");
+			}
+			
+			// 更新用户角色
+			List<Long> roleIds = new ArrayList<>();
+			roleIds.add(Long.valueOf(roleId));
+			sysUserService.assignUserRoles(userId, roleIds);
+			
+			return Result.success("用户角色更新成功");
+		} catch (Exception e) {
+			log.error("更新用户角色失败: {}", e.getMessage(), e);
+			return Result.fail(500, "更新用户角色失败: " + e.getMessage());
+		}
 	}
 
 }
