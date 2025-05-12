@@ -13,6 +13,7 @@ import net.dmy.common.exception.BusinessException;
 import net.dmy.common.pojo.entity.Todo;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.mapper.*;
+import net.dmy.courseserver.model.document.CourseDocument;
 import net.dmy.courseserver.model.dto.CourseChapterDTO;
 import net.dmy.courseserver.model.dto.CourseDTO;
 import net.dmy.courseserver.model.dto.CourseReviewDTO;
@@ -27,12 +28,20 @@ import net.dmy.courseserver.model.vo.CourseDataVo;
 import net.dmy.courseserver.model.vo.CourseDetailVO;
 import net.dmy.courseserver.model.vo.CoursePageVO;
 import net.dmy.courseserver.model.vo.CourseShowVO;
+import net.dmy.courseserver.repository.CourseDocumentRepository;
 import net.dmy.courseserver.service.CourseChapterService;
 import net.dmy.courseserver.service.CourseReviewService;
 import net.dmy.courseserver.service.CourseSectionService;
 import net.dmy.courseserver.service.CourseService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
+import org.springframework.data.elasticsearch.core.SearchHit;
+import org.springframework.data.elasticsearch.core.SearchHits;
+import org.springframework.data.elasticsearch.core.query.Criteria;
+import org.springframework.data.elasticsearch.core.query.CriteriaQuery;
+import org.springframework.data.elasticsearch.core.query.Query;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -82,75 +91,82 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 	@Autowired
 	private TodoMapper todoMapper;
 
-	@Autowired CourseEnrollmentMapper courseEnrollmentMapper;
+	@Autowired 
+	private CourseEnrollmentMapper courseEnrollmentMapper;
 
 	@Autowired
 	private CourseCategoryMapper courseCategoryMapper;
-
+	
 	@Autowired
 	private JwtUtil jwtUtil;
 
+	@Autowired
+	private CourseDocumentRepository courseDocumentRepository;
+
+	@Autowired
+	private ElasticsearchTemplate elasticsearchTemplate;
+
 	@Override
-	@Transactional(rollbackFor = Exception.class)
+	@Transactional
 	public Long createCourse(CourseDTO courseDTO, HttpServletRequest request) {
+		// 获取当前用户ID作为教师ID
+		Long teacherId = jwtUtil.getCurrentUser(request).getId();
+
 		Course course = new Course();
 		BeanUtils.copyProperties(courseDTO, course);
-
-		// 设置默认值
+		
+		// 设置教师ID和初始状态
+		course.setTeacherId(teacherId);
 		course.setStatus(CourseStatusEnum.DRAFT.getCode());
+		course.setLearningCount(0);
 		course.setCreateTime(LocalDateTime.now());
 		course.setUpdateTime(LocalDateTime.now());
-		course.setLearningCount(0);
-		course.setDuration(0);
-		course.setIsDeleted(0);
-
-		Long userId = (jwtUtil.getCurrentUser(request).getId());
-		// 设置teacherId
-		course.setTeacherId(userId);
-
+		
 		// 保存课程
-		save(course);
-
+		courseMapper.insert(course);
+		
 		// 为老师添加选课
 		CourseEnrollment courseEnrollment = new CourseEnrollment();
 		courseEnrollment.setCourseId(course.getId());
-		courseEnrollment.setUserId(userId);
+		courseEnrollment.setUserId(teacherId);
 		courseEnrollment.setStatus(0);
 		courseEnrollment.setEnrollTime(LocalDateTime.now());
 		courseEnrollmentMapper.insert(courseEnrollment);
+		
 		return course.getId();
 	}
 
 	@Override
-	@Transactional(rollbackFor = Exception.class)
+	@Transactional
 	public boolean updateCourse(CourseDTO courseDTO, HttpServletRequest request) {
-		Course dbCourse = getById(courseDTO.getId());
-		if (dbCourse == null) {
-			log.error("课程不存在, id: {}", courseDTO.getId());
+		// 验证课程存在并获取原课程信息
+		Course existingCourse = getById(courseDTO.getId());
+		if (existingCourse == null) {
 			throw new BusinessException("课程不存在");
 		}
-
-		if (courseDTO.getStatus() == null){
-			courseDTO.setStatus(dbCourse.getStatus());
+		
+		if (courseDTO.getStatus() == null) {
+			courseDTO.setStatus(existingCourse.getStatus());
 		}
-
+		
 		Course course = new Course();
 		BeanUtils.copyProperties(courseDTO, course);
 		course.setUpdateTime(LocalDateTime.now());
+		
 		// 从草稿变待发布，新增代办
-		if (dbCourse.getStatus().equals(CourseStatusEnum.DRAFT.getCode())
+		if (existingCourse.getStatus().equals(CourseStatusEnum.DRAFT.getCode())
 				&& courseDTO.getStatus().equals(CourseStatusEnum.PENDING_REVIEW.getCode())) {
-
+			
 			// 从token中获取用户id
 			Long uid = jwtUtil.getCurrentUser(request).getId();
 			// 构建todo
 			Todo todo = Todo.builder()
-				.title("审核新课程：" + dbCourse.getTitle())
+				.title("审核新课程：" + existingCourse.getTitle())
 				.priority("中")
 				.createTime(LocalDateTime.now())
 				.status(0)
 				.userId(uid)
-				.relatedId(dbCourse.getId())
+				.relatedId(existingCourse.getId())
 				.relatedType("COURSE")
 				.description("有一个待处理的新课程")
 				.deadline(null)
@@ -158,16 +174,19 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 			// 新增代办
 			todoMapper.insert(todo);
 		}
-
+		
 		// 从待审核到草稿或者已发布，更新代办
-		if (dbCourse.getStatus().equals(CourseStatusEnum.PENDING_REVIEW.getCode())
+		if (existingCourse.getStatus().equals(CourseStatusEnum.PENDING_REVIEW.getCode())
 				&& (courseDTO.getStatus().equals(CourseStatusEnum.DRAFT.getCode())
 						|| courseDTO.getStatus().equals(CourseStatusEnum.PUBLISHED.getCode()))) {
 			Todo todo = todoMapper.selectOne(new LambdaQueryWrapper<Todo>().eq(Todo::getRelatedType, "COURSE")
-				.eq(Todo::getRelatedId, dbCourse.getId())
+				.eq(Todo::getRelatedId, existingCourse.getId())
 				.eq(Todo::getStatus, 0));
-			todo.setStatus(2);
-			todoMapper.updateById(todo);
+			
+			if (todo != null) {
+				todo.setStatus(2);
+				todoMapper.updateById(todo);
+			}
 		}
 		return updateById(course);
 	}
@@ -267,7 +286,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 	}
 
 	@Override
-	@Transactional(rollbackFor = Exception.class)
+	@Transactional
 	public boolean removeCourseById(Long courseId) {
 		Course dbCourse = getById(courseId);
 		if (dbCourse == null) {
@@ -387,6 +406,109 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 	 */
 	@Override
 	public PageInfo<CourseCardVO> getCourseCardList(int current, int size, Long categoryId, String keyword, Integer level, String sortBy) {
+		try {
+			// 构建Elasticsearch查询条件
+			Criteria criteria = new Criteria();
+			
+			// 只查询已发布的课程
+			criteria = criteria.and("status").is(CourseStatusEnum.PUBLISHED.getCode());
+			
+			// 按分类ID筛选（如果有分类ID）
+			if (categoryId != null && categoryId > 0) {
+				// 获取该分类及其所有子分类
+				List<Long> categoryIds = new ArrayList<>();
+				categoryIds.add(categoryId);
+				
+				// 添加子分类
+				List<CourseCategory> childCategories = getChildCategoriesRecursively(categoryId);
+				if (childCategories != null && !childCategories.isEmpty()) {
+					categoryIds.addAll(childCategories.stream().map(CourseCategory::getId).collect(Collectors.toList()));
+				}
+				
+				// 使用terms查询匹配任何一个分类ID
+				criteria = criteria.and("categoryId").in(categoryIds);
+			}
+			
+			// 按关键词搜索
+			if (StringUtils.hasText(keyword)) {
+				// 在title和description字段中搜索关键词
+				Criteria keywordCriteria = new Criteria("title").contains(keyword)
+						.or("description").contains(keyword)
+						.or("teacherName").contains(keyword);
+				criteria = criteria.and(keywordCriteria);
+			}
+			
+			// 按难度级别筛选
+			if (level != null && level > 0) {
+				criteria = criteria.and("level").is(level);
+			}
+			
+			// 构建查询对象
+			Query query = new CriteriaQuery(criteria);
+			
+			// 添加分页
+			query.setPageable(PageRequest.of(current - 1, size));
+			
+			// 添加排序
+			if (StringUtils.hasText(sortBy)) {
+				org.springframework.data.domain.Sort sort = null;
+				switch (sortBy) {
+					case "newest":
+						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createTime");
+						break;
+					case "popular":
+						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "learningCount");
+						break;
+					case "price-asc":
+						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.ASC, "price");
+						break;
+					case "price-desc":
+						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "price");
+						break;
+					default:
+						sort = org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createTime");
+				}
+				query.addSort(sort);
+			} else {
+				query.addSort(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createTime"));
+			}
+			
+			// 执行查询
+			SearchHits<CourseDocument> searchHits = elasticsearchTemplate.search(query, CourseDocument.class);
+			
+			// 转换查询结果为课程卡片VO对象
+			List<CourseCardVO> courseCardVOList = searchHits.getSearchHits().stream()
+					.map(hit -> convertDocumentToCardVO(hit.getContent()))
+					.collect(Collectors.toList());
+			
+			// 创建分页对象
+			PageInfo<CourseCardVO> pageInfo = new PageInfo<>();
+			pageInfo.setList(courseCardVOList);
+			pageInfo.setTotal(searchHits.getTotalHits());
+			pageInfo.setPageNum(current);
+			pageInfo.setPageSize(size);
+			pageInfo.setPages((int) Math.ceil((double) searchHits.getTotalHits() / size));
+			
+			return pageInfo;
+		} catch (Exception e) {
+			log.error("Elasticsearch查询失败，回退到数据库查询", e);
+			return getCourseCardListFromDatabase(current, size, categoryId, keyword, level, sortBy);
+		}
+	}
+	
+	/**
+	 * 将CourseDocument转换为CourseCardVO
+	 */
+	private CourseCardVO convertDocumentToCardVO(CourseDocument document) {
+		CourseCardVO cardVO = new CourseCardVO();
+		BeanUtils.copyProperties(document, cardVO);
+		return cardVO;
+	}
+	
+	/**
+	 * 从数据库获取课程卡片列表（作为Elasticsearch查询的回退方案）
+	 */
+	private PageInfo<CourseCardVO> getCourseCardListFromDatabase(int current, int size, Long categoryId, String keyword, Integer level, String sortBy) {
 		// 设置分页参数
 		PageHelper.startPage(current, size);
 		
@@ -476,55 +598,6 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		return new PageInfo<>(courseCardVOList);
 	}
 
-	@Override
-	public Boolean isEnrolled(Long courseId, Long userId) {
-		CourseEnrollment courseEnrollment = courseEnrollmentMapper.selectOne(
-				new LambdaQueryWrapper<CourseEnrollment>()
-						.eq(CourseEnrollment::getCourseId, courseId)
-						.eq(CourseEnrollment::getUserId, userId)
-						.eq(CourseEnrollment::getStatus, 0)
-		);
-		if (courseEnrollment == null){
-			return false;
-		}
-		if (courseEnrollment.getExpiryTime()!=null && courseEnrollment.getExpiryTime().isBefore(LocalDateTime.now())) {
-			courseEnrollment.setStatus(1);
-			courseEnrollmentMapper.updateById(courseEnrollment);
-			return false;
-		}
-		return true;
-	}
-
-	@Override
-	@Transactional
-	public Boolean enrollCourse(Long courseId, Long userId, Long paymentId, String expiryTime) {
-		CourseEnrollment courseEnrollment = CourseEnrollment
-				.builder()
-				.courseId(courseId)
-				.userId(userId)
-				.status(0)
-				.paymentId(paymentId)
-				.enrollTime(LocalDateTime.now())
-				.build();
-		if (expiryTime != null && !expiryTime.isEmpty()){
-			courseEnrollment.setExpiryTime(LocalDateTime.parse(expiryTime));
-		}
-		if (courseEnrollmentMapper.insert(courseEnrollment) > 0) {
-			Course course = courseMapper.selectById(courseId);
-			// 选课人数
-			Long count = courseEnrollmentMapper.selectCount(
-					new LambdaQueryWrapper<CourseEnrollment>()
-							.eq(CourseEnrollment::getCourseId, courseId)
-							.eq(CourseEnrollment::getStatus, 0)
-			);
-			//更新选课人数
-			course.setLearningCount(Math.toIntExact(count));
-			courseMapper.updateById(course);
-		}
-
-		return true;
-	}
-
 	/**
 	 * 将Course实体转换为CourseCardVO
 	 */
@@ -546,7 +619,7 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		
 		return cardVO;
 	}
-
+	
 	/**
 	 * 递归获取所有子分类
 	 */
@@ -610,6 +683,55 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		}
 		
 		return courseShowVO;
+	}
+
+	@Override
+	public Boolean isEnrolled(Long courseId, Long userId) {
+		CourseEnrollment courseEnrollment = courseEnrollmentMapper.selectOne(
+				new LambdaQueryWrapper<CourseEnrollment>()
+						.eq(CourseEnrollment::getCourseId, courseId)
+						.eq(CourseEnrollment::getUserId, userId)
+						.eq(CourseEnrollment::getStatus, 0)
+		);
+		if (courseEnrollment == null){
+			return false;
+		}
+		if (courseEnrollment.getExpiryTime()!=null && courseEnrollment.getExpiryTime().isBefore(LocalDateTime.now())) {
+			courseEnrollment.setStatus(1);
+			courseEnrollmentMapper.updateById(courseEnrollment);
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	@Transactional
+	public Boolean enrollCourse(Long courseId, Long userId, Long paymentId, String expiryTime) {
+		CourseEnrollment courseEnrollment = CourseEnrollment
+				.builder()
+				.courseId(courseId)
+				.userId(userId)
+				.status(0)
+				.paymentId(paymentId)
+				.enrollTime(LocalDateTime.now())
+				.build();
+		if (expiryTime != null && !expiryTime.isEmpty()){
+			courseEnrollment.setExpiryTime(LocalDateTime.parse(expiryTime));
+		}
+		if (courseEnrollmentMapper.insert(courseEnrollment) > 0) {
+			Course course = courseMapper.selectById(courseId);
+			// 选课人数
+			Long count = courseEnrollmentMapper.selectCount(
+					new LambdaQueryWrapper<CourseEnrollment>()
+							.eq(CourseEnrollment::getCourseId, courseId)
+							.eq(CourseEnrollment::getStatus, 0)
+			);
+			//更新选课人数
+			course.setLearningCount(Math.toIntExact(count));
+			courseMapper.updateById(course);
+		}
+
+		return true;
 	}
 
 }

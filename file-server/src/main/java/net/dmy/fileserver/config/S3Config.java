@@ -16,6 +16,7 @@ import org.springframework.util.StringUtils;
 
 /**
  * AWS S3配置类
+ * @author dmy
  */
 @Configuration
 @Data

@@ -7,7 +7,6 @@ import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.services.s3.model.S3ObjectInputStream;
-import com.amazonaws.util.DateUtils;
 import com.amazonaws.util.IOUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -15,7 +14,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.fileserver.config.S3Config;
 import net.dmy.fileserver.mapper.FileInfoMapper;
@@ -43,6 +41,7 @@ import java.util.stream.Collectors;
 
 /**
  * 文件服务实现类
+ * @author dmy
  */
 @Service
 @Slf4j

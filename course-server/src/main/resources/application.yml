@@ -1,6 +1,9 @@
 server:
   port: 8802
 spring:
+  elasticsearch:
+    uris: http://localhost:9200
+    socket-timeout: 10s
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
   application:

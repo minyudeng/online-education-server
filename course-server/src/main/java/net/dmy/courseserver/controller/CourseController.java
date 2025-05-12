@@ -16,10 +16,13 @@ import net.dmy.common.response.Result;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.mapper.CourseEnrollmentMapper;
 import net.dmy.courseserver.model.dto.CourseDTO;
+import net.dmy.courseserver.model.entity.Course;
 import net.dmy.courseserver.model.entity.CourseEnrollment;
 import net.dmy.courseserver.model.enums.CourseStatusEnum;
 import net.dmy.courseserver.model.vo.*;
+import net.dmy.courseserver.schedule.CourseEsScheduledTask;
 import net.dmy.courseserver.service.CourseService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,9 +46,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class CourseController {
 
 	private final CourseService courseService;
-
 	private final CourseEnrollmentMapper courseEnrollmentMapper;
 	private final JwtUtil jwtUtil;
+	
+	@Autowired
+	private CourseEsScheduledTask courseEsTask;
 
 	/**
 	 * 创建课程
@@ -202,6 +207,45 @@ public class CourseController {
 		return Result.success(courseService.getCourseShow(courseId, jwtUtil.getCurrentUser(request).getId()));
 	}
 
+	/**
+	 * 重建Elasticsearch索引
+	 */
+	@PostMapping("/rebuild-index")
+	@Operation(summary = "重建Elasticsearch索引", description = "清空并重新同步所有已发布课程到Elasticsearch")
+	@RequiresPermissions("system:course:admin")
+	public Result<Boolean> rebuildIndex() {
+		try {
+			boolean result = courseEsTask.manualSyncCourses();
+			if (result) {
+				return Result.success();
+			} else {
+				return Result.fail("重建索引失败");
+			}
+		} catch (Exception e) {
+			log.error("手动触发ES索引重建失败", e);
+			return Result.fail("重建索引失败: " + e.getMessage());
+		}
+	}
 
+	/**
+	 * 同步单个课程到Elasticsearch
+	 */
+	@PostMapping("/sync-course/{courseId}")
+	@Operation(summary = "同步单个课程到Elasticsearch", description = "将指定课程同步到Elasticsearch索引")
+	public Result<Boolean> syncCourseToEs(@PathVariable Long courseId) {
+		// 这个API不再单独处理单个课程
+		// 为了保持API兼容性，调用总体同步
+		try {
+			boolean result = courseEsTask.manualSyncCourses();
+			if (result) {
+				return Result.success();
+			} else {
+				return Result.fail("同步失败");
+			}
+		} catch (Exception e) {
+			log.error("同步课程到Elasticsearch失败", e);
+			return Result.fail("同步失败: " + e.getMessage());
+		}
+	}
 
 }
