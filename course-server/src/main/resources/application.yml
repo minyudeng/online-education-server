@@ -25,4 +25,4 @@ security:
   whitelist:
     urls:
       - /course/*/public/**  # 公开的课程接口
-      - /teacher/public/**   # 公开的教师接口
+      - /course/internal/**

@@ -182,6 +182,21 @@ public class CourseController {
 		return Result.success(result);
 	}
 
+	/**
+	 * 学生选课
+	 */
+	@PostMapping("/internal/enrollment/{courseId}")
+	public Result<Boolean> internalEnrollment(@PathVariable Long courseId, HttpServletRequest request,
+									  @RequestParam(required = false) Long paymentId,
+									  @RequestParam(required = false) String expiryTime) {
+		Long userId = jwtUtil.getCurrentUser(request).getId();
+		if (courseService.isEnrolled(courseId, userId)) {
+			return Result.success(true);
+		}
+		Boolean result = courseService.enrollCourse(courseId, userId, paymentId, expiryTime);
+		return Result.success(result);
+	}
+
 
 	/**
 	 * 获取课程卡片列表
