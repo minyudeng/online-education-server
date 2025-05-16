@@ -47,6 +47,12 @@ public class Message {
    */
   @Schema(description = "关联课程ID")
   private Long courseId;
+
+  /**
+   * 标题
+   */
+  @Schema(description = "标题")
+  private String title;
   
   /**
    * 消息内容
