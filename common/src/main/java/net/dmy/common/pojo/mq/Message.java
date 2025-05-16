@@ -1,6 +1,6 @@
 package net.dmy.common.pojo.mq;
 
-import net.dmy.common.constants.MqConstants;
+import net.dmy.common.mq.MqConstants;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

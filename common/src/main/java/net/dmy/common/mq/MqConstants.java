@@ -1,4 +1,4 @@
-package net.dmy.common.constants;
+package net.dmy.common.mq;
 
 /**
  * RocketMQ 相关常量
