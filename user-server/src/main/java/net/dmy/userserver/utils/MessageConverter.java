@@ -1,6 +1,6 @@
 package net.dmy.userserver.utils;
 
-import net.dmy.userserver.entity.Message;
+import net.dmy.common.pojo.entity.Message;
 import net.dmy.userserver.entity.UserProfile;
 import net.dmy.userserver.mapper.UserProfileMapper;
 import net.dmy.userserver.vo.MessageVO;

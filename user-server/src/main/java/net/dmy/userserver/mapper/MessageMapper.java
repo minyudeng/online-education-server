@@ -1,8 +1,7 @@
 package net.dmy.userserver.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import net.dmy.userserver.entity.Message;
+import net.dmy.common.pojo.entity.Message;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

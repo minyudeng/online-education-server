@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import net.dmy.common.response.Result;
 import net.dmy.common.utils.JwtUtil;
-import net.dmy.userserver.entity.Message;
+import net.dmy.common.pojo.entity.Message;
 import net.dmy.userserver.param.MessageQueryParam;
 import net.dmy.userserver.service.MessageService;
 import net.dmy.userserver.vo.MessageVO;

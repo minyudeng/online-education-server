@@ -1,10 +1,8 @@
 package net.dmy.userserver.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import net.dmy.userserver.entity.Message;
+import net.dmy.common.pojo.entity.Message;
 import net.dmy.userserver.vo.MessageVO;
-
-import java.util.List;
 
 /**
  * 消息服务接口

@@ -6,12 +6,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.dmy.userserver.entity.Message;
+import net.dmy.common.pojo.entity.Message;
 import net.dmy.userserver.mapper.MessageMapper;
 import net.dmy.userserver.service.MessageService;
 import net.dmy.userserver.utils.MessageConverter;
 import net.dmy.userserver.vo.MessageVO;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
