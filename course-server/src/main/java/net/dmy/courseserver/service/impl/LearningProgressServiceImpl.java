@@ -8,7 +8,6 @@ import net.dmy.courseserver.mapper.CourseMapper;
 import net.dmy.courseserver.mapper.CourseSectionMapper;
 import net.dmy.courseserver.mapper.LearningProgressMapper;
 import net.dmy.courseserver.mapper.TeacherMapper;
-import net.dmy.courseserver.model.entity.Course;
 import net.dmy.courseserver.model.entity.CourseSection;
 import net.dmy.courseserver.model.entity.LearningProgress;
 import net.dmy.courseserver.model.entity.Teacher;

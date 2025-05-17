@@ -28,3 +28,5 @@ security:
     urls:
       - /course/*/public/**  # 公开的课程接口
       - /course/internal/**
+      - /course/categories/tree
+      - /course/card-lis

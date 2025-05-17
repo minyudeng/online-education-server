@@ -31,7 +31,6 @@ public class CourseCategoryController {
 	 */
 	@GetMapping("/tree")
 	@Operation(summary = "获取分类树", description = "以树形结构获取所有课程分类")
-	@RequiresPermissions("course:category:list")
 	public Result<List<CourseCategory>> getCategoryTree() {
 		List<CourseCategory> categoryTree = categoryService.getTreeList();
 		return Result.success(categoryTree);

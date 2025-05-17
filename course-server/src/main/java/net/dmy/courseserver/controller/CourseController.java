@@ -13,6 +13,7 @@ import net.dmy.common.response.Result;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.mapper.CourseEnrollmentMapper;
 import net.dmy.courseserver.model.dto.CourseDTO;
+import net.dmy.courseserver.model.dto.CourseStudentDTO;
 import net.dmy.courseserver.model.enums.CourseStatusEnum;
 import net.dmy.courseserver.model.vo.*;
 import net.dmy.courseserver.schedule.CourseEsScheduledTask;
@@ -191,7 +192,16 @@ public class CourseController {
 		return Result.success(result);
 	}
 
-
+	/**
+	 * 获取课程学生列表
+	 */
+	@GetMapping("/students/{courseId}")
+	@RequiresPermissions("system:course:query")
+	@Operation(summary = "获取课程学生列表", description = "根据课程ID获取该课程的所有学生信息")
+	public Result<List<CourseStudentDTO>> getCourseStudents(@PathVariable("courseId") Long courseId) {
+		List<CourseStudentDTO> students = courseService.getCourseStudents(courseId);
+		return Result.success(students);
+	}
 
 	/**
 	 * 获取课程卡片列表
@@ -266,5 +276,7 @@ public class CourseController {
 			return Result.fail("同步失败: " + e.getMessage());
 		}
 	}
+
+	
 
 }

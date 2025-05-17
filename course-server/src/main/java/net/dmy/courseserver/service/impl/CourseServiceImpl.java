@@ -12,9 +12,12 @@ import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
 import net.dmy.common.mq.MqConstants;
 import net.dmy.common.pojo.dto.RecommendCourseDTO;
+import net.dmy.common.pojo.dto.UserDTO;
 import net.dmy.common.pojo.entity.Todo;
+import net.dmy.common.response.Result;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.feign.RecommendFeignClient;
+import net.dmy.courseserver.feign.UserFeignClient;
 import net.dmy.courseserver.mapper.*;
 import net.dmy.courseserver.model.document.CourseDocument;
 import net.dmy.courseserver.model.dto.CourseChapterDTO;
@@ -22,6 +25,7 @@ import net.dmy.courseserver.model.dto.CourseDTO;
 import net.dmy.courseserver.model.dto.CourseReviewDTO;
 import net.dmy.courseserver.model.dto.CourseSectionDTO;
 import net.dmy.courseserver.model.dto.CourseAttachmentDTO;
+import net.dmy.courseserver.model.dto.CourseStudentDTO;
 import net.dmy.courseserver.model.entity.*;
 import net.dmy.courseserver.model.enums.CourseStatusEnum;
 import net.dmy.courseserver.model.vo.CourseCardVO;
@@ -40,6 +44,7 @@ import net.dmy.courseserver.mq.RocketMQProducer;
 import net.dmy.common.pojo.entity.Message;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
@@ -51,8 +56,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -115,6 +124,11 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 
 	@Autowired
 	private RocketMQProducer rocketMQProducer;
+	@Autowired
+    private UserFeignClient userFeignClient;
+
+	@Autowired
+    private LearningProgressServiceImpl learningProgressServiceImpl;
 
 	@Override
 	@Transactional
@@ -780,6 +794,101 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		}
 
 		return true;
+	}
+
+	/**
+	 * 获取课程学生列表
+	 *
+	 * @param courseId 课程ID
+	 * @return 学生列表
+	 */
+	@Override
+	public List<CourseStudentDTO> getCourseStudents(Long courseId) {
+		// 1. 验证课程是否存在
+		Course course = getById(courseId);
+		if (course == null) {
+			throw new RuntimeException("课程不存在");
+		}
+
+		// 2. 查询课程选课记录
+		List<CourseEnrollment> enrollments = courseEnrollmentMapper.selectList(
+			new LambdaQueryWrapper<CourseEnrollment>()
+				.eq(CourseEnrollment::getCourseId, courseId)
+		);
+
+		if (enrollments.isEmpty()) {
+			return Collections.emptyList();
+		}
+
+		// 3. 获取所有用户ID
+		List<Long> userIds = enrollments.stream()
+			.map(CourseEnrollment::getUserId)
+			.collect(Collectors.toList());
+
+		// 4. 获取用户信息
+		List<CourseStudentDTO> result = new ArrayList<>();
+		for (CourseEnrollment enrollment : enrollments) {
+			Long userId = enrollment.getUserId();
+			// 通过Feign调用获取单个用户信息
+			Result<UserDTO> userResult = userFeignClient.getUserById(userId);
+			if (userResult != null && userResult.getData() != null) {
+				UserDTO userInfo = userResult.getData();
+
+				// 获取学习进度
+				Integer progress = learningProgressServiceImpl.calculateCourseProgress(userInfo.getId(),courseId);
+				
+				// 格式化加入时间
+				String joinDateFormatted = formatJoinDate(enrollment.getEnrollTime());
+				
+				CourseStudentDTO studentDTO = CourseStudentDTO.builder()
+					.id(userInfo.getId())
+					.name(userInfo.getUserName())
+					.email(userInfo.getEmail())
+					.progress(progress)
+					.joinDate(enrollment.getEnrollTime())
+					.joinDateFormatted(joinDateFormatted)
+					.build();
+				
+				result.add(studentDTO);
+			}
+		}
+
+		return result;
+	}
+
+
+	/**
+	 * 格式化加入时间
+	 *
+	 * @param joinDate 加入时间
+	 * @return 格式化后的时间字符串
+	 */
+	private String formatJoinDate(LocalDateTime joinDate) {
+		if (joinDate == null) {
+			return "";
+		}
+		
+		LocalDate today = LocalDate.now();
+		LocalDate enrollDate = joinDate.toLocalDate();
+		
+		// 判断是否是今天
+		if (enrollDate.isEqual(today)) {
+			return "今天 " + joinDate.format(DateTimeFormatter.ofPattern("HH:mm"));
+		}
+		
+		// 判断是否是昨天
+		if (enrollDate.isEqual(today.minusDays(1))) {
+			return "昨天 " + joinDate.format(DateTimeFormatter.ofPattern("HH:mm"));
+		}
+		
+		// 判断是否是本周内
+		if (enrollDate.isAfter(today.minusDays(7))) {
+			long days = ChronoUnit.DAYS.between(enrollDate, today);
+			return days + "天前";
+		}
+		
+		// 其他情况，返回具体日期
+		return joinDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 	}
 
 }

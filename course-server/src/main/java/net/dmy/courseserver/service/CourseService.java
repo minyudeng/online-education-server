@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import net.dmy.courseserver.model.dto.CourseDTO;
+import net.dmy.courseserver.model.dto.CourseStudentDTO;
 import net.dmy.courseserver.model.entity.Course;
 import net.dmy.courseserver.model.vo.CourseCardVO;
 import net.dmy.courseserver.model.vo.CourseDataVo;
@@ -99,4 +100,6 @@ public interface CourseService extends IService<Course> {
 	CourseShowVO getCourseShow(Long courseId, Long userId);
 
     List<CourseCardVO> getRecommendCourseCardList(Long userId);
+
+    List<CourseStudentDTO> getCourseStudents(Long courseId);
 }
