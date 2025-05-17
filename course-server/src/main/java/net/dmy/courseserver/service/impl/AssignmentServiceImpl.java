@@ -8,11 +8,14 @@ import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
+import net.dmy.common.mq.MqConstants;
 import net.dmy.common.pojo.dto.UserDTO;
+import net.dmy.common.pojo.entity.Message;
 import net.dmy.courseserver.feign.FileFeignClient;
 import net.dmy.courseserver.feign.UserFeignClient;
 import net.dmy.courseserver.mapper.AssignmentSubmissionMapper;
 import net.dmy.courseserver.mapper.CourseAssignmentMapper;
+import net.dmy.courseserver.mapper.CourseEnrollmentMapper;
 import net.dmy.courseserver.mapper.CourseMapper;
 import net.dmy.courseserver.model.dto.AssignmentDTO;
 import net.dmy.courseserver.model.dto.GradeSubmissionDTO;
@@ -22,6 +25,7 @@ import net.dmy.courseserver.model.entity.CourseAssignment;
 import net.dmy.courseserver.model.vo.AssignmentForStudentVO;
 import net.dmy.courseserver.model.vo.AssignmentVO;
 import net.dmy.courseserver.model.vo.SubmissionVO;
+import net.dmy.courseserver.mq.RocketMQProducer;
 import net.dmy.courseserver.service.AssignmentService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -54,7 +58,10 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
 
 	private final UserFeignClient userFeignClient;
 
+	private final RocketMQProducer rocketMQProducer;
+
 	private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+	private final CourseEnrollmentMapper courseEnrollmentMapper;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -111,6 +118,24 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
 		assignment.setCreateTime(now);
 		assignment.setUpdateTime(now);
 		assignment.setIsDeleted(0);
+
+		List<Long> userIds = courseEnrollmentMapper.getUserIds(assignmentDTO.getCourseId());
+		log.info("用户id有{}", userIds);
+		// 发送发布作业消息
+		for (Long userId : userIds) {
+			Message message = new Message();
+			message.setReceiverId(userId);
+			message.setCourseId(assignmentDTO.getCourseId());
+			message.setSenderId(course.getTeacherId());
+			message.setTitle("选课成功通知");
+			message.setContent("课程：" + course.getTitle() + "发布了一个新作业/测试“" + assignmentDTO.getTitle() +
+					"”，截止时间：" + assignmentDTO.getDeadline() +
+					"，快去完成吧！");
+			message.setSendTime(LocalDateTime.now());
+			message.setMessageType("assignment");
+			rocketMQProducer.sendMessage(MqConstants.Topics.NOTIFICATION_TOPIC, message);
+			log.info("发布通知给{}", userId);
+		}
 
 		save(assignment);
 		return assignment.getId();

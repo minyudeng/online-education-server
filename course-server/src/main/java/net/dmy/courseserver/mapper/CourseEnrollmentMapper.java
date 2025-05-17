@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import net.dmy.courseserver.model.entity.CourseEnrollment;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
  * @author dmy
  * @date 2025−05−06
@@ -11,5 +13,5 @@ import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
 public interface CourseEnrollmentMapper extends BaseMapper<CourseEnrollment> {
-
+    List<Long> getUserIds(Long courseId);
 }
