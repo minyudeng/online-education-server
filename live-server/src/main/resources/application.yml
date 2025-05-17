@@ -12,7 +12,7 @@ spring:
   config:
     import:
       - optional:nacos:datasource.yml
-# 11
+
 logging:
   level:
     net.dmy.liveserver: DEBUG
@@ -20,8 +20,6 @@ logging:
 seata:
   enabled: false
 
-webrtc:
-  server:
-    url: http://124.71.70.84:3000
-  socket:
-    url: http://124.71.70.84:3000
+security:
+  common:
+    enabled: false
