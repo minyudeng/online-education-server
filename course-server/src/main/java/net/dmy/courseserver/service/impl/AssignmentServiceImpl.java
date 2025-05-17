@@ -127,7 +127,7 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
 			message.setReceiverId(userId);
 			message.setCourseId(assignmentDTO.getCourseId());
 			message.setSenderId(course.getTeacherId());
-			message.setTitle("选课成功通知");
+			message.setTitle("作业发布通知");
 			message.setContent("课程：" + course.getTitle() + "发布了一个新作业/测试“" + assignmentDTO.getTitle() +
 					"”，截止时间：" + assignmentDTO.getDeadline() +
 					"，快去完成吧！");

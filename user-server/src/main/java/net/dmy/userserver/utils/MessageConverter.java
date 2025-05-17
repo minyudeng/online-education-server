@@ -193,6 +193,7 @@ public class MessageConverter {
             case "question":
             case "discussion":
                 return "/learn/" + courseId + "/discussion";
+            case "enroll":
             case "course":
             case "material":
                 return "/learn/" + courseId;
