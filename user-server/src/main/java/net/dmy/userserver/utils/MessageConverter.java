@@ -1,9 +1,13 @@
 package net.dmy.userserver.utils;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import net.dmy.common.pojo.entity.Message;
 import net.dmy.userserver.entity.UserProfile;
 import net.dmy.userserver.mapper.UserProfileMapper;
 import net.dmy.userserver.vo.MessageVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +22,7 @@ import java.util.List;
  */
 @Component
 public class MessageConverter {
+    private static final Logger log = LoggerFactory.getLogger(MessageConverter.class);
     @Autowired
     private UserProfileMapper userProfileMapper;
 
@@ -67,23 +72,18 @@ public class MessageConverter {
             vo.setSenderName("系统通知");
         } else {
             // 从数据库获取用户信息
-            UserProfile userProfile = userProfileMapper.selectById(message.getSenderId());
-            
-            if (userProfile != null) {
-                // 如果找到用户信息，使用用户的头像和姓名
-                vo.setAvatarUrl(userProfile.getAvatar() != null && !userProfile.getAvatar().isEmpty()
-                    ? userProfile.getAvatar() : DEFAULT_AVATAR);
-                
-                // 设置用户姓名，优先使用昵称，其次使用真实姓名
-                if (userProfile.getNickName() != null && !userProfile.getNickName().isEmpty()) {
-                    vo.setSenderName(userProfile.getNickName());
-                } else if (userProfile.getRealName() != null && !userProfile.getRealName().isEmpty()) {
-                    vo.setSenderName(userProfile.getRealName());
-                }
-            } else {
-                // 如果找不到用户信息，使用默认值
-                vo.setAvatarUrl(DEFAULT_AVATAR);
-                vo.setSenderName("用户" + message.getSenderId());
+            UserProfile userProfile = userProfileMapper.selectOne(
+                    new LambdaQueryWrapper<UserProfile>()
+                            .eq(UserProfile::getUserId, message.getSenderId())
+            );
+
+            vo.setAvatarUrl(userProfile.getAvatar() != null && !userProfile.getAvatar().isEmpty()
+                ? userProfile.getAvatar() : DEFAULT_AVATAR);
+
+            if (userProfile.getNickName() != null && !userProfile.getNickName().isEmpty()) {
+                vo.setSenderName(userProfile.getNickName());
+            } else if (userProfile.getRealName() != null && !userProfile.getRealName().isEmpty()) {
+                vo.setSenderName(userProfile.getRealName());
             }
         }
         

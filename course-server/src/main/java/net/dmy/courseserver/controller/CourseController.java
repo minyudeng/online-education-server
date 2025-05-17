@@ -1,8 +1,5 @@
 package net.dmy.courseserver.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -16,11 +13,8 @@ import net.dmy.common.response.Result;
 import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.mapper.CourseEnrollmentMapper;
 import net.dmy.courseserver.model.dto.CourseDTO;
-import net.dmy.courseserver.model.entity.Course;
-import net.dmy.courseserver.model.entity.CourseEnrollment;
 import net.dmy.courseserver.model.enums.CourseStatusEnum;
 import net.dmy.courseserver.model.vo.*;
-import net.dmy.courseserver.mq.RocketMQProducer;
 import net.dmy.courseserver.schedule.CourseEsScheduledTask;
 import net.dmy.courseserver.service.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,13 +43,10 @@ import java.util.List;
 public class CourseController {
 
 	private final CourseService courseService;
-	private final CourseEnrollmentMapper courseEnrollmentMapper;
 	private final JwtUtil jwtUtil;
 	
 	@Autowired
 	private CourseEsScheduledTask courseEsTask;
-	@Autowired
-	private RocketMQProducer rocketMQProducer;
 
 	/**
 	 * 创建课程
@@ -217,7 +208,6 @@ public class CourseController {
 
 		PageInfo<CourseCardVO> result = courseService.getCourseCardList(current, size, categoryId, 
 				keyword, level, sortBy);
-		rocketMQProducer.sendMessage("test-topic", "Hello World");
 		return Result.success(result);
 	}
 

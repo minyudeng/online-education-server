@@ -10,6 +10,7 @@ import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.exception.BusinessException;
+import net.dmy.common.mq.MqConstants;
 import net.dmy.common.pojo.dto.RecommendCourseDTO;
 import net.dmy.common.pojo.entity.Todo;
 import net.dmy.common.utils.JwtUtil;
@@ -35,12 +36,13 @@ import net.dmy.courseserver.service.CourseChapterService;
 import net.dmy.courseserver.service.CourseReviewService;
 import net.dmy.courseserver.service.CourseSectionService;
 import net.dmy.courseserver.service.CourseService;
+import net.dmy.courseserver.mq.RocketMQProducer;
+import net.dmy.common.pojo.entity.Message;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
-import org.springframework.data.elasticsearch.core.SearchHit;
 import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.data.elasticsearch.core.query.Criteria;
 import org.springframework.data.elasticsearch.core.query.CriteriaQuery;
@@ -48,7 +50,6 @@ import org.springframework.data.elasticsearch.core.query.Query;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -111,6 +112,9 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 
 	@Autowired
 	private RecommendFeignClient recommendFeignClient;
+
+	@Autowired
+	private RocketMQProducer rocketMQProducer;
 
 	@Override
 	@Transactional
@@ -748,8 +752,8 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 		if (expiryTime != null && !expiryTime.isEmpty()){
 			courseEnrollment.setExpiryTime(LocalDateTime.parse(expiryTime));
 		}
+		Course course = courseMapper.selectById(courseId);
 		if (courseEnrollmentMapper.insert(courseEnrollment) > 0) {
-			Course course = courseMapper.selectById(courseId);
 			// 选课人数
 			Long count = courseEnrollmentMapper.selectCount(
 					new LambdaQueryWrapper<CourseEnrollment>()
@@ -759,6 +763,20 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 			//更新选课人数
 			course.setLearningCount(Math.toIntExact(count));
 			courseMapper.updateById(course);
+
+			// 发送选课成功消息
+			Message message = new Message();
+			message.setReceiverId(userId);
+			message.setCourseId(courseId);
+			message.setSenderId(course.getTeacherId());
+			message.setTitle("选课成功通知");
+			message.setContent("你已成功选课：" + course.getTitle() + "， 欢迎加入！");
+			message.setSendTime(LocalDateTime.now());
+			message.setMessageType("enroll");
+
+
+
+			rocketMQProducer.sendMessage(MqConstants.Topics.NOTIFICATION_TOPIC, message);
 		}
 
 		return true;

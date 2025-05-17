@@ -22,25 +22,25 @@ public class Message {
 	 */
 	@TableId(value = "id", type = IdType.AUTO)
 	@Schema(description = "消息ID")
-	private long id;
+	private Long id;
 
 	/**
 	 * 发送者ID
 	 */
 	@Schema(description = "发送者ID")
-	private long senderId;
+	private Long senderId;
 
 	/**
 	 * 接收者ID
 	 */
 	@Schema(description = "接收者ID")
-	private long receiverId;
+	private Long receiverId;
 
 	/**
 	 * 关联课程ID
 	 */
 	@Schema(description = "关联课程ID")
-	private long courseId;
+	private Long courseId;
 
 	/**
 	 * 消息标题
@@ -65,7 +65,7 @@ public class Message {
 	 * 是否已读（0-未读、1-已读）
 	 */
 	@Schema(description = "是否已读（0-未读、1-已读）")
-	private long isRead;
+	private Long isRead;
 
 	/**
 	 * 消息类型（question-提问、feedback-反馈等）
@@ -77,6 +77,6 @@ public class Message {
 	 * 父消息ID（用于回复关系）
 	 */
 	@Schema(description = "父消息ID（用于回复关系）")
-	private long parentId;
+	private Long parentId;
 
 }

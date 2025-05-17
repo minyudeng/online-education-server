@@ -27,6 +27,7 @@ public class MqConstants {
         
         // 订单支付相关主题
         public static final String ORDER_TOPIC = "order_topic";
+
         public static final String PAYMENT_TOPIC = "payment_topic";
         
         // 通知相关主题
@@ -49,6 +50,7 @@ public class MqConstants {
         public static final String COURSE_CREATE = "course_create";
         public static final String COURSE_UPDATE = "course_update";
         public static final String COURSE_DELETE = "course_delete";
+        public static final String COURSE_ENROLL = "course_enroll";
         
         // 订单相关标签
         public static final String ORDER_CREATE = "order_create";

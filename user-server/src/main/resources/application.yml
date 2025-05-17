@@ -19,16 +19,8 @@ spring:
     import:
       - optional:nacos:datasource.yml
       - optional:nacos:jwt.yml
+      - optional:nacos:mq.yml
 
-rocketmq:
-  name-server: localhost:9876
-  consumer:
-    group: user--consumer-group
-
-# 11
-logging:
-  level:
-    net.dmy.userserver: DEBUG
 
 seata:
   enabled: false
