@@ -18,6 +18,12 @@ spring:
     import:
       - optional:nacos:datasource.yml
       - optional:nacos:jwt.yml
+
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: user--producer-group
+
 seata:
   enabled: false
 # 自定义白名单配置
