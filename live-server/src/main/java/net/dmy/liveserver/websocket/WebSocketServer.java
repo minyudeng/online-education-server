@@ -25,6 +25,12 @@ public class WebSocketServer {
     // 保存每个直播间的在线人数
     private static ConcurrentHashMap<String, Integer> roomViewers = new ConcurrentHashMap<>();
     
+    // 保存每个直播间的信息
+    private static ConcurrentHashMap<String, Map<String, Object>> roomInfoMap = new ConcurrentHashMap<>();
+    
+    // 保存每个直播间的状态（是否直播中）
+    private static ConcurrentHashMap<String, Boolean> roomLiveStatus = new ConcurrentHashMap<>();
+    
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     private Session session;
@@ -53,6 +59,14 @@ public class WebSocketServer {
             
             // 广播观看人数更新
             broadcastViewersCount(sid);
+            
+            // 发送当前直播间信息（如果存在）
+            if (roomInfoMap.containsKey(sid)) {
+                sendRoomInfo(roomInfoMap.get(sid), this);
+            }
+            
+            // 发送当前直播状态
+            sendLiveStatus(sid, this);
         } catch (IOException e) {
             log.error("websocket IO异常", e);
         }
@@ -80,40 +94,93 @@ public class WebSocketServer {
         log.info("收到来自窗口" + sid + "的信息:" + message);
         
         try {
-            // 解析消息，检查是否包含客户端ID
+            // 解析消息
             JsonNode jsonNode = objectMapper.readTree(message);
+            String messageType = jsonNode.has("type") ? jsonNode.get("type").asText() : "";
             
-            // 广播消息到所有连接的客户端，包括发送者自己
-            for (WebSocketServer item : webSocketSet) {
-                try {
-                    // 只发送给同一直播间的用户
-                    if (item.sid.equals(this.sid)) {
-                        item.sendMessage(message);
-                    }
-                } catch (IOException e) {
-                    log.error("广播消息失败", e);
-                }
+            // 处理不同类型的消息
+            switch (messageType) {
+                case "liveInfo":
+                    // 处理直播信息更新（教师编辑的直播信息）
+                    handleLiveInfoUpdate(message, jsonNode);
+                    break;
+                case "liveStatus":
+                    // 处理直播状态更新（开始/结束直播）
+                    handleLiveStatusUpdate(message, jsonNode);
+                    break;
+                default:
+                    // 普通消息，广播给所有连接的客户端
+                    broadcastToRoom(message);
+                    break;
             }
         } catch (Exception e) {
             log.error("解析消息失败，按原样广播", e);
-            broadcastMessage(message);
+            broadcastToRoom(message);
         }
     }
-
-    @OnError
-    public void onError(Session session, Throwable error) {
-        log.error("发生错误", error);
+    
+    /**
+     * 处理直播信息更新
+     */
+    private void handleLiveInfoUpdate(String message, JsonNode jsonNode) throws IOException {
+        // 解析直播信息
+        Map<String, Object> liveInfo = objectMapper.convertValue(jsonNode, Map.class);
+        
+        // 保存到房间信息映射
+        roomInfoMap.put(sid, liveInfo);
+        
+        // 广播给房间内所有用户
+        broadcastToRoom(message);
+        
+        log.info("直播间[{}]信息已更新: {}", sid, liveInfo);
     }
-
-    public void sendMessage(String message) throws IOException {
-        this.session.getBasicRemote().sendText(message);
+    
+    /**
+     * 处理直播状态更新
+     */
+    private void handleLiveStatusUpdate(String message, JsonNode jsonNode) throws IOException {
+        // 检查是否包含isLive字段
+        if (jsonNode.has("isLive")) {
+            boolean isLive = jsonNode.get("isLive").asBoolean();
+            
+            // 更新直播状态
+            roomLiveStatus.put(sid, isLive);
+            
+            // 广播给房间内所有用户
+            broadcastToRoom(message);
+            
+            log.info("直播间[{}]状态已更新: {}", sid, isLive ? "直播中" : "未开播");
+        }
+    }
+    
+    /**
+     * 发送直播信息给指定客户端
+     */
+    private void sendRoomInfo(Map<String, Object> roomInfo, WebSocketServer client) throws IOException {
+        // 确保消息类型为liveInfo
+        roomInfo.put("type", "liveInfo");
+        
+        // 发送消息
+        client.sendMessage(objectMapper.writeValueAsString(roomInfo));
+    }
+    
+    /**
+     * 发送直播状态给指定客户端
+     */
+    private void sendLiveStatus(String roomId, WebSocketServer client) throws IOException {
+        // 创建状态消息
+        Map<String, Object> statusMessage = new HashMap<>();
+        statusMessage.put("type", "liveStatus");
+        statusMessage.put("isLive", roomLiveStatus.getOrDefault(roomId, false));
+        
+        // 发送消息
+        client.sendMessage(objectMapper.writeValueAsString(statusMessage));
     }
     
     /**
      * 广播消息给指定直播间的所有用户
-     * @param message 消息内容
      */
-    private void broadcastMessage(String message) {
+    private void broadcastToRoom(String message) {
         for (WebSocketServer item : webSocketSet) {
             try {
                 // 只发送给同一直播间的用户
@@ -124,6 +191,15 @@ public class WebSocketServer {
                 log.error("广播消息失败", e);
             }
         }
+    }
+
+    @OnError
+    public void onError(Session session, Throwable error) {
+        log.error("发生错误", error);
+    }
+
+    public void sendMessage(String message) throws IOException {
+        this.session.getBasicRemote().sendText(message);
     }
     
     /**
