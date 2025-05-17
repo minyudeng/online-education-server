@@ -5,6 +5,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.exception.BusinessException;
+import net.dmy.common.pojo.dto.UserDTO;
+import net.dmy.courseserver.feign.UserFeignClient;
 import net.dmy.courseserver.mapper.CourseReviewMapper;
 import net.dmy.courseserver.model.dto.CourseReviewDTO;
 import net.dmy.courseserver.model.entity.CourseReview;
@@ -26,6 +29,12 @@ import java.time.LocalDateTime;
 public class CourseReviewServiceImpl extends ServiceImpl<CourseReviewMapper, CourseReview>
 		implements CourseReviewService {
 
+	private final UserFeignClient userFeignClient;
+
+	public CourseReviewServiceImpl(UserFeignClient userFeignClient) {
+		this.userFeignClient = userFeignClient;
+	}
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public Long createReview(CourseReviewDTO reviewDTO) {
@@ -33,6 +42,15 @@ public class CourseReviewServiceImpl extends ServiceImpl<CourseReviewMapper, Cou
 		if (checkUserReviewed(reviewDTO.getCourseId(), reviewDTO.getUserId())) {
 			log.error("用户已评价该课程, courseId: {}, userId: {}", reviewDTO.getCourseId(), reviewDTO.getUserId());
 			return null;
+		}
+
+		UserDTO userDTO = userFeignClient.getUserById(reviewDTO.getUserId()).getData();
+		if (userDTO == null) {
+			log.error("没有该用户, userId: {}", reviewDTO.getUserId());
+			throw new BusinessException("没有该用户");
+		}else {
+			reviewDTO.setUserName(userDTO.getNickName());
+			reviewDTO.setUserAvatar(userDTO.getAvatar());
 		}
 
 		CourseReview review = new CourseReview();
