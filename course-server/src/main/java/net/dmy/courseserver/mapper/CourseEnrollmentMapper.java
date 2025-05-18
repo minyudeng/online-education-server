@@ -13,5 +13,7 @@ import java.util.List;
 
 @Mapper
 public interface CourseEnrollmentMapper extends BaseMapper<CourseEnrollment> {
-    List<Long> getUserIds(Long courseId);
+
+	List<Long> getUserIds(Long courseId);
+
 }

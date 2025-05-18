@@ -44,8 +44,9 @@ import java.util.List;
 public class CourseController {
 
 	private final CourseService courseService;
+
 	private final JwtUtil jwtUtil;
-	
+
 	@Autowired
 	private CourseEsScheduledTask courseEsTask;
 
@@ -167,8 +168,7 @@ public class CourseController {
 	 */
 	@PostMapping("/enrollment/{courseId}")
 	public Result<Boolean> enrollment(@PathVariable Long courseId, HttpServletRequest request,
-									  @RequestParam(required = false) Long paymentId,
-									  @RequestParam(required = false) String expiryTime) {
+			@RequestParam(required = false) Long paymentId, @RequestParam(required = false) String expiryTime) {
 		Long userId = jwtUtil.getCurrentUser(request).getId();
 		if (courseService.isEnrolled(courseId, userId)) {
 			return Result.success(true);
@@ -182,8 +182,7 @@ public class CourseController {
 	 */
 	@PostMapping("/internal/enrollment/{courseId}")
 	public Result<Boolean> internalEnrollment(@PathVariable Long courseId, HttpServletRequest request,
-									  @RequestParam(required = false) Long paymentId,
-									  @RequestParam(required = false) String expiryTime) {
+			@RequestParam(required = false) Long paymentId, @RequestParam(required = false) String expiryTime) {
 		Long userId = jwtUtil.getCurrentUser(request).getId();
 		if (courseService.isEnrolled(courseId, userId)) {
 			return Result.success(true);
@@ -216,15 +215,15 @@ public class CourseController {
 			@Parameter(description = "难度等级") @RequestParam(required = false) Integer level,
 			@Parameter(description = "排序方式") @RequestParam(required = false) String sortBy) {
 
-		PageInfo<CourseCardVO> result = courseService.getCourseCardList(current, size, categoryId, 
-				keyword, level, sortBy);
+		PageInfo<CourseCardVO> result = courseService.getCourseCardList(current, size, categoryId, keyword, level,
+				sortBy);
 		return Result.success(result);
 	}
 
 	@GetMapping("/course-show")
 	@Operation(summary = "获取课程展示数据", description = "获取适用于前端课程详情页展示的课程数据")
-	public Result<CourseShowVO> getCourseShow(
-			@Parameter(description = "课程ID") @RequestParam Long courseId, HttpServletRequest request) {
+	public Result<CourseShowVO> getCourseShow(@Parameter(description = "课程ID") @RequestParam Long courseId,
+			HttpServletRequest request) {
 		return Result.success(courseService.getCourseShow(courseId, jwtUtil.getCurrentUser(request).getId()));
 	}
 
@@ -232,7 +231,7 @@ public class CourseController {
 	 * 获得推荐课程
 	 */
 	@GetMapping("/recommend/card-list")
-	public Result<List<CourseCardVO>> getRecommendCourseCardList(HttpServletRequest request){
+	public Result<List<CourseCardVO>> getRecommendCourseCardList(HttpServletRequest request) {
 		Long userId = jwtUtil.getCurrentUser(request).getId();
 		List<CourseCardVO> list = courseService.getRecommendCourseCardList(userId);
 		return Result.success(list);
@@ -248,10 +247,12 @@ public class CourseController {
 			boolean result = courseEsTask.manualSyncCourses();
 			if (result) {
 				return Result.success();
-			} else {
+			}
+			else {
 				return Result.fail("重建索引失败");
 			}
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			log.error("手动触发ES索引重建失败", e);
 			return Result.fail("重建索引失败: " + e.getMessage());
 		}
@@ -268,16 +269,15 @@ public class CourseController {
 			boolean result = courseEsTask.manualSyncCourses();
 			if (result) {
 				return Result.success();
-			} else {
+			}
+			else {
 				return Result.fail("同步失败");
 			}
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			log.error("同步课程到Elasticsearch失败", e);
 			return Result.fail("同步失败: " + e.getMessage());
 		}
 	}
-
-
-	
 
 }

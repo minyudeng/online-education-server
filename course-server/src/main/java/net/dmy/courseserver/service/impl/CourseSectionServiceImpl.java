@@ -40,8 +40,9 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 
 	@Autowired
 	private CourseSectionMapper courseSectionMapper;
+
 	@Autowired
-    private CourseMapper courseMapper;
+	private CourseMapper courseMapper;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -237,7 +238,7 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 
 		Course course = courseMapper.selectById(dbSection.getCourseId());
 		System.out.println("section:" + dbSection);
-		System.out.println("course: "+course);
+		System.out.println("course: " + course);
 		if (course == null) {
 			throw new BusinessException("该课程没有该小节");
 		}
@@ -246,11 +247,9 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 			throw new BusinessException("不是该课程的教师");
 		}
 
-        return this.update(new UpdateWrapper<CourseSection>()
-				.set("url", null)
-				.set("update_time", LocalDateTime.now())
-				.eq("id", sectionId)
-		);
+		return this.update(new UpdateWrapper<CourseSection>().set("url", null)
+			.set("update_time", LocalDateTime.now())
+			.eq("id", sectionId));
 	}
 
 }

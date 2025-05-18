@@ -15,14 +15,14 @@ import org.apache.ibatis.annotations.Param;
 public interface CourseSectionMapper extends BaseMapper<CourseSection> {
 
 	void updateSectionUrl(Long id, String url);
-	
+
 	/**
 	 * 根据小节ID获取所属章节的索引
 	 * @param sectionId 小节ID
 	 * @return 章节索引（从1开始）
 	 */
 	Integer getChapterIndexBySectionId(@Param("sectionId") Long sectionId);
-	
+
 	/**
 	 * 获取小节在当前章节中的索引
 	 * @param sectionId 小节ID

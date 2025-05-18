@@ -61,6 +61,7 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
 	private final RocketMQProducer rocketMQProducer;
 
 	private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
 	private final CourseEnrollmentMapper courseEnrollmentMapper;
 
 	@Override
@@ -128,9 +129,8 @@ public class AssignmentServiceImpl extends ServiceImpl<CourseAssignmentMapper, C
 			message.setCourseId(assignmentDTO.getCourseId());
 			message.setSenderId(course.getTeacherId());
 			message.setTitle("作业发布通知");
-			message.setContent("课程：" + course.getTitle() + "发布了一个新作业/测试“" + assignmentDTO.getTitle() +
-					"”，截止时间：" + assignmentDTO.getDeadline() +
-					"，快去完成吧！");
+			message.setContent("课程：" + course.getTitle() + "发布了一个新作业/测试“" + assignmentDTO.getTitle() + "”，截止时间："
+					+ assignmentDTO.getDeadline() + "，快去完成吧！");
 			message.setSendTime(LocalDateTime.now());
 			message.setMessageType("assignment");
 			rocketMQProducer.sendMessage(MqConstants.Topics.NOTIFICATION_TOPIC, message);

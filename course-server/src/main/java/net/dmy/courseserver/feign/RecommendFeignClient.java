@@ -14,6 +14,9 @@ import java.util.List;
  */
 @FeignClient(name = "recommend-server", path = "/recommend/internal")
 public interface RecommendFeignClient {
-    @GetMapping("/personalized/{userId}")
-    public Result<List<RecommendCourseDTO>> getPersonalizedRecommendations(@RequestParam Long userId,  @RequestParam(defaultValue = "3") int limit);
+
+	@GetMapping("/personalized/{userId}")
+	public Result<List<RecommendCourseDTO>> getPersonalizedRecommendations(@RequestParam Long userId,
+			@RequestParam(defaultValue = "3") int limit);
+
 }

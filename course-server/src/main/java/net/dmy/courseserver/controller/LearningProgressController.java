@@ -100,17 +100,15 @@ public class LearningProgressController {
 	 * @return 分页的学习记录列表
 	 */
 	@GetMapping("/progress/list")
-	public Result<PageInfo<LearningVO>> getLearningVOList(
-			@RequestParam(defaultValue = "1") Integer pageNum, 
-			@RequestParam(defaultValue = "10") Integer pageSize, 
-			HttpServletRequest request) {
-		
+	public Result<PageInfo<LearningVO>> getLearningVOList(@RequestParam(defaultValue = "1") Integer pageNum,
+			@RequestParam(defaultValue = "10") Integer pageSize, HttpServletRequest request) {
+
 		// 获取当前用户ID
 		Long userId = jwtUtil.getCurrentUser(request).getId();
-		
+
 		// 调用服务获取分页的学习进度列表
 		PageInfo<LearningVO> pageInfo = learningProgressService.getLearningVOList(userId, pageNum, pageSize);
-		
+
 		return Result.success(pageInfo);
 	}
 

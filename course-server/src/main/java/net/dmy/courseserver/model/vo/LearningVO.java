@@ -14,29 +14,31 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class LearningVO {
-    // 主键id
-    private Long id;
-    
-    // 课程相关
-    private Integer courseId;
 
-    private String courseName;
+	// 主键id
+	private Long id;
 
-    private String description;
+	// 课程相关
+	private Integer courseId;
 
-    private String courseCover;
+	private String courseName;
 
-    // 教师
-    private String teacherName;
+	private String description;
 
-    // 学习进度
-    /**
-     * 上次学习时间，如：6小时前，3天前
-     */
-    private String lastLearn;
+	private String courseCover;
 
-    /**
-     * 上次学习进度 如:第1章-第2节
-     */
-    private String lastLearnProgress;
+	// 教师
+	private String teacherName;
+
+	// 学习进度
+	/**
+	 * 上次学习时间，如：6小时前，3天前
+	 */
+	private String lastLearn;
+
+	/**
+	 * 上次学习进度 如:第1章-第2节
+	 */
+	private String lastLearnProgress;
+
 }

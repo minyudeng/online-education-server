@@ -10,6 +10,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PaymentDTO {
-    private String orderNo;
-    private String payUrl; // 支付URL或支付页面HTML
-} 
+
+	private String orderNo;
+
+	private String payUrl; // 支付URL或支付页面HTML
+
+}

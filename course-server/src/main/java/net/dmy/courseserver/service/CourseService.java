@@ -75,7 +75,6 @@ public interface CourseService extends IService<Course> {
 
 	CourseDataVo getCourseVoById(Long courseId);
 
-
 	/**
 	 * 获取课程卡片列表
 	 * @param current 当前页
@@ -86,7 +85,8 @@ public interface CourseService extends IService<Course> {
 	 * @param sortBy 排序方式
 	 * @return 分页课程卡片列表
 	 */
-	PageInfo<CourseCardVO> getCourseCardList(int current, int size, Long categoryId, String keyword, Integer level, String sortBy);
+	PageInfo<CourseCardVO> getCourseCardList(int current, int size, Long categoryId, String keyword, Integer level,
+			String sortBy);
 
 	Boolean isEnrolled(Long courseId, Long userId);
 
@@ -99,7 +99,8 @@ public interface CourseService extends IService<Course> {
 	 */
 	CourseShowVO getCourseShow(Long courseId, Long userId);
 
-    List<CourseCardVO> getRecommendCourseCardList(Long userId);
+	List<CourseCardVO> getRecommendCourseCardList(Long userId);
 
-    List<CourseStudentDTO> getCourseStudents(Long courseId);
+	List<CourseStudentDTO> getCourseStudents(Long courseId);
+
 }

@@ -14,36 +14,36 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TeacherVO {
-    /**
-     * 关联的用户ID
-     */
-    private Long userId;
 
-    /**
-     * 教师姓名
-     */
-    private String name;
+	/**
+	 * 关联的用户ID
+	 */
+	private Long userId;
 
-    /**
-     * 职称：1-助教，2-讲师，3-副教授，4-教授
-     */
-    private Integer title;
+	/**
+	 * 教师姓名
+	 */
+	private String name;
 
-    /**
-     * 教师简介
-     */
-    private String introduction;
+	/**
+	 * 职称：1-助教，2-讲师，3-副教授，4-教授
+	 */
+	private Integer title;
 
-    /**
-     * 教师评分(1-5)
-     */
-    private Float rating;
+	/**
+	 * 教师简介
+	 */
+	private String introduction;
 
-    private String avatar;
+	/**
+	 * 教师评分(1-5)
+	 */
+	private Float rating;
 
-    private Integer courseCount;
+	private String avatar;
 
-    private Integer studentCount;
+	private Integer courseCount;
 
+	private Integer studentCount;
 
 }

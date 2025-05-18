@@ -50,4 +50,5 @@ public interface TeacherService extends IService<Teacher> {
 	boolean deleteTeacher(Long id);
 
 	TeacherVO getTeacherVO(Long id);
+
 }

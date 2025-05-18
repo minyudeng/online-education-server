@@ -48,7 +48,8 @@ public class CourseReviewServiceImpl extends ServiceImpl<CourseReviewMapper, Cou
 		if (userDTO == null) {
 			log.error("没有该用户, userId: {}", reviewDTO.getUserId());
 			throw new BusinessException("没有该用户");
-		}else {
+		}
+		else {
 			reviewDTO.setUserName(userDTO.getNickName());
 			reviewDTO.setUserAvatar(userDTO.getAvatar());
 		}

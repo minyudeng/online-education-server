@@ -27,8 +27,9 @@ public class CourseSectionController {
 
 	@Autowired
 	private CourseSectionService courseSectionService;
+
 	@Autowired
-    private JwtUtil jwtUtil;
+	private JwtUtil jwtUtil;
 
 	/**
 	 * 创建小节
@@ -136,7 +137,7 @@ public class CourseSectionController {
 	 * 删除小节视频
 	 */
 	@DeleteMapping("/video/{id}")
-	public Result<Boolean> deleteSectionVideo(@PathVariable("id") Long id, HttpServletRequest request){
+	public Result<Boolean> deleteSectionVideo(@PathVariable("id") Long id, HttpServletRequest request) {
 		Long userId = jwtUtil.getCurrentUser(request).getId();
 		return Result.success(courseSectionService.delSectionVideo(id, userId));
 	}

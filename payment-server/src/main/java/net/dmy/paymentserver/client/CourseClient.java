@@ -12,16 +12,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 @FeignClient(name = "course-server")
 public interface CourseClient {
 
-    /**
-     * 调用选课接口
-     *
-     * @param courseId  课程ID
-     * @param userId    用户ID
-     * @param paymentId 支付ID
-     * @return 选课结果
-     */
-    @PostMapping("/course/internal/enrollment/{courseId}")
-    Result<Boolean> enrollCourse(@PathVariable Long courseId,
-                                @RequestParam Long userId,
-                                @RequestParam Long paymentId);
-} 
+	/**
+	 * 调用选课接口
+	 * @param courseId 课程ID
+	 * @param userId 用户ID
+	 * @param paymentId 支付ID
+	 * @return 选课结果
+	 */
+	@PostMapping("/course/internal/enrollment/{courseId}")
+	Result<Boolean> enrollCourse(@PathVariable Long courseId, @RequestParam Long userId, @RequestParam Long paymentId);
+
+}

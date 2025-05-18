@@ -241,35 +241,35 @@ public class SysUserController {
 	 */
 	@PutMapping("/role/{userId}")
 	@Operation(summary = "更新用户角色", description = "允许游客用户更新自己的角色为教师或学生")
-	public Result<String> updateUserRole(
-			@Parameter(description = "用户ID") @PathVariable Long userId,
+	public Result<String> updateUserRole(@Parameter(description = "用户ID") @PathVariable Long userId,
 			@RequestBody Map<String, Integer> roleInfo) {
 		try {
 			Integer roleId = roleInfo.get("roleId");
 			if (roleId == null) {
 				return Result.fail(400, "角色ID不能为空");
 			}
-			
+
 			// 只允许将角色更新为教师或学生
 			if (roleId != 2 && roleId != 3) {
 				return Result.fail(400, "只能将角色更新为教师或学生");
 			}
-			
+
 			// 获取用户当前角色
 			List<String> currentRoles = sysUserService.getUserRoles(userId);
-			
+
 			// 检查用户是否为游客
 			if (!currentRoles.contains("GUEST")) {
 				return Result.fail(403, "只有游客身份才能修改角色");
 			}
-			
+
 			// 更新用户角色
 			List<Long> roleIds = new ArrayList<>();
 			roleIds.add(Long.valueOf(roleId));
 			sysUserService.assignUserRoles(userId, roleIds);
-			
+
 			return Result.success("用户角色更新成功");
-		} catch (Exception e) {
+		}
+		catch (Exception e) {
 			log.error("更新用户角色失败: {}", e.getMessage(), e);
 			return Result.fail(500, "更新用户角色失败: " + e.getMessage());
 		}

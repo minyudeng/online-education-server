@@ -109,8 +109,8 @@ public class CourseReviewController {
 	@Operation(summary = "分页查询课程评价", description = "分页查询课程的评价列表")
 	@RequiresPermissions("course:review:list")
 	public Result<IPage<CourseReviewDTO>> pageReviews(@PathVariable("courseId") Long courseId,
-													  @Parameter(description = "页码") @RequestParam(defaultValue = "1") long current,
-													  @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") long size) {
+			@Parameter(description = "页码") @RequestParam(defaultValue = "1") long current,
+			@Parameter(description = "每页大小") @RequestParam(defaultValue = "10") long size) {
 
 		Page<CourseReview> page = new Page<>(current, size);
 		IPage<CourseReview> reviewPage = courseReviewService.pageReviewsByCourseId(page, courseId);
@@ -141,8 +141,7 @@ public class CourseReviewController {
 	 */
 	@GetMapping("/check")
 	@Operation(summary = "检查用户是否已评价课程", description = "检查指定用户是否已评价指定课程")
-	public Result<Boolean> checkUserReviewed(
-			@Parameter(description = "课程ID") @RequestParam("courseId") Long courseId,
+	public Result<Boolean> checkUserReviewed(@Parameter(description = "课程ID") @RequestParam("courseId") Long courseId,
 			@Parameter(description = "用户ID") @RequestParam("userId") Long userId) {
 
 		boolean hasReviewed = courseReviewService.checkUserReviewed(courseId, userId);

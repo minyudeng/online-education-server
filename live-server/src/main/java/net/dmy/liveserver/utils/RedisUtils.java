@@ -8,6 +8,7 @@ import org.springframework.data.redis.core.RedisTemplate;
  */
 @RequiredArgsConstructor
 public class RedisUtils {
-    private final RedisTemplate<String, Object> redisTemplate;
+
+	private final RedisTemplate<String, Object> redisTemplate;
 
 }

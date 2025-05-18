@@ -40,7 +40,7 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 
 	@Autowired
 	private TeacherMapper teacherMapper;
-	
+
 	@Autowired
 	private CourseMapper courseMapper;
 
@@ -123,7 +123,6 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 		}
 	}
 
-	
 	/**
 	 * 格式化时间为"多久前"的形式
 	 * @param dateTime 时间
@@ -133,29 +132,29 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 		if (dateTime == null) {
 			return "--";
 		}
-		
+
 		LocalDateTime now = LocalDateTime.now();
 		long minutes = ChronoUnit.MINUTES.between(dateTime, now);
-		
+
 		if (minutes < 60) {
 			return minutes <= 0 ? "刚刚" : minutes + "分钟前";
 		}
-		
+
 		long hours = ChronoUnit.HOURS.between(dateTime, now);
 		if (hours < 24) {
 			return hours + "小时前";
 		}
-		
+
 		long days = ChronoUnit.DAYS.between(dateTime, now);
 		if (days < 30) {
 			return days + "天前";
 		}
-		
+
 		long months = ChronoUnit.MONTHS.between(dateTime, now);
 		if (months < 12) {
 			return months + "个月前";
 		}
-		
+
 		long years = ChronoUnit.YEARS.between(dateTime, now);
 		return years + "年前";
 	}
@@ -164,20 +163,21 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 	public PageInfo<LearningVO> getLearningVOList(Long userId, int pageNum, int pageSize) {
 		// 使用PageHelper开始分页
 		PageHelper.startPage(pageNum, pageSize);
-		
+
 		// 获取用户的所有选课和学习记录（包括已选课但未学习的课程）
-		List<Map<String, Object>> enrollmentAndProgressList = learningProgressMapper.getEnrollmentAndProgressList(userId);
-		
+		List<Map<String, Object>> enrollmentAndProgressList = learningProgressMapper
+			.getEnrollmentAndProgressList(userId);
+
 		// 转换为VO列表
 		List<LearningVO> learningVOList = new ArrayList<>();
-		
+
 		for (Map<String, Object> record : enrollmentAndProgressList) {
 			Long courseId = ((Number) record.get("course_id")).longValue();
 			String courseName = (String) record.get("course_name");
 			String description = (String) record.get("description");
 			String courseCover = (String) record.get("course_cover");
 			Long teacherId = record.get("teacher_id") != null ? ((Number) record.get("teacher_id")).longValue() : null;
-			
+
 			// 获取教师名称
 			String teacherName = "未知讲师";
 			if (teacherId != null) {
@@ -186,20 +186,23 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 					teacherName = teacher.getName();
 				}
 			}
-			
+
 			// 处理学习进度信息
-			Long progressId = record.get("progress_id") != null ? ((Number) record.get("progress_id")).longValue() : null;
+			Long progressId = record.get("progress_id") != null ? ((Number) record.get("progress_id")).longValue()
+					: null;
 			Long sectionId = record.get("section_id") != null ? ((Number) record.get("section_id")).longValue() : null;
-			LocalDateTime updateTime = record.get("update_time") != null ? (LocalDateTime) record.get("update_time") : null;
-			LocalDateTime enrollTime = record.get("enroll_time") != null ? (LocalDateTime) record.get("enroll_time") : null;
-			
+			LocalDateTime updateTime = record.get("update_time") != null ? (LocalDateTime) record.get("update_time")
+					: null;
+			LocalDateTime enrollTime = record.get("enroll_time") != null ? (LocalDateTime) record.get("enroll_time")
+					: null;
+
 			String lastLearn;
 			String progressInfo;
-			
+
 			if (progressId != null) {
 				// 有学习记录
 				lastLearn = formatTimeAgo(updateTime);
-				
+
 				// 获取小节信息
 				progressInfo = "未开始学习";
 				if (sectionId != null) {
@@ -208,36 +211,39 @@ public class LearningProgressServiceImpl extends ServiceImpl<LearningProgressMap
 						// 获取章节信息
 						Integer chapterIndex = courseSectionMapper.getChapterIndexBySectionId(sectionId);
 						Integer sectionIndex = courseSectionMapper.getSectionIndex(sectionId);
-						
+
 						if (chapterIndex != null && sectionIndex != null) {
 							progressInfo = "第" + chapterIndex + "章-第" + sectionIndex + "节";
-						} else {
+						}
+						else {
 							progressInfo = section.getTitle();
 						}
 					}
 				}
-			} else {
+			}
+			else {
 				// 没有学习记录，只有选课记录
 				lastLearn = enrollTime != null ? "选课于" + formatTimeAgo(enrollTime) : "未知时间";
 				progressInfo = "未开始学习";
 			}
-			
+
 			// 构建LearningVO对象并添加到列表
 			LearningVO learningVO = LearningVO.builder()
-					.id(progressId != null ? progressId : courseId) // 如果没有学习记录，使用课程ID作为标识
-					.courseId(courseId.intValue())
-					.courseName(courseName)
-					.description(description)
-					.courseCover(courseCover)
-					.teacherName(teacherName)
-					.lastLearn(lastLearn)
-					.lastLearnProgress(progressInfo)
-					.build();
-			
+				.id(progressId != null ? progressId : courseId) // 如果没有学习记录，使用课程ID作为标识
+				.courseId(courseId.intValue())
+				.courseName(courseName)
+				.description(description)
+				.courseCover(courseCover)
+				.teacherName(teacherName)
+				.lastLearn(lastLearn)
+				.lastLearnProgress(progressInfo)
+				.build();
+
 			learningVOList.add(learningVO);
 		}
-		
+
 		// 创建PageInfo对象
 		return new PageInfo<>(learningVOList);
 	}
+
 }

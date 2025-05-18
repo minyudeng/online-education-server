@@ -33,7 +33,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 	 * 白名单路径列表 这些路径不需要认证就可以访问
 	 */
 	private static final List<String> WHITE_LIST = Arrays.asList("/auth/login", "/auth/register", "/auth/captcha",
-			"/auth/logout","/course/categories/tree","/course/card-list",
+			"/auth/logout", "/course/categories/tree", "/course/card-list",
 			// Swagger/Knife4j 相关路径
 			"/*/v3/api-docs", "/*/v3/api-docs/**", "/user/v3/api-docs", "/auth/v3/api-docs", "/doc.html",
 			"/swagger-ui/**");

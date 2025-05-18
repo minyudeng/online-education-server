@@ -6,7 +6,6 @@ import net.dmy.common.pojo.entity.Message;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.stereotype.Service;
 
-
 /**
  * @author dmy
  * @date 2025−05−17
@@ -14,18 +13,20 @@ import org.springframework.stereotype.Service;
 @Service
 @Slf4j
 public class RocketMQProducer {
-    @Resource
-    private RocketMQTemplate rocketMQTemplate;
 
-    /**
-     * 发送通用消息，支持普通、延迟、顺序、事务消息
-     */
-    public <T> void sendMessage(String topic,Message message) {
-        if (message== null) {
-            log.warn("Message is null, skip send.");
-            return;
-        }
-        rocketMQTemplate.syncSend(topic, message);
-        log.info("Message send success:" + message);
-    }
+	@Resource
+	private RocketMQTemplate rocketMQTemplate;
+
+	/**
+	 * 发送通用消息，支持普通、延迟、顺序、事务消息
+	 */
+	public <T> void sendMessage(String topic, Message message) {
+		if (message == null) {
+			log.warn("Message is null, skip send.");
+			return;
+		}
+		rocketMQTemplate.syncSend(topic, message);
+		log.info("Message send success:" + message);
+	}
+
 }

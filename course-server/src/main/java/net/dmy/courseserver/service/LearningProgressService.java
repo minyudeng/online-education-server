@@ -52,7 +52,6 @@ public interface LearningProgressService {
 	 */
 	boolean markSectionCompleted(Long userId, Long courseId, Long sectionId);
 
-	
 	/**
 	 * 获取用户学习记录列表
 	 * @param userId 用户ID

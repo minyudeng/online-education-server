@@ -41,21 +41,21 @@ public interface LearningProgressMapper extends BaseMapper<LearningProgress> {
 	 * @return 学习进度列表
 	 */
 	LearningProgress[] getProgressListByCourse(@Param("userId") Long userId, @Param("courseId") Long courseId);
-	
+
 	/**
 	 * 获取用户最近的学习记录
 	 * @param userId 用户ID
 	 * @return 最近的学习进度记录，如果没有则返回null
 	 */
 	LearningProgress getLatestProgressByUser(@Param("userId") Long userId);
-	
+
 	/**
 	 * 获取用户所有的学习记录，用于分页查询
 	 * @param userId 用户ID
 	 * @return 学习进度记录列表
 	 */
 	List<LearningProgress> getProgressListByUserWithPaging(@Param("userId") Long userId);
-	
+
 	/**
 	 * 获取用户的学习记录和选课记录（包括已选课但没有学习记录的课程）
 	 * @param userId 用户ID

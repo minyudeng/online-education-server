@@ -9,22 +9,22 @@ import org.springframework.stereotype.Service;
 import net.dmy.userserver.mapper.MessageMapper;
 import net.dmy.common.pojo.entity.Message;
 
-
 /**
  * @author dmy
  */
 @Slf4j
 @Service
 @RocketMQMessageListener(topic = MqConstants.Topics.NOTIFICATION_TOPIC,
-        consumerGroup = MqConstants.ConsumerGroups.NOTIFICATION_GROUP)
+		consumerGroup = MqConstants.ConsumerGroups.NOTIFICATION_GROUP)
 public class RocketMQConsumer implements RocketMQListener<Message> {
 
-    @Autowired
-    private MessageMapper messageMapper;
+	@Autowired
+	private MessageMapper messageMapper;
 
-    @Override
+	@Override
 	public void onMessage(Message message) {
-        log.info("接收消息：" + message.toString());
-        messageMapper.insert(message);
+		log.info("接收消息：" + message.toString());
+		messageMapper.insert(message);
 	}
+
 }

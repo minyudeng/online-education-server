@@ -10,18 +10,33 @@ import java.time.LocalDateTime;
  */
 @Data
 public class Course {
-    private Long id;
-    private String title;
-    private String description;
-    private String coverUrl;
-    private BigDecimal price;
-    private Integer status;
-    private Long teacherId;
-    private Long categoryId;
-    private Integer learningCount;
-    private Integer duration;
-    private Integer level;
-    private LocalDateTime createTime;
-    private LocalDateTime updateTime;
-    private Integer isDeleted;
-} 
+
+	private Long id;
+
+	private String title;
+
+	private String description;
+
+	private String coverUrl;
+
+	private BigDecimal price;
+
+	private Integer status;
+
+	private Long teacherId;
+
+	private Long categoryId;
+
+	private Integer learningCount;
+
+	private Integer duration;
+
+	private Integer level;
+
+	private LocalDateTime createTime;
+
+	private LocalDateTime updateTime;
+
+	private Integer isDeleted;
+
+}

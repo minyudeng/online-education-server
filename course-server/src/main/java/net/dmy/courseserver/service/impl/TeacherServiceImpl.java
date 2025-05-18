@@ -29,8 +29,11 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class TeacherServiceImpl extends ServiceImpl<TeacherMapper, Teacher> implements TeacherService {
+
 	private final TeacherMapper teacherMapper;
+
 	private final CourseMapper courseMapper;
+
 	private final UserFeignClient userFeignClient;
 
 	@Override
@@ -54,10 +57,7 @@ public class TeacherServiceImpl extends ServiceImpl<TeacherMapper, Teacher> impl
 
 	@Override
 	public Teacher getTeacherById(Long id) {
-        return teacherMapper.selectOne(
-				new LambdaQueryWrapper<Teacher>()
-						.eq(Teacher::getUserId, id)
-		);
+		return teacherMapper.selectOne(new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, id));
 	}
 
 	@Override
@@ -100,11 +100,8 @@ public class TeacherServiceImpl extends ServiceImpl<TeacherMapper, Teacher> impl
 		UserDTO userDTO = userFeignClient.getUserById(id).getData();
 		teacherVO.setAvatar(userDTO.getAvatar());
 
-		List<Course> courses = courseMapper.selectList(
-				new LambdaQueryWrapper<Course>()
-						.eq(Course::getTeacherId, id)
-						.eq(Course::getStatus, CourseStatusEnum.PUBLISHED.getCode())
-		);
+		List<Course> courses = courseMapper.selectList(new LambdaQueryWrapper<Course>().eq(Course::getTeacherId, id)
+			.eq(Course::getStatus, CourseStatusEnum.PUBLISHED.getCode()));
 		int courseCount = courses.size();
 		int studentCount = 0;
 		for (Course course : courses) {
