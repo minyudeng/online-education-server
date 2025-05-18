@@ -1,12 +1,16 @@
 package net.dmy.courseserver.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import net.dmy.common.exception.BusinessException;
 import net.dmy.courseserver.mapper.CourseAttachmentMapper;
+import net.dmy.courseserver.mapper.CourseMapper;
 import net.dmy.courseserver.mapper.CourseSectionMapper;
 import net.dmy.courseserver.model.dto.CourseAttachmentDTO;
 import net.dmy.courseserver.model.dto.CourseSectionDTO;
+import net.dmy.courseserver.model.entity.Course;
 import net.dmy.courseserver.model.entity.CourseAttachment;
 import net.dmy.courseserver.model.entity.CourseSection;
 import net.dmy.courseserver.service.CourseSectionService;
@@ -36,6 +40,8 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 
 	@Autowired
 	private CourseSectionMapper courseSectionMapper;
+	@Autowired
+    private CourseMapper courseMapper;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -220,6 +226,31 @@ public class CourseSectionServiceImpl extends ServiceImpl<CourseSectionMapper, C
 		section.setUpdateTime(LocalDateTime.now());
 
 		return updateById(section);
+	}
+
+	@Override
+	public Boolean delSectionVideo(Long sectionId, Long userId) {
+		CourseSection dbSection = getById(sectionId);
+		if (dbSection == null) {
+			throw new BusinessException("没有该小节");
+		}
+
+		Course course = courseMapper.selectById(dbSection.getCourseId());
+		System.out.println("section:" + dbSection);
+		System.out.println("course: "+course);
+		if (course == null) {
+			throw new BusinessException("该课程没有该小节");
+		}
+
+		if (!course.getTeacherId().equals(userId)) {
+			throw new BusinessException("不是该课程的教师");
+		}
+
+        return this.update(new UpdateWrapper<CourseSection>()
+				.set("url", null)
+				.set("update_time", LocalDateTime.now())
+				.eq("id", sectionId)
+		);
 	}
 
 }

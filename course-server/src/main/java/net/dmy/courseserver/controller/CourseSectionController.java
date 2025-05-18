@@ -2,9 +2,11 @@ package net.dmy.courseserver.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import net.dmy.common.annotation.RequiresPermissions;
 import net.dmy.common.response.Result;
+import net.dmy.common.utils.JwtUtil;
 import net.dmy.courseserver.model.dto.CourseSectionDTO;
 import net.dmy.courseserver.service.CourseSectionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,8 @@ public class CourseSectionController {
 
 	@Autowired
 	private CourseSectionService courseSectionService;
+	@Autowired
+    private JwtUtil jwtUtil;
 
 	/**
 	 * 创建小节
@@ -126,6 +130,15 @@ public class CourseSectionController {
 		else {
 			return Result.fail("设置小节排序失败");
 		}
+	}
+
+	/**
+	 * 删除小节视频
+	 */
+	@DeleteMapping("/video/{id}")
+	public Result<Boolean> deleteSectionVideo(@PathVariable("id") Long id, HttpServletRequest request){
+		Long userId = jwtUtil.getCurrentUser(request).getId();
+		return Result.success(courseSectionService.delSectionVideo(id, userId));
 	}
 
 }

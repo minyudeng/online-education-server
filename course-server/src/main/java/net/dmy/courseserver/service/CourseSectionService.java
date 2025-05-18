@@ -58,4 +58,6 @@ public interface CourseSectionService extends IService<CourseSection> {
 	 */
 	boolean sortSection(Long sectionId, Integer sort);
 
+	Boolean delSectionVideo(Long sectionId, Long userId);
+
 }
