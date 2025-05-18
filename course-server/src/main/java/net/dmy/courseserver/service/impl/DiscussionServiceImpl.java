@@ -5,7 +5,9 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
+import net.dmy.common.mq.MqConstants;
 import net.dmy.common.pojo.dto.UserDTO;
+import net.dmy.common.pojo.entity.Message;
 import net.dmy.common.utils.DateTimeUtil;
 import net.dmy.courseserver.feign.UserFeignClient;
 import net.dmy.courseserver.mapper.CourseDiscussionMapper;
@@ -19,6 +21,7 @@ import net.dmy.courseserver.model.entity.DiscussionLike;
 import net.dmy.courseserver.model.entity.DiscussionReply;
 import net.dmy.courseserver.model.vo.DiscussionVO;
 import net.dmy.courseserver.model.vo.ReplyVo;
+import net.dmy.courseserver.mq.RocketMQProducer;
 import net.dmy.courseserver.service.DiscussionService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -45,6 +48,8 @@ public class DiscussionServiceImpl implements DiscussionService {
 	private final DiscussionReplyMapper discussionReplyMapper;
 
 	private final UserFeignClient userFeignClient;
+
+	private final RocketMQProducer rocketMQProducer;
 
 	@Override
 	public Boolean addDiscussion(CreateDiscussionDTO discussionDTO) {
@@ -185,6 +190,37 @@ public class DiscussionServiceImpl implements DiscussionService {
 					new LambdaUpdateWrapper<CourseDiscussion>().eq(CourseDiscussion::getId, discussionId)
 						.eq(CourseDiscussion::getIsDeleted, 0)
 						.setSql("replies_count = replies_count + 1"));
+		}
+
+		// 获取原始讨论
+		CourseDiscussion courseDiscussion = courseDiscussionMapper.selectById(discussionId);
+
+			Message message = new Message();
+		if (replyId == null){
+			message.setReceiverId(courseDiscussion.getUserId());
+			message.setCourseId(courseDiscussion.getCourseId());
+			message.setSenderId(userId);
+			message.setTitle("新回复通知");
+			message.setContent("有人回复了你的讨论“" +
+					courseDiscussion.getTitle() +
+					"”，快去查看吧\n" + reply.getContent());
+			message.setSendTime(LocalDateTime.now());
+			message.setMessageType("discussion");
+
+			rocketMQProducer.sendMessage(MqConstants.Topics.NOTIFICATION_TOPIC, message);
+		}else {
+			DiscussionReply parentReply = discussionReplyMapper.selectById(replyId);
+			message.setReceiverId(parentReply.getUserId());
+			message.setCourseId(courseDiscussion.getCourseId());
+			message.setSenderId(userId);
+			message.setTitle("新回复通知");
+			message.setContent("有人回复了你的回复“" +
+					parentReply.getContent() +
+					"”，快去查看吧\n" + reply.getContent());
+			message.setSendTime(LocalDateTime.now());
+			message.setMessageType("discussion");
+
+			rocketMQProducer.sendMessage(MqConstants.Topics.NOTIFICATION_TOPIC, message);
 		}
 
 		return inserted;
