@@ -37,7 +37,7 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
         
-        <!-- 服务注册与发现 -->
+        <!-- 服务注册与发�?-->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
@@ -62,7 +62,7 @@
             <artifactId>spring-cloud-starter-openfeign</artifactId>
         </dependency>
         
-        <!-- 客户端负载均衡 -->
+        <!-- 客户端负载均�?-->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
@@ -78,3 +78,4 @@
         </plugins>
     </build>
 </project>
+

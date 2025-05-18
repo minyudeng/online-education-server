@@ -1,14 +1,18 @@
 server:
   port: 8800
+
 spring:
+
   application:
     name: auth-server
+
   cloud:
     nacos:
       discovery:
         server-addr: 127.0.0.1:8848
       config:
         server-addr: 127.0.0.1:8848
+
   config:
     import:
       - optional:nacos:datasource.yml
@@ -16,6 +20,7 @@ spring:
       - optional:nacos:email.yml
       - optional:nacos:seata.yml
       - optional:nacos:jwt.yml
+
   main:
     allow-bean-definition-overriding: true
 
@@ -28,5 +33,6 @@ security:
       - /auth/captcha
       - /auth/logout
       - /auth/user/current
+
   common:
     enabled: false

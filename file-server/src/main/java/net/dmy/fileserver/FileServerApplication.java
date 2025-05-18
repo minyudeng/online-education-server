@@ -8,6 +8,7 @@ import org.springframework.context.annotation.ComponentScan;
 
 /**
  * 文件服务启动类
+ *
  * @author dmy
  */
 @SpringBootApplication

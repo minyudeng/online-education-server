@@ -1,58 +1,10 @@
 spring:
-  mail:
-    host: smtp.qq.com
-    #服务协议
-    protocol: smtp
-    # 编码集
-    default-encoding: UTF-8
-    #发送邮件的账户
-    username: dmy1024@qq.com
-    #授权码
-    password: lmcwliquwsaydead
-    test-connection: true
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-            required: true
+
   application:
     name: common
-# JWT??
-jwt:
-  secret: mySecretKey  # JWT?????????????????
-  expiration: 86400    # ?????????????????24??(86400?)
+## JWT??
+#jwt:
+#  secret: mySecretKey  # JWT?????????????????
+#  expiration: 86400    # ?????????????????24??(86400?)
 seata:
   enabled: false
-
-# RocketMQ配置
-rocketmq:
-  # 服务器地址配置
-  nameServer: 127.0.0.1:9876
-  # 默认生产者组配置
-  producerGroup: online_education_producer_group
-  # 默认消费者组配置
-  consumerGroup: online_education_consumer_group
-  # 消息轨迹开关
-  enableMessageTrace: true
-  # 消息大小限制，单位字节，默认4MB
-  maxMessageSize: 4194304
-  # 发送消息超时时间，单位毫秒
-  sendMsgTimeout: 3000
-  # 发送失败重试次数
-  retryTimesWhenSendFailed: 2
-  # 异步发送失败重试次数
-  retryTimesWhenSendAsyncFailed: 2
-  # 消费者线程池相关配置
-  consumeThreadMin: 20
-  consumeThreadMax: 64
-  # 消费重试次数，-1表示无限重试，0表示不重试
-  maxReconsumeTimes: 16
-  # 消费者批量拉取消息相关配置
-  pullBatchSize: 32
-  pullInterval: 0
-  # 消费超时时间，单位分钟
-  consumeTimeout: 15
-  # 是否开启广播消费模式
-  broadcast: false
