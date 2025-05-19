@@ -148,12 +148,8 @@ public class AuthServiceImpl implements AuthService {
 			throw new BusinessException("验证码不能为空");
 		}
 
-		// 校验验证码
-		boolean captchaValid = captchaService.verifyEmailCaptcha(registerRequest.getEmail(),
-				registerRequest.getCaptcha());
-		if (!captchaValid) {
-			throw new BusinessException("验证码错误或已过期");
-		}
+		// 直接调用验证码验证方法，如果验证失败会抛出异常
+		captchaService.verifyEmailCaptcha(registerRequest.getEmail(), registerRequest.getCaptcha());
 
 		// 检查用户名是否已存在
 		ApiResponse<UserDTO> apiResponse = userFeign.getUserByUserName(registerRequest.getUserName());

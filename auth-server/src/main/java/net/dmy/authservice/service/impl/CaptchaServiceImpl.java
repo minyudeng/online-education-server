@@ -78,21 +78,25 @@ public class CaptchaServiceImpl implements CaptchaService {
 	}
 
 	@Override
-	public boolean verifyEmailCaptcha(String email, String captcha) {
+	public void verifyEmailCaptcha(String email, String captcha) {
 		if (email == null || email.isEmpty() || captcha == null || captcha.isEmpty()) {
-			return false;
+			throw new BusinessException(400, "邮箱或验证码不能为空");
 		}
 
 		String key = CAPTCHA_PREFIX + email;
 		String storedCaptcha = redisTemplate.opsForValue().get(key);
+		
+		if (storedCaptcha == null) {
+			throw new BusinessException(400, "验证码已过期或不存在");
+		}
 
 		// 验证码正确，删除Redis中的验证码（一次性使用）
 		if (captcha.equals(storedCaptcha)) {
 			redisTemplate.delete(key);
-			return true;
+			return; // 验证成功，直接返回
 		}
-
-		return false;
+		
+		throw new BusinessException(400, "验证码错误");
 	}
 
 	/**

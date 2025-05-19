@@ -17,11 +17,10 @@ public interface CaptchaService {
 	boolean sendEmailCaptcha(String email, String operation);
 
 	/**
-	 * 验证邮箱验证码是否正确
+	 * 验证邮箱验证码是否正确，验证失败会抛出BusinessException异常
 	 * @param email 邮箱地址
 	 * @param captcha 用户输入的验证码
-	 * @return 验证结果
 	 */
-	boolean verifyEmailCaptcha(String email, String captcha);
+	void verifyEmailCaptcha(String email, String captcha);
 
 }
