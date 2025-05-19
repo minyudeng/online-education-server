@@ -155,7 +155,7 @@ public class AssignmentController {
 		}
 
 		boolean success = assignmentService.gradeSubmission(gradeDTO);
-		return success ? Result.success() : Result.fail("批改失败");
+		return success ? Result.success(Boolean.TRUE) : Result.fail("批改失败");
 	}
 
 	@PostMapping("/submit")

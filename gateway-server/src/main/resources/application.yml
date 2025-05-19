@@ -18,6 +18,7 @@ spring:
       - optional:nacos:datasource.yml
       - optional:nacos:gateway.yml
       - optional:nacos:jwt.yml
+      - optional:nacos:sentinel.yml
 
 server:
   port: 8080

@@ -20,6 +20,7 @@ spring:
       - optional:nacos:datasource.yml
       - optional:nacos:jwt.yml
       - optional:nacos:mq.yml
+      - optional:nacos:sentinel.yml
 
 
 seata:
